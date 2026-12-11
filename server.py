@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Memo Diary local AI server.
+
+Accepts the same request format as the Gemini API
+    POST /v1beta/models/{model}:generateContent
+and answers it by running a command-line AI (default: `devin -p "<prompt>"`),
+returning a Gemini-style response. The web app tries this server first and
+falls back to the Gemini API when it is not running.
+
+    python3 server.py                       # http://127.0.0.1:8765
+    python3 server.py --port 9000
+    python3 server.py --cmd "devin -p"      # command; the prompt is appended as the last argument
+    python3 server.py --allow-origin "*"    # allow any web page (default: kappy.app + localhost)
+
+Only the Python standard library is used.
+"""
+import argparse
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+DEFAULT_ORIGINS = ["https://memo-diary.kappy.app", "https://memo-diary.songaal.workers.dev"]
+ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
+
+ARGS = None
+
+
+def log(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def flatten_prompt(req: dict) -> str:
+    """Turn a Gemini generateContent body into one plain-text prompt."""
+    out = []
+    si = req.get("systemInstruction") or req.get("system_instruction")
+    if si:
+        text = "\n".join(p.get("text", "") for p in si.get("parts", []) if isinstance(p, dict))
+        if text.strip():
+            out.append("[Instructions]\n" + text.strip())
+    contents = req.get("contents") or []
+    multi = len(contents) > 1
+    for c in contents:
+        text = "\n".join(p.get("text", "") for p in c.get("parts", []) if isinstance(p, dict))
+        if not text.strip():
+            continue
+        if multi:
+            out.append(f"[{c.get('role', 'user')}]\n{text.strip()}")
+        else:
+            out.append(text.strip())
+    gc = req.get("generationConfig") or req.get("generation_config") or {}
+    schema = gc.get("responseSchema") or gc.get("responseJsonSchema")
+    if gc.get("responseMimeType") == "application/json" or schema:
+        rule = "Reply with ONLY one JSON object: no markdown fences, no extra text, do not run tools or edit files."
+        if schema:
+            rule += "\nThe JSON must follow this schema:\n" + json.dumps(schema, ensure_ascii=False)
+        out.append(rule)
+    return "\n\n".join(out)
+
+
+def extract_json(text: str) -> str:
+    """Pull the JSON object out of CLI output (fences, logs or prose around it)."""
+    t = ANSI.sub("", text).strip()
+    m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", t, re.S)
+    if m:
+        t = m.group(1)
+    start = t.find("{")
+    while start != -1:
+        depth, in_str, esc = 0, False, False
+        for i in range(start, len(t)):
+            ch = t[i]
+            if in_str:
+                if esc:
+                    esc = False
+                elif ch == "\\":
+                    esc = True
+                elif ch == '"':
+                    in_str = False
+            elif ch == '"':
+                in_str = True
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    cand = t[start:i + 1]
+                    try:
+                        json.loads(cand)
+                        return cand
+                    except ValueError:
+                        break
+        start = t.find("{", start + 1)
+    return t
+
+
+def run_cli(prompt: str) -> str:
+    cmd = shlex.split(ARGS.cmd) + [prompt]
+    with tempfile.TemporaryDirectory(prefix="memo-ai-") as cwd:  # keep the CLI away from real files
+        p = subprocess.run(cmd, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=ARGS.timeout)
+    if p.returncode != 0 and not p.stdout.strip():
+        raise RuntimeError((p.stderr or f"exit code {p.returncode}").strip()[-800:])
+    return ANSI.sub("", p.stdout).strip()
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "MemoDiaryAI/1.0"
+
+    def log_message(self, fmt, *a):
+        pass
+
+    # ---- CORS (incl. Chrome private/local network access preflight)
+    def origin_ok(self):
+        origin = self.headers.get("Origin")
+        if not origin:
+            return None, True  # curl / same machine tools
+        if "*" in ARGS.allow_origin or origin in ARGS.allow_origin:
+            return origin, True
+        if re.match(r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$", origin):
+            return origin, True
+        return origin, False
+
+    def cors(self, origin):
+        if origin:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "content-type, x-goog-api-key, authorization")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Access-Control-Max-Age", "600")
+
+    def send_json(self, code, data, origin=None):
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.cors(origin)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def error(self, code, msg, origin=None):
+        status = {400: "INVALID_ARGUMENT", 403: "PERMISSION_DENIED", 404: "NOT_FOUND", 504: "DEADLINE_EXCEEDED"}.get(code, "INTERNAL")
+        self.send_json(code, {"error": {"code": code, "message": msg, "status": status}}, origin)
+
+    def do_OPTIONS(self):
+        origin, ok = self.origin_ok()
+        self.send_response(204 if ok else 403)
+        if ok:
+            self.cors(origin)
+        self.end_headers()
+
+    def do_GET(self):
+        origin, ok = self.origin_ok()
+        if not ok:
+            return self.error(403, "Origin not allowed: " + str(origin))
+        path = self.path.split("?")[0]
+        if path in ("/", "/health"):
+            return self.send_json(200, {"ok": True, "engine": ARGS.cmd}, origin)
+        if path == "/v1beta/models":
+            return self.send_json(200, {"models": [{"name": "models/local-cli", "displayName": ARGS.cmd,
+                                                    "supportedGenerationMethods": ["generateContent"]}]}, origin)
+        self.error(404, "Not found", origin)
+
+    def do_POST(self):
+        origin, ok = self.origin_ok()
+        if not ok:
+            return self.error(403, "Origin not allowed: " + str(origin))
+        m = re.match(r"^/v1(?:beta)?/models/([^/:]+):generateContent$", self.path.split("?")[0])
+        if not m:
+            return self.error(404, "Use POST /v1beta/models/{model}:generateContent", origin)
+        try:
+            req = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        except ValueError:
+            return self.error(400, "Body is not valid JSON", origin)
+        prompt = flatten_prompt(req)
+        if not prompt:
+            return self.error(400, "Empty prompt", origin)
+        gc = req.get("generationConfig") or {}
+        want_json = gc.get("responseMimeType") == "application/json" or bool(gc.get("responseSchema"))
+        t0 = time.time()
+        log(f"→ {m.group(1)}  {len(prompt)} chars")
+        try:
+            text = run_cli(prompt)
+        except subprocess.TimeoutExpired:
+            return self.error(504, f"'{ARGS.cmd}' took longer than {ARGS.timeout}s", origin)
+        except FileNotFoundError:
+            return self.error(500, f"Command not found: {shlex.split(ARGS.cmd)[0]}", origin)
+        except Exception as e:  # noqa: BLE001
+            log("✗", e)
+            return self.error(500, str(e), origin)
+        if want_json:
+            text = extract_json(text)
+        log(f"← {len(text)} chars in {time.time() - t0:.1f}s")
+        self.send_json(200, {
+            "candidates": [{"content": {"role": "model", "parts": [{"text": text}]}, "finishReason": "STOP", "index": 0}],
+            "modelVersion": "local:" + ARGS.cmd,
+        }, origin)
+
+
+def main():
+    global ARGS
+    ap = argparse.ArgumentParser(description="Gemini-compatible local AI server for Memo Diary")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=int(os.environ.get("MEMO_AI_PORT", 8765)))
+    ap.add_argument("--cmd", default=os.environ.get("MEMO_AI_CMD", "devin -p"),
+                    help='command to run; the prompt is added as the last argument (default: "devin -p")')
+    ap.add_argument("--timeout", type=int, default=180, help="seconds to wait for the command")
+    ap.add_argument("--allow-origin", action="append", default=[],
+                    help="web origin allowed to call this server (repeatable, '*' for any)")
+    ARGS = ap.parse_args()
+    ARGS.allow_origin = ARGS.allow_origin or DEFAULT_ORIGINS
+    exe = shlex.split(ARGS.cmd)[0]
+    if not any(os.access(os.path.join(d, exe), os.X_OK) for d in os.environ.get("PATH", "").split(os.pathsep)) and not os.path.exists(exe):
+        print(f"warning: '{exe}' not found on PATH — requests will fail until it is installed", file=sys.stderr)
+    srv = ThreadingHTTPServer((ARGS.host, ARGS.port), Handler)
+    log(f"Memo Diary AI server on http://{ARGS.host}:{ARGS.port}  (cmd: {ARGS.cmd})")
+    log("allowed origins:", ", ".join(ARGS.allow_origin), "+ localhost")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        log("bye")
+
+
+if __name__ == "__main__":
+    main()

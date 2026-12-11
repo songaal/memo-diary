@@ -1,0 +1,41 @@
+# Memo Diary
+
+English memo & journal web app — live in **memo-diary.kappy.app** (Cloudflare Worker + D1).
+
+- **Typora-style markdown editor**: type `# `, `- `, `**bold**`, `> `, ``` and it renders immediately. `Tab` / `Shift+Tab` nest list items or indent.
+- **Text color**: select text → black / red / blue / green dots appear at the bottom-right of the selection.
+- **Sentence suggestions**: select text → `⌘/Ctrl + Enter` (or ✨) → right panel shows natural/awkward/incorrect + Neutral · Casual · Formal rewrites with one-tap replace.
+- **Tabs** in the left list keep separate lists. Each tab is a **Memo** or **Journal** tab.
+- **Journal tabs**: the AI coach interviews you about the day (most memorable thing first, then widens to other moments), gives a 💡 fix for your English answers, and **✨ 글 완성** writes the entry from the conversation.
+- Left list (`⌘\`) and right panel (`⌘/`) toggle. On phones: list screen ↔ note screen, AI panel as a bottom sheet.
+
+## AI: local server first, Gemini as fallback
+
+```bash
+python3 server.py                 # http://127.0.0.1:8765 → runs `devin -p "<prompt>"`
+python3 server.py --cmd "devin -p" --port 8765 --timeout 180
+```
+
+`server.py` speaks the Gemini API format (`POST /v1beta/models/{model}:generateContent`, `GET /health`), so the app sends the same request to either.
+If the server is off or fails, the app calls Gemini directly with the key in **Settings**. Standard library only, Python 3.8+.
+By default it only accepts requests from memo-diary.kappy.app, memo-diary.songaal.workers.dev and localhost (`--allow-origin` to add more).
+Chrome may ask once to allow the site to access devices on your local network — allow it.
+
+## Setup (once)
+
+```bash
+npm install
+npx wrangler d1 create memo-diary        # paste the database_id into wrangler.jsonc
+npx wrangler deploy                      # or connect the repo in Cloudflare Workers Builds
+```
+
+- Tables are created automatically on the first request.
+- Google sign-in uses Word Story's OAuth client: add `https://memo-diary.kappy.app` (and the workers.dev URL) to its **Authorized JavaScript origins**.
+- Custom domain: Workers → memo-diary → Settings → Domains & Routes → add `memo-diary.kappy.app`.
+- Optional: set `ALLOWED_EMAILS` in `wrangler.jsonc` to limit who can sign in.
+
+## Local development
+
+```bash
+node dev/server.mjs          # http://localhost:8787, SQLite stand-in for D1, "개발용 로그인" button
+```

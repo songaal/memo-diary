@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "memo-diary",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-25",
+  "observability": { "enabled": true },
+  "assets": { "directory": "public", "binding": "ASSETS" },
+  "vars": {
+    // Same OAuth client as Word Story. Add this app's origin to "Authorized JavaScript origins".
+    "GOOGLE_CLIENT_ID": "719116381133-drmp1g433dj5qfnhp7u5ujbichl7d0j2.apps.googleusercontent.com",
+    // Optional: comma-separated emails allowed to sign in (empty = any Google account).
+    "ALLOWED_EMAILS": ""
+  },
+  // Create once: npx wrangler d1 create memo-diary  → paste the database_id below.
+  // Tables are created automatically on the first request.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "memo-diary",
+      "database_id": "REPLACE_WITH_DATABASE_ID"
+    }
+  ]
+}

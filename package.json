@@ -1,0 +1,13 @@
+{
+  "name": "memo-diary",
+  "version": "1.0.0",
+  "description": "English memo diary: markdown WYSIWYG editor, colored text, AI sentence suggestions",
+  "private": true,
+  "scripts": {
+    "dev": "node dev/server.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.105.0"
+  }
+}

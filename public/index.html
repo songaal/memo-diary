@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Memo Diary</title>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1b1d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<style>
+:root{
+  --bg:#ffffff; --side:#f7f7f5; --panel:#fbfbfa; --line:#e8e7e4; --line2:#f0efec;
+  --fg:#1f1f1f; --fg2:#5f5e5b; --fg3:#9b9a97; --hover:#efefed; --sel:#e9e8e5;
+  --accent:#2f6fde; --accent-bg:#eaf1fd; --ok:#2f9e44; --ok-bg:#e6f6ea; --warn:#d9480f; --warn-bg:#fff0e6; --bad:#e03131; --bad-bg:#fdecec;
+  --c-red:#e03131; --c-blue:#1c7ed6; --c-green:#2f9e44;
+  --shadow:0 8px 28px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08);
+  --code:#f3f2ef; --bubble:#f1f0ed;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sab:env(safe-area-inset-bottom,0px); --sat:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1b1b1d; --side:#212124; --panel:#202023; --line:#2f2f33; --line2:#29292c;
+  --fg:#e9e9e7; --fg2:#acaba8; --fg3:#78777a; --hover:#2a2a2e; --sel:#303035;
+  --accent:#6ea0ff; --accent-bg:#22304a; --ok:#51cf66; --ok-bg:#1e3326; --warn:#ff922b; --warn-bg:#3a2a1c; --bad:#ff6b6b; --bad-bg:#3a2224;
+  --c-red:#ff6b6b; --c-blue:#4dabf7; --c-green:#51cf66;
+  --shadow:0 8px 28px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4); --code:#2a2a2e; --bubble:#2b2b2f;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;color:var(--fg2);flex:none}
+.ib:hover{background:var(--hover);color:var(--fg)}
+.ib.on{color:var(--accent)}
+.ib svg{width:19px;height:19px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;background:var(--hover);font-size:14px;font-weight:500;white-space:nowrap}
+.btn:hover{filter:brightness(.96)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.danger{color:var(--bad)}
+.btn.sm{height:28px;padding:0 10px;font-size:13px}
+kbd{font-family:var(--font);background:var(--hover);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:12px}
+
+/* ---------- layout (desktop) ---------- */
+#app{display:flex;height:100vh;height:100dvh;overflow:hidden}
+#side{width:290px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;position:relative}
+#app.side-hidden #side{display:none}
+#main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;background:var(--bg)}
+#ai{width:380px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#ai.closed{display:none}
+.grab,.fab,#aiScrim,.mob{display:none}
+
+/* ---------- sidebar ---------- */
+.sidehead{display:flex;align-items:center;gap:2px;padding:12px 8px 6px 16px;padding-top:calc(12px + var(--sat))}
+.brand{font-weight:700;font-size:15px;letter-spacing:-.2px;flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.logo{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#2f6fde,#7a5af8);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.logo::after{content:"";width:9px;height:9px;border-radius:2px;border:2px solid #fff;transform:rotate(45deg)}
+.tabs{display:flex;gap:5px;padding:6px 12px 8px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;height:30px;padding:0 12px;border-radius:15px;font-size:13px;color:var(--fg2);border:1px solid var(--line);white-space:nowrap;display:inline-flex;align-items:center;gap:5px;background:var(--bg)}
+.tab:hover{background:var(--hover)}
+.tab.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tab .ic{font-size:12px}
+.tab .more{opacity:.7;font-size:11px}
+.tab.add{width:30px;padding:0;justify-content:center;font-size:17px;border-style:dashed;background:transparent}
+.searchrow{display:flex;gap:6px;padding:2px 12px 8px}
+.search{flex:1;min-width:0;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--bg);padding:0 11px;font-size:13.5px;outline:none}
+.search:focus{border-color:var(--accent)}
+.newbtn{height:34px;padding:0 11px;border-radius:9px;background:var(--accent);color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+#list{flex:1;overflow-y:auto;padding:2px 6px 16px;-webkit-overflow-scrolling:touch}
+.item{display:block;width:100%;text-align:left;padding:10px 10px 11px;border-radius:10px;margin-bottom:2px}
+.item:hover{background:var(--hover)}
+.item.on{background:var(--sel)}
+.item .t{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .t.untitled{color:var(--fg3);font-weight:500}
+.item .m{display:flex;gap:6px;font-size:12px;color:var(--fg3);margin-top:3px;line-height:1.45}
+.item .m .d{flex:none}
+.item .m .p{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--fg2)}
+.empty{padding:34px 16px;text-align:center;color:var(--fg3);font-size:13.5px;line-height:1.7}
+.sidefoot{padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- main ---------- */
+.topbar{height:50px;flex:none;display:flex;align-items:center;gap:2px;padding:0 8px}
+.topbar .grow{flex:1;min-width:0}
+#saveState{font-size:12px;color:var(--fg3);margin-right:6px;white-space:nowrap}
+#saveState.err{color:var(--bad)}
+#scroll{flex:1;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.paper{max-width:760px;margin:0 auto;padding:22px 48px 30vh}
+.modechip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--fg3);margin-bottom:10px}
+#title{width:100%;border:0;outline:none;background:transparent;font-size:32px;font-weight:700;line-height:1.25;letter-spacing:-.4px;resize:none;padding:0;overflow:hidden;display:block}
+#title::placeholder{color:var(--fg3)}
+.dateline{display:flex;align-items:center;gap:6px;margin:8px 0 22px;color:var(--fg3);font-size:13px}
+.dateline input{border:0;background:transparent;color:var(--fg3);font-size:13px;padding:2px 4px;border-radius:5px;cursor:pointer}
+.dateline input:hover{background:var(--hover)}
+.blank{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--fg3);font-size:14px}
+
+/* ---------- editor (markdown visual) ---------- */
+.ProseMirror{outline:none;font-size:17px;line-height:1.75;min-height:40vh;word-wrap:break-word;white-space:pre-wrap;caret-color:var(--fg);tab-size:4}
+.ProseMirror>*:first-child{margin-top:0}
+.ProseMirror p{margin:0 0 .55em}
+.ProseMirror h1{font-size:1.7em;line-height:1.3;margin:1.2em 0 .45em;font-weight:700}
+.ProseMirror h2{font-size:1.38em;line-height:1.35;margin:1.1em 0 .4em;font-weight:700}
+.ProseMirror h3{font-size:1.15em;margin:1em 0 .35em;font-weight:700}
+.ProseMirror h4,.ProseMirror h5,.ProseMirror h6{font-size:1em;margin:1em 0 .3em}
+.ProseMirror ul,.ProseMirror ol{padding-left:1.5em;margin:.2em 0 .6em}
+.ProseMirror li>p{margin:0 0 .15em}
+.ProseMirror blockquote{margin:.6em 0;padding:.1em 0 .1em 1em;border-left:3px solid var(--line);color:var(--fg2)}
+.ProseMirror code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.12em .35em;border-radius:4px}
+.ProseMirror pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:.88em;line-height:1.55}
+.ProseMirror pre code{background:none;padding:0}
+.ProseMirror hr{border:0;border-top:1px solid var(--line);margin:1.4em 0}
+.ProseMirror a{color:var(--accent)}
+.ProseMirror ul[data-type=taskList]{list-style:none;padding-left:.2em}
+.ProseMirror ul[data-type=taskList] li{display:flex;gap:.5em;align-items:flex-start}
+.ProseMirror ul[data-type=taskList] li>label{margin-top:.32em;flex:none}
+.ProseMirror ul[data-type=taskList] li>div{flex:1}
+.ProseMirror ul[data-type=taskList] li[data-checked=true]>div{color:var(--fg3);text-decoration:line-through}
+.ProseMirror p.is-editor-empty:first-child::before{content:attr(data-placeholder);float:left;color:var(--fg3);pointer-events:none;height:0}
+.ProseMirror ::selection{background:rgba(47,111,222,.22)}
+
+/* ---------- journal coach (dock under the editor) ---------- */
+#coach{flex:none;border-top:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;height:min(46%,440px);min-height:0}
+#coach.collapsed{height:auto}
+#coach.collapsed #coachMsgs,#coach.collapsed .coachin{display:none}
+.coachbar{display:flex;align-items:center;gap:6px;padding:7px 10px 7px 14px;max-width:860px;width:100%;margin:0 auto}
+.coachbar .ttl{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:650;flex:1;min-width:0;text-align:left}
+.coachbar .ttl .chev{transition:transform .2s;color:var(--fg3)}
+#coach.collapsed .coachbar .ttl .chev{transform:rotate(180deg)}
+.coachbar .sub{font-size:12px;font-weight:400;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#coachCompose.ready{background:var(--accent);color:#fff;animation:pulse 1.6s ease-in-out 2}
+@keyframes pulse{50%{box-shadow:0 0 0 5px var(--accent-bg)}}
+#coachMsgs{flex:1;overflow-y:auto;min-height:0;padding:6px 14px 10px;max-width:860px;width:100%;margin:0 auto;-webkit-overflow-scrolling:touch}
+.msg{display:flex;flex-direction:column;margin:6px 0}
+.msg .bub{max-width:82%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.msg.ai{align-items:flex-start}
+.msg.ai .bub{background:var(--bubble);border-bottom-left-radius:5px}
+.msg.me{align-items:flex-end}
+.msg.me .bub{background:var(--accent);color:#fff;border-bottom-right-radius:5px}
+.msg .ko{display:none;font-size:13px;color:var(--fg2);margin-top:5px;border-top:1px dashed var(--line);padding-top:5px}
+.msg.showko .ko{display:block}
+.msg .acts{display:flex;gap:4px;margin-top:3px}
+.msg .acts button{font-size:11.5px;color:var(--fg3);padding:2px 6px;border-radius:5px}
+.msg .acts button:hover{background:var(--hover)}
+.msg .tip{max-width:82%;font-size:12.5px;color:var(--fg2);background:var(--warn-bg);border-radius:10px;padding:6px 10px;margin-top:4px;line-height:1.5}
+.msg.err .bub{background:var(--bad-bg);color:var(--bad);font-size:13px}
+.typing .bub{display:flex;gap:4px;padding:12px 14px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--fg3);animation:bl 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.coachintro{padding:14px 4px;color:var(--fg2);font-size:14px;line-height:1.65}
+.coachintro .btn{margin-top:10px}
+.coachin{display:flex;gap:8px;align-items:flex-end;padding:8px 14px 10px;padding-bottom:calc(10px + var(--sab));max-width:860px;width:100%;margin:0 auto}
+#coachInput{flex:1;resize:none;border:1px solid var(--line);background:var(--bg);border-radius:18px;padding:8px 14px;font-size:15px;line-height:1.4;max-height:140px;outline:none;min-height:38px}
+#coachInput:focus{border-color:var(--accent)}
+.send{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.send:disabled{opacity:.4}
+.send svg{width:18px;height:18px}
+
+/* ---------- selection popup ---------- */
+#pop{position:fixed;z-index:30;display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.dot:hover{transform:scale(1.12)}
+.dot.k{background:var(--fg)} .dot.r{background:var(--c-red)} .dot.b{background:var(--c-blue)} .dot.g{background:var(--c-green)}
+#pop .sep{width:1px;height:20px;background:var(--line);margin:0 2px}
+#pop .ask{height:28px;padding:0 9px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-bg);display:inline-flex;align-items:center;gap:5px}
+#pop .ask kbd{background:none;border:0;padding:0;font-size:11px;opacity:.75}
+
+/* ---------- AI panel ---------- */
+.aihead{height:50px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px 0 16px;border-bottom:1px solid var(--line)}
+.aihead b{flex:1;font-size:14px}
+#aiBody{flex:1;overflow-y:auto;padding:12px;padding-bottom:calc(12px + var(--sab));-webkit-overflow-scrolling:touch}
+.aihint{color:var(--fg3);font-size:13px;line-height:1.75;padding:16px 6px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card .orig{font-size:13.5px;color:var(--fg2);border-left:3px solid var(--line);padding-left:10px;margin-bottom:10px;line-height:1.55;white-space:pre-wrap}
+.card .meta{font-size:11.5px;color:var(--fg3);margin-bottom:10px}
+.verdict{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;line-height:1.55;margin-bottom:10px}
+.badge{flex:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px}
+.badge.natural{color:var(--ok);background:var(--ok-bg)}
+.badge.awkward{color:var(--warn);background:var(--warn-bg)}
+.badge.incorrect{color:var(--bad);background:var(--bad-bg)}
+.badge.korean{color:var(--accent);background:var(--accent-bg)}
+.issues{margin:0 0 10px;padding:0;list-style:none;font-size:13px;line-height:1.5}
+.issues li{padding:6px 8px;background:var(--side);border-radius:8px;margin-bottom:4px}
+.issues s{color:var(--bad);text-decoration-thickness:1px}
+.issues .fx{color:var(--ok);font-weight:600}
+.issues .why{color:var(--fg2);display:block;font-size:12.5px;margin-top:2px}
+.sug{border:1px solid var(--line2);border-radius:10px;padding:10px 11px;margin-top:8px}
+.sug .lab{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--fg3);margin-bottom:5px}
+.sug .lab .sp{flex:1}
+.sug .lab button{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--accent);padding:3px 7px;border-radius:5px}
+.sug .lab button:hover{background:var(--accent-bg)}
+.sug .tx{font-size:15px;line-height:1.55}
+.sug .nt{font-size:12.5px;color:var(--fg2);margin-top:4px;line-height:1.5}
+.loading{display:flex;align-items:center;gap:8px;color:var(--fg3);font-size:13px}
+.spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.errbox{color:var(--bad);font-size:13px;line-height:1.55;white-space:pre-wrap}
+
+/* ---------- dialogs, menus, toast ---------- */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:var(--bg);border-radius:14px;box-shadow:var(--shadow);width:100%;max-width:460px;max-height:90vh;overflow-y:auto;padding:20px}
+.dlg h3{margin:0 0 14px;font-size:17px}
+.field{margin-bottom:14px}
+.field>label{display:block;font-size:12.5px;font-weight:600;color:var(--fg2);margin-bottom:5px}
+.field input[type=text],.field input[type=password],.field input[type=url]{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:15px;outline:none}
+.field input:focus{border-color:var(--accent)}
+.field .help{font-size:12px;color:var(--fg3);margin-top:5px;line-height:1.5}
+.field .row{display:flex;gap:6px;align-items:center}
+.check{display:flex;gap:8px;align-items:center;font-size:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left}
+.seg button b{display:block;font-size:14px;margin-bottom:2px}
+.seg button span{font-size:12px;color:var(--fg3);line-height:1.4}
+.seg button.on{border-color:var(--accent);background:var(--accent-bg)}
+.dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.dlg hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.menu{position:fixed;z-index:65;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:5px;min-width:180px}
+.menu button{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:6px;font-size:14px}
+.menu button:hover{background:var(--hover)}
+.menu button.danger{color:var(--bad)}
+.menu .lab{font-size:11.5px;color:var(--fg3);padding:6px 10px 3px}
+#toast{position:fixed;left:50%;bottom:calc(28px + var(--sab));transform:translateX(-50%);z-index:70;background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:13.5px;box-shadow:var(--shadow);max-width:90vw}
+#gate{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);z-index:80;padding:24px;text-align:center}
+#gate h1{margin:0;font-size:26px;letter-spacing:-.4px}
+#gate p{margin:0;color:var(--fg2);font-size:14px;line-height:1.6}
+#gate .logo{width:52px;height:52px;border-radius:14px}
+#gate .logo::after{width:18px;height:18px;border-width:3px;border-radius:4px}
+
+/* ---------- phone: list screen ↔ note screen, AI as bottom sheet ---------- */
+@media (max-width:900px){
+  .desk{display:none!important}
+  .mob{display:inline-flex}
+  #app{display:block;position:relative}
+  #side,#app.side-hidden #side{display:flex;position:absolute;inset:0;width:100%;border:0;background:var(--bg);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+  #main{position:absolute;inset:0;z-index:2;transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:-8px 0 24px rgba(0,0,0,.08)}
+  #app.m-note #main{transform:none}
+  #app.m-note #side{transform:translateX(-22%)}
+  .sidehead{padding:14px 10px 2px 18px;padding-top:calc(14px + var(--sat))}
+  .brand{font-size:28px;letter-spacing:-.6px}
+  .brand .logo{display:none}
+  .tabs{padding:8px 16px 10px}
+  .tab{height:34px;padding:0 15px;font-size:14px;border-radius:17px}
+  .tab.add{width:34px}
+  .searchrow{padding:2px 16px 10px}
+  .search{height:38px;border-radius:11px;background:var(--side);border-color:transparent;font-size:15px}
+  .newbtn{display:none}
+  #list{padding:0 10px calc(100px + var(--sab))}
+  .item{padding:13px 10px;border-radius:0;border-bottom:1px solid var(--line2);margin:0}
+  .item.on{background:transparent}
+  .item:active{background:var(--hover)}
+  .item .t{font-size:16px}
+  .item .m{font-size:13.5px}
+  .sidefoot{display:none}
+  .fab{display:flex;position:absolute;right:20px;bottom:calc(22px + var(--sab));width:58px;height:58px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(47,111,222,.4);z-index:3}
+  .fab svg{width:26px;height:26px}
+  .fab:active{transform:scale(.94)}
+  .topbar{padding-top:var(--sat);height:calc(50px + var(--sat))}
+  .paper{padding:8px 20px 30vh}
+  #title{font-size:26px}
+  .ProseMirror{font-size:16.5px}
+  #coach{height:58%}
+  #coach.collapsed{height:auto}
+  .coachbar{padding-bottom:calc(7px + var(--sab))}
+  #coach:not(.collapsed) .coachbar{padding-bottom:7px}
+  .msg .bub{font-size:15.5px}
+  /* AI panel = bottom sheet */
+  #ai,#ai.closed{display:flex;position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:84dvh;z-index:46;border:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+  #ai.closed{transform:translateY(105%);box-shadow:none}
+  #aiScrim{display:block;position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .25s}
+  #app.ai-open #aiScrim{opacity:1;pointer-events:auto}
+  .grab{display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
+  .aihead{border-bottom:0;height:44px}
+  .aihead b{font-size:16px}
+  .overlay{align-items:flex-end;padding:0}
+  .dlg{border-radius:18px 18px 0 0;max-width:none;padding-bottom:calc(20px + var(--sab))}
+}
+</style>
+</head>
+<body>
+<div id="gate" class="hidden">
+  <span class="logo"></span>
+  <h1>Memo Diary</h1>
+  <p>영어로 쓰는 메모와 일기.<br>문장을 선택하고 <b>⌘ + Enter</b> 를 누르면 자연스러운 표현을 추천해 줘요.</p>
+  <div id="gsi"></div>
+  <button id="devLogin" class="btn hidden">개발용 로그인</button>
+  <p id="gateMsg" style="color:var(--bad);font-size:13px"></p>
+</div>
+
+<div id="app" class="hidden">
+  <aside id="side">
+    <div class="sidehead">
+      <div class="brand"><span class="logo"></span>Memo Diary</div>
+      <button class="ib" id="settingsBtn" title="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <button class="ib desk" id="sideClose" title="목록 숨기기 (⌘\)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg></button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="searchrow">
+      <input class="search" id="search" type="search" placeholder="검색">
+      <button class="newbtn" id="newBtn" title="새 메모 (⌥N)">+ 새 메모</button>
+    </div>
+    <div id="list"></div>
+    <div class="sidefoot" id="who"></div>
+    <button class="fab" id="fab" title="새 메모"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </aside>
+
+  <main id="main">
+    <div class="topbar">
+      <button class="ib mob" id="backBtn" title="목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="ib desk" id="sideOpen" title="목록 보이기 (⌘\)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+      <div class="grow"></div>
+      <span id="saveState"></span>
+      <button class="ib" id="noteMenuBtn" title="메모 메뉴"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+      <button class="ib" id="aiToggle" title="문장 추천 패널 (⌘/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+    </div>
+    <div id="scroll">
+      <div class="paper" id="paper">
+        <div class="modechip hidden" id="modeChip">📔 Journal</div>
+        <textarea id="title" rows="1" placeholder="제목" spellcheck="true"></textarea>
+        <div class="dateline"><input type="date" id="date" title="날짜 바꾸기"></div>
+        <div id="editor"></div>
+      </div>
+      <div class="blank hidden" id="blank">
+        <div>메모가 없어요</div>
+        <button class="btn primary" id="blankNew">+ 새 메모</button>
+      </div>
+    </div>
+    <section id="coach" class="hidden">
+      <div class="coachbar">
+        <button class="ttl" id="coachToggle"><span>✦ Journal coach</span><span class="sub" id="coachSub"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="btn sm" id="coachCompose" title="대화를 바탕으로 일기 완성">✨ 글 완성</button>
+        <button class="ib" id="coachMore" title="코치 메뉴"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+      </div>
+      <div id="coachMsgs"></div>
+      <div class="coachin">
+        <textarea id="coachInput" rows="1" placeholder="Answer in English or 한국어…"></textarea>
+        <button class="send" id="coachSend" title="보내기 (Enter)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+    </section>
+  </main>
+
+  <div id="aiScrim"></div>
+  <aside id="ai" class="closed">
+    <div class="grab" id="aiGrab"></div>
+    <div class="aihead" id="aiHead"><b>문장 추천</b>
+      <button class="ib" id="aiClear" title="모두 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+      <button class="ib" id="aiClose" title="패널 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="aiBody"></div>
+  </aside>
+</div>
+
+<div id="pop" class="hidden">
+  <button class="dot k" data-c="" title="검정 (기본색)"></button>
+  <button class="dot r" data-c="#e03131" title="빨강"></button>
+  <button class="dot b" data-c="#1c7ed6" title="파랑"></button>
+  <button class="dot g" data-c="#2f9e44" title="초록"></button>
+  <span class="sep"></span>
+  <button class="ask" id="popAsk" title="문장 추천 (⌘/Ctrl + Enter)">✨ 추천 <kbd id="modKey">⌘↵</kbd></button>
+</div>
+<div id="toast" class="hidden"></div>
+
+<script src="/vendor/editor.js"></script>
+<script>
+'use strict';
+const VERSION = 'v1.0.0', VERSION_DATE = '2026/12/12';
+// ---------- constants ----------
+const DEFAULT_MODEL = 'gemini-3.5-flash';
+const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+const DEFAULT_LOCAL = 'http://127.0.0.1:8765';
+const SETTINGS0 = { geminiKey: '', model: DEFAULT_MODEL, localUrl: DEFAULT_LOCAL, useLocal: true };
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const MQ = matchMedia('(max-width:900px)');
+const isPhone = () => MQ.matches;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const LS = {
+  get(k, d = null) { try { const v = localStorage.getItem('md:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('md:' + k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem('md:' + k); } catch {} },
+  keys(prefix) { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('md:' + prefix)) out.push(k.slice(3)); } } catch {} return out; },
+};
+
+// ---------- state ----------
+const S = {
+  session: LS.get('session'), user: null, config: {},
+  lists: [], notes: [], settings: { ...SETTINGS0 },
+  listId: LS.get('listId'), noteId: null, note: null, search: '',
+  bodies: {}, chats: {}, dirty: false, saveTimer: null, saving: null, loading: false, lastLoad: 0,
+};
+let editor = null;
+
+// ---------- api ----------
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    method: opts.method || 'GET',
+    headers: { 'content-type': 'application/json', ...(S.session ? { authorization: 'Bearer ' + S.session } : {}) },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    keepalive: !!opts.keepalive,
+  });
+  let data = {};
+  try { data = await res.json(); } catch {}
+  if (res.status === 401 && path !== '/api/auth/login') { signOut(true); throw new Error('로그인이 필요해요'); }
+  if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+  return data;
+}
+
+// ---------- toast & dialogs ----------
+let toastT;
+function toast(msg, ms = 2200) {
+  const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), ms);
+}
+function dialog(html, onMount) {
+  return new Promise((resolve) => {
+    const ov = document.createElement('div'); ov.className = 'overlay';
+    ov.innerHTML = `<div class="dlg">${html}</div>`;
+    document.body.appendChild(ov);
+    const close = (v) => { ov.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(null); } };
+    document.addEventListener('keydown', onKey, true);
+    ov.addEventListener('mousedown', (e) => { if (e.target === ov) close(null); });
+    onMount && onMount(ov.firstElementChild, close);
+  });
+}
+function ask(title, value = '', placeholder = '') {
+  return dialog(`<h3>${esc(title)}</h3><div class="field"><input type="text" id="dlgIn" value="${esc(value)}" placeholder="${esc(placeholder)}"></div>
+    <div class="acts"><button class="btn" data-a="no">취소</button><button class="btn primary" data-a="ok">확인</button></div>`, (d, close) => {
+    const inp = d.querySelector('#dlgIn'); inp.focus(); inp.select();
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) close(inp.value.trim()); });
+    d.querySelector('[data-a=ok]').onclick = () => close(inp.value.trim());
+    d.querySelector('[data-a=no]').onclick = () => close(null);
+  });
+}
+function confirmDlg(title, msg, okLabel = '삭제') {
+  return dialog(`<h3>${esc(title)}</h3><p style="margin:0;color:var(--fg2);font-size:14px;line-height:1.6">${esc(msg)}</p>
+    <div class="acts"><button class="btn" data-a="no">취소</button><button class="btn primary" data-a="ok" style="background:var(--bad)">${esc(okLabel)}</button></div>`, (d, close) => {
+    d.querySelector('[data-a=ok]').onclick = () => close(true);
+    d.querySelector('[data-a=no]').onclick = () => close(false);
+    d.querySelector('[data-a=ok]').focus();
+  });
+}
+function choose(title, msg, buttons) { // buttons: [{label, value, primary}]
+  return dialog(`<h3>${esc(title)}</h3><p style="margin:0;color:var(--fg2);font-size:14px;line-height:1.6">${esc(msg)}</p>
+    <div class="acts">${buttons.map((b, i) => `<button class="btn ${b.primary ? 'primary' : ''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>`, (d, close) => {
+    d.querySelectorAll('[data-i]').forEach((el) => { el.onclick = () => close(buttons[+el.dataset.i].value); });
+  });
+}
+function menu(anchor, items) {
+  document.querySelectorAll('.menu').forEach((m) => m.remove());
+  const m = document.createElement('div'); m.className = 'menu';
+  m.innerHTML = items.map((it, i) => it.label ? `<div class="lab">${esc(it.label)}</div>` : `<button data-i="${i}" class="${it.danger ? 'danger' : ''}">${esc(it.text)}</button>`).join('');
+  document.body.appendChild(m);
+  const r = anchor.getBoundingClientRect();
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8, r.left)) + 'px';
+  if (r.left + w < innerWidth - 8) m.style.left = Math.max(8, r.left) + 'px';
+  m.style.top = (r.bottom + 4 + h > innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4) + 'px';
+  m.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (!b) return; m.remove(); items[+b.dataset.i].run(); });
+  setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', off); } }), 0);
+}
+
+// ---------- dates & text ----------
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+function fmtDate(ts) { const d = new Date(ts); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${DOW[d.getDay()]}`; }
+function isoDate(ts) { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function enDate(ts) { return new Date(ts).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); }
+function plain(md) {
+  return String(md || '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^\s{0,3}(#{1,6}|>|[-*+]\s+\[[ xX]\]|[-*+]|\d+\.)\s+/gm, '')
+    .replace(/[*_`~]+/g, '').replace(/\\([\\`*_{}\[\]()#+\-.!>])/g, '$1')
+    .replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+// ---------- sign-in ----------
+async function boot() {
+  $('#modKey').textContent = IS_MAC ? '⌘↵' : 'Ctrl↵';
+  try { S.config = await (await fetch('/api/config')).json(); } catch { S.config = {}; }
+  if (S.session) {
+    try { await loadData(); return startApp(); } catch (e) { if (S.session) { showGate('불러오기 실패: ' + e.message); return; } }
+  }
+  showGate();
+}
+function showGate(msg = '') {
+  $('#app').classList.add('hidden'); $('#gate').classList.remove('hidden'); $('#gateMsg').textContent = msg;
+  if (S.config.dev) { $('#devLogin').classList.remove('hidden'); $('#devLogin').onclick = () => doLogin('/api/auth/dev', {}); }
+  if (S.config.googleClientId) {
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => {
+      google.accounts.id.initialize({ client_id: S.config.googleClientId, callback: (r) => doLogin('/api/auth/login', { idToken: r.credential }) });
+      google.accounts.id.renderButton($('#gsi'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with' });
+    };
+    document.head.appendChild(s);
+  }
+}
+async function doLogin(path, body) {
+  try {
+    const r = await api(path, { method: 'POST', body });
+    S.session = r.session; LS.set('session', r.session);
+    await loadData(); startApp();
+  } catch (e) { $('#gateMsg').textContent = e.message; }
+}
+async function signOut(silent) {
+  if (!silent) { await flushSave(); try { await api('/api/auth/logout', { method: 'POST' }); } catch {} }
+  S.session = null; LS.del('session'); location.reload();
+}
+
+// ---------- data ----------
+async function loadData() {
+  const [me, d] = await Promise.all([api('/api/me'), api('/api/data')]);
+  S.user = me.user; S.lists = d.lists; S.notes = d.notes;
+  S.settings = { ...SETTINGS0, ...(d.settings || {}) };
+  S.lastLoad = Date.now();
+  if (!S.lists.length) {
+    const ls = [{ id: uid(), name: 'Memo', mode: 'memo', sort: 0 }, { id: uid(), name: 'Journal', mode: 'journal', sort: 1 }];
+    for (const l of ls) await api('/api/lists/' + l.id, { method: 'PUT', body: l });
+    S.lists = ls;
+  }
+  await pushPending();
+}
+async function pushPending() {
+  for (const k of LS.keys('pending:')) {
+    const p = LS.get(k); const id = k.slice(8);
+    if (!p) continue;
+    const meta = S.notes.find((n) => n.id === id);
+    if (meta && meta.updated > p.ts) { LS.del(k); continue; } // server copy is newer
+    try {
+      const r = await api('/api/notes/' + id, { method: 'PUT', body: p });
+      LS.del(k);
+      upsertMeta({ id, listId: p.listId, title: p.title, preview: p.body.slice(0, 400), created: p.created, updated: r.updated });
+      S.bodies[id] = p.body; if (p.chat) S.chats[id] = p.chat;
+    } catch {}
+  }
+}
+function upsertMeta(n) {
+  const i = S.notes.findIndex((x) => x.id === n.id);
+  if (i >= 0) S.notes[i] = { ...S.notes[i], ...n }; else S.notes.push(n);
+  S.notes.sort((a, b) => b.created - a.created);
+}
+async function refreshData() {
+  if (S.dirty || S.saving || coach.busy || Date.now() - S.lastLoad < 30000) return;
+  try {
+    const d = await api('/api/data');
+    if (d.lists.length) S.lists = d.lists;
+    S.notes = d.notes; S.settings = { ...SETTINGS0, ...(d.settings || {}) };
+    S.lastLoad = Date.now();
+    const cur = S.notes.find((n) => n.id === S.noteId);
+    if (S.note && cur && cur.updated > (S.note.updated || 0) && !S.dirty) { delete S.bodies[S.noteId]; delete S.chats[S.noteId]; await openNote(S.noteId, { keepScroll: true, navigate: false }); }
+    renderTabs(); renderList();
+  } catch {}
+}
+const listOf = (id) => S.lists.find((l) => l.id === id);
+const isJournalList = (id) => (listOf(id) || {}).mode === 'journal';
+
+// ---------- app ----------
+function startApp() {
+  $('#gate').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#who').textContent = S.user ? (S.user.name || S.user.email) + ' · ' + VERSION : VERSION;
+  if (!listOf(S.listId)) S.listId = S.lists[0].id;
+  editor = MemoEditor.create($('#editor'), {
+    placeholder: isPhone() ? 'Write in English…' : 'Write in English…  (# 제목  - 목록  **굵게**  > 인용  ``` 코드)',
+    onUpdate: () => markDirty(),
+    onSelection: () => updatePop(),
+    onModEnter: () => requestSuggestion(),
+  });
+  if (LS.get('sideHidden')) $('#app').classList.add('side-hidden');
+  if (!isPhone() && LS.get('aiOpen')) openAi(true);
+  renderAi();
+  bindUi();
+  renderTabs(); renderList();
+  const last = LS.get('noteId');
+  const first = S.notes.find((n) => n.id === last && n.listId === S.listId) || notesInList()[0];
+  if (first) openNote(first.id, { navigate: false }); else showBlank();
+  history.replaceState({ v: 'list' }, '');
+}
+
+function notesInList() {
+  const q = S.search.trim().toLowerCase();
+  return S.notes.filter((n) => n.listId === S.listId && (!q || (n.title + ' ' + plain(n.preview)).toLowerCase().includes(q)));
+}
+
+// ---------- panels: left list / right AI / phone screens ----------
+function toggleSide(show) {
+  const app = $('#app'); const hide = show === undefined ? !app.classList.contains('side-hidden') : !show;
+  app.classList.toggle('side-hidden', hide); LS.set('sideHidden', hide);
+  setTimeout(updatePop, 0);
+}
+function showNoteScreen() { // phone: slide the note screen in
+  if (!isPhone() || $('#app').classList.contains('m-note')) return;
+  $('#app').classList.add('m-note');
+  history.pushState({ v: 'note' }, '');
+}
+function showListScreen() {
+  if (!$('#app').classList.contains('m-note')) return;
+  if (history.state && history.state.v === 'note') history.back(); else onListScreen();
+}
+function onListScreen() {
+  $('#app').classList.remove('m-note'); $('#pop').classList.add('hidden');
+  if (editor) editor.commands.blur();
+  flushSave(); renderList();
+}
+addEventListener('popstate', (e) => {
+  if ($('#app').classList.contains('ai-open') && isPhone()) { closeAi(); if (!e.state || e.state.v !== 'note') { $('#app').classList.add('m-note'); history.pushState({ v: 'note' }, ''); } return; }
+  if (!e.state || e.state.v !== 'note') onListScreen();
+});
+
+// ---------- tabs (lists) ----------
+function renderTabs() {
+  $('#tabs').innerHTML = S.lists.map((l) =>
+    `<button class="tab ${l.id === S.listId ? 'on' : ''}" data-id="${l.id}">${l.mode === 'journal' ? '<span class="ic">📔</span>' : ''}${esc(l.name)}${l.id === S.listId ? '<span class="more">▾</span>' : ''}</button>`
+  ).join('') + `<button class="tab add" id="addTab" title="새 탭">+</button>`;
+  const on = $('#tabs .tab.on'); on && on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+async function selectList(id) {
+  if (id === S.listId) return;
+  await flushSave();
+  S.listId = id; LS.set('listId', id); S.search = ''; $('#search').value = '';
+  renderTabs(); renderList();
+  const first = notesInList()[0];
+  if (first) openNote(first.id, { navigate: false }); else showBlank();
+}
+function listDialog(title, l = { name: '', mode: 'memo' }) {
+  let mode = l.mode || 'memo';
+  return dialog(`<h3>${esc(title)}</h3>
+    <div class="field"><label>이름</label><input type="text" id="lnName" value="${esc(l.name)}" placeholder="예: Diary, Ideas, Work"></div>
+    <div class="field"><label>모드</label><div class="seg">
+      <button data-m="memo"><b>📝 메모</b><span>자유롭게 쓰는 메모장</span></button>
+      <button data-m="journal"><b>📔 저널</b><span>AI 코치가 질문하며 오늘의 일기를 함께 완성</span></button></div></div>
+    <div class="acts"><button class="btn" data-a="no">취소</button><button class="btn primary" data-a="ok">확인</button></div>`, (d, close) => {
+    const inp = d.querySelector('#lnName'); inp.focus(); inp.select();
+    const paint = () => d.querySelectorAll('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.m === mode));
+    d.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => { mode = b.dataset.m; paint(); }; }); paint();
+    const ok = () => { const name = inp.value.trim(); if (!name) return inp.focus(); close({ name, mode }); };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) ok(); });
+    d.querySelector('[data-a=ok]').onclick = ok;
+    d.querySelector('[data-a=no]').onclick = () => close(null);
+  });
+}
+async function addList() {
+  const r = await listDialog('새 탭'); if (!r) return;
+  const l = { id: uid(), name: r.name, mode: r.mode, sort: (Math.max(0, ...S.lists.map((x) => x.sort)) + 1) };
+  S.lists.push(l);
+  api('/api/lists/' + l.id, { method: 'PUT', body: l }).catch((e) => toast('저장 실패: ' + e.message));
+  selectList(l.id);
+}
+function listMenu(anchor) {
+  const l = listOf(S.listId); if (!l) return;
+  const idx = S.lists.indexOf(l);
+  const items = [
+    { text: '이름·모드 바꾸기', run: async () => {
+      const r = await listDialog('탭 설정', l); if (!r) return;
+      l.name = r.name; l.mode = r.mode; renderTabs(); renderCoach();
+      api('/api/lists/' + l.id, { method: 'PUT', body: l }).catch((e) => toast(e.message));
+    } },
+  ];
+  if (idx > 0) items.push({ text: '← 왼쪽으로', run: () => moveList(idx, -1) });
+  if (idx < S.lists.length - 1) items.push({ text: '오른쪽으로 →', run: () => moveList(idx, 1) });
+  if (S.lists.length > 1) items.push({ text: '탭 삭제', danger: true, run: async () => {
+    const cnt = S.notes.filter((n) => n.listId === l.id).length;
+    if (!(await confirmDlg('탭 삭제', `"${l.name}" 탭과 메모 ${cnt}개를 삭제할까요? 되돌릴 수 없어요.`))) return;
+    await api('/api/lists/' + l.id, { method: 'DELETE' }).catch((e) => toast(e.message));
+    S.lists = S.lists.filter((x) => x.id !== l.id); S.notes = S.notes.filter((n) => n.listId !== l.id);
+    S.listId = null; S.noteId = null; S.note = null; selectList(S.lists[0].id);
+  } });
+  menu(anchor, items);
+}
+function moveList(idx, d) {
+  const a = S.lists[idx]; S.lists.splice(idx, 1); S.lists.splice(idx + d, 0, a);
+  S.lists.forEach((l, i) => { if (l.sort !== i) { l.sort = i; api('/api/lists/' + l.id, { method: 'PUT', body: l }).catch(() => {}); } });
+  renderTabs();
+}
+
+// ---------- note list ----------
+function renderList() {
+  const items = notesInList();
+  const journal = isJournalList(S.listId);
+  if (!items.length) {
+    $('#list').innerHTML = `<div class="empty">${S.search ? '검색 결과가 없어요' : journal ? '아직 일기가 없어요.<br>+ 를 눌러 오늘의 일기를 시작해 보세요.<br>AI 코치가 질문하며 함께 써 줘요.' : '아직 메모가 없어요.<br>+ 를 눌러 시작해 보세요.'}</div>`;
+    return;
+  }
+  $('#list').innerHTML = items.map((n) => {
+    const p = plain(n.preview);
+    return `<button class="item ${n.id === S.noteId ? 'on' : ''}" data-id="${n.id}">
+      <div class="t ${n.title ? '' : 'untitled'}">${esc(n.title || '제목 없음')}</div>
+      <div class="m"><span class="d">${fmtDate(n.created)}</span><span class="p">${esc(p.slice(0, 140))}</span></div></button>`;
+  }).join('');
+}
+function renderListItem(id) {
+  const el = $(`#list .item[data-id="${id}"]`); const n = S.notes.find((x) => x.id === id);
+  if (!el || !n) return renderList();
+  el.querySelector('.t').textContent = n.title || '제목 없음';
+  el.querySelector('.t').classList.toggle('untitled', !n.title);
+  el.querySelector('.d').textContent = fmtDate(n.created);
+  el.querySelector('.p').textContent = plain(n.preview).slice(0, 140);
+}
+
+// ---------- open / new / delete note ----------
+function showBlank() {
+  S.noteId = null; S.note = null;
+  $('#paper').classList.add('hidden'); $('#blank').classList.remove('hidden');
+  $('#saveState').textContent = ''; renderCoach();
+  renderList();
+}
+async function openNote(id, { keepScroll = false, navigate = true } = {}) {
+  if (id !== S.noteId) await flushSave();
+  const meta = S.notes.find((n) => n.id === id); if (!meta) return showBlank();
+  S.noteId = id; LS.set('noteId', id);
+  renderList();
+  if (navigate) showNoteScreen();
+  $('#blank').classList.add('hidden'); $('#paper').classList.remove('hidden');
+  let body = S.bodies[id];
+  if (body == null) {
+    S.loading = true; $('#saveState').textContent = '불러오는 중…';
+    try { const r = await api('/api/notes/' + id); body = r.note.body; S.bodies[id] = body; S.chats[id] = r.note.chat || []; meta.updated = r.note.updated; }
+    catch (e) { toast('불러오기 실패: ' + e.message); body = ''; }
+    S.loading = false;
+    if (S.noteId !== id) return; // switched meanwhile
+  }
+  S.note = { ...meta, body, chat: S.chats[id] || [] };
+  S.chats[id] = S.note.chat;
+  $('#title').value = meta.title || ''; autosize();
+  $('#date').value = isoDate(meta.created);
+  editor.commands.setContent(body || '', false);
+  S.dirty = false; setSave('');
+  if (!keepScroll) $('#scroll').scrollTop = 0;
+  renderCoach(true);
+  updatePop();
+}
+async function newNote() {
+  await flushSave();
+  const now = Date.now();
+  const n = { id: uid(), listId: S.listId, title: '', preview: '', created: now, updated: 0 };
+  S.notes.unshift(n); S.bodies[n.id] = ''; S.chats[n.id] = [];
+  if (S.search) { S.search = ''; $('#search').value = ''; }
+  await openNote(n.id);
+  saveNow(); // create right away so it exists on other devices
+  if (isJournalList(n.listId)) {
+    $('#title').value = new Date(now).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); autosize(); markDirty();
+    setCoachOpen(true); coachTurn(); // the coach opens with today's first question
+  } else $('#title').focus();
+}
+async function deleteNote() {
+  if (!S.note) return;
+  const n = S.note;
+  if (!(await confirmDlg('메모 삭제', `"${n.title || '제목 없음'}" 메모를 삭제할까요?`))) return;
+  clearTimeout(S.saveTimer); S.dirty = false; LS.del('pending:' + n.id);
+  const i = notesInList().findIndex((x) => x.id === n.id);
+  S.notes = S.notes.filter((x) => x.id !== n.id); delete S.bodies[n.id]; delete S.chats[n.id];
+  S.noteId = null; S.note = null;
+  api('/api/notes/' + n.id, { method: 'DELETE' }).catch((e) => toast('삭제 실패: ' + e.message));
+  const rest = notesInList(); const next = rest[Math.min(i, rest.length - 1)];
+  if (isPhone()) { showListScreen(); next ? openNote(next.id, { navigate: false }) : showBlank(); return; }
+  if (next) openNote(next.id); else showBlank();
+}
+function noteMenu(anchor) {
+  if (!S.note) return;
+  const others = S.lists.filter((l) => l.id !== S.note.listId);
+  const items = [];
+  if (others.length) {
+    items.push({ label: '다른 탭으로 옮기기' });
+    others.forEach((l) => items.push({ text: '→ ' + l.name, run: async () => {
+      S.note.listId = l.id; const m = S.notes.find((x) => x.id === S.noteId); m.listId = l.id;
+      markDirty(true); await flushSave(); toast(`"${l.name}" 탭으로 옮겼어요`);
+      if (isPhone()) { showListScreen(); return; }
+      const nx = notesInList()[0]; if (nx) openNote(nx.id); else showBlank();
+    } }));
+  }
+  items.push({ text: '마크다운 복사', run: () => { navigator.clipboard.writeText(currentMarkdown()); toast('복사했어요'); } });
+  items.push({ text: '메모 삭제', danger: true, run: deleteNote });
+  menu(anchor, items);
+}
+
+// ---------- saving ----------
+function currentMarkdown() { return editor ? MemoEditor.getMarkdown(editor) : ''; }
+function setSave(text, err) { const s = $('#saveState'); s.textContent = text; s.classList.toggle('err', !!err); }
+function snapshot() {
+  return { listId: S.note.listId, title: $('#title').value.trim(), body: currentMarkdown(), chat: (S.note.chat || []).filter((m) => m.role === 'ai' || m.role === 'me'), created: S.note.created, ts: Date.now() };
+}
+function markDirty(force) {
+  if (!S.note || S.loading) return;
+  S.dirty = true; setSave('편집 중');
+  const snap = snapshot();
+  LS.set('pending:' + S.note.id, snap);
+  const m = S.notes.find((x) => x.id === S.note.id);
+  if (m) { m.title = snap.title; m.preview = snap.body.slice(0, 400); renderListItem(m.id); }
+  clearTimeout(S.saveTimer); S.saveTimer = setTimeout(saveNow, force ? 0 : 800);
+}
+async function saveNow() {
+  clearTimeout(S.saveTimer);
+  if (!S.note) return;
+  if (S.saving) { await S.saving; }
+  const id = S.note.id; const snap = snapshot();
+  S.bodies[id] = snap.body; S.dirty = false;
+  setSave('저장 중…');
+  S.saving = api('/api/notes/' + id, { method: 'PUT', body: snap }).then((r) => {
+    const p = LS.get('pending:' + id); if (p && p.ts <= snap.ts) LS.del('pending:' + id);
+    const m = S.notes.find((x) => x.id === id); if (m) m.updated = r.updated;
+    if (S.note && S.note.id === id) { S.note.updated = r.updated; if (!S.dirty) setSave('저장됨'); }
+  }).catch((e) => {
+    if (S.note && S.note.id === id) { S.dirty = true; setSave('저장 실패 — 다시 시도 중', true); clearTimeout(S.saveTimer); S.saveTimer = setTimeout(saveNow, 5000); }
+    console.warn(e);
+  }).finally(() => { S.saving = null; });
+  return S.saving;
+}
+async function flushSave() { if (S.dirty) await saveNow(); else if (S.saving) await S.saving; }
+window.addEventListener('beforeunload', () => {
+  if (S.dirty && S.note) api('/api/notes/' + S.note.id, { method: 'PUT', body: snapshot(), keepalive: true }).catch(() => {});
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); else refreshData(); });
+
+// ---------- title ----------
+function autosize() { const t = $('#title'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+
+// ---------- selection popup (colors + suggest) ----------
+function updatePop() {
+  const pop = $('#pop');
+  if (!editor || !S.note || (isPhone() && !$('#app').classList.contains('m-note'))) return pop.classList.add('hidden');
+  const { from, to, empty } = editor.state.selection;
+  if (empty || !editor.isFocused || !editor.state.doc.textBetween(from, to, ' ').trim()) return pop.classList.add('hidden');
+  const end = editor.view.coordsAtPos(to), start = editor.view.coordsAtPos(from);
+  pop.classList.remove('hidden');
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  let x = end.right - 8, y = end.bottom + 10;
+  if (isPhone()) y = end.bottom + 34; // stay clear of the native selection handles
+  x = Math.max(8, Math.min(x, innerWidth - w - 8));
+  if (y + h > innerHeight - 8) y = Math.max(8, start.top - h - 10);
+  pop.style.left = x + 'px'; pop.style.top = y + 'px';
+}
+function setColor(c) {
+  if (!editor) return;
+  const ch = editor.chain().focus();
+  (c ? ch.setColor(c) : ch.unsetColor()).run();
+}
+
+// ---------- AI engines: local server (devin -p) first, then Gemini ----------
+let localState = { ok: null, at: 0 };
+async function localAlive(force) {
+  const s = S.settings;
+  if (!force && localState.ok !== null && Date.now() - localState.at < (localState.ok ? 30000 : 8000)) return localState.ok;
+  try {
+    const r = await fetchT(s.localUrl.replace(/\/+$/, '') + '/health', {}, 1500);
+    localState = { ok: r.ok, at: Date.now() };
+  } catch { localState = { ok: false, at: Date.now() }; }
+  return localState.ok;
+}
+async function fetchT(url, opts, ms) {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+  try { return await fetch(url, { ...opts, signal: c.signal }); }
+  catch (e) { if (e.name === 'AbortError') throw new Error(`시간 초과 (${Math.round(ms / 1000)}초)`); throw e; }
+  finally { clearTimeout(t); }
+}
+async function postGemini(base, model, body, key, ms) {
+  const r = await fetchT(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST', headers: { 'content-type': 'application/json', ...(key ? { 'x-goog-api-key': key } : {}) }, body: JSON.stringify(body),
+  }, ms);
+  let d = {}; try { d = await r.json(); } catch {}
+  if (!r.ok) throw new Error(d.error?.message || 'HTTP ' + r.status);
+  return d;
+}
+async function aiGenerate(body) {
+  const s = S.settings, model = s.model || DEFAULT_MODEL, errs = [];
+  if (s.useLocal !== false && s.localUrl) {
+    if (await localAlive()) {
+      try { return { data: await postGemini(s.localUrl.replace(/\/+$/, ''), model, body, '', 200000), engine: '로컬 서버' }; }
+      catch (e) { errs.push('로컬 서버: ' + e.message); localState.at = 0; }
+    } else errs.push('로컬 서버 꺼짐');
+  }
+  if (s.geminiKey) {
+    try { return { data: await postGemini('https://generativelanguage.googleapis.com', model, body, s.geminiKey, 60000), engine: 'Gemini · ' + model }; }
+    catch (e) { errs.push('Gemini: ' + e.message); }
+  } else errs.push('Gemini API 키가 없어요 (설정에서 입력)');
+  throw new Error(errs.join('\n'));
+}
+async function aiJson(system, contents, schema, temperature) {
+  const { data, engine } = await aiGenerate({
+    systemInstruction: { parts: [{ text: system }] }, contents,
+    generationConfig: { temperature, responseMimeType: 'application/json', responseSchema: schema },
+  });
+  const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
+  return { result: parseJson(text), engine };
+}
+function parseJson(text) {
+  const t = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
+  try { return JSON.parse(t); } catch {}
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
+  throw new Error('응답을 해석하지 못했어요: ' + t.slice(0, 200));
+}
+
+// ---------- sentence suggestions (Cmd+Enter) ----------
+const AI = { cards: LS.get('aiCards', []), open: false };
+const SUG = { type: 'OBJECT', properties: { text: { type: 'STRING' }, note: { type: 'STRING', description: 'Korean, short' } }, required: ['text', 'note'] };
+const SUGGEST_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    verdict: { type: 'STRING', enum: ['natural', 'awkward', 'incorrect', 'korean'] },
+    summary: { type: 'STRING', description: 'One or two sentences in Korean: is it natural, and why.' },
+    issues: { type: 'ARRAY', items: { type: 'OBJECT', properties: { original: { type: 'STRING' }, fix: { type: 'STRING' }, reason: { type: 'STRING', description: 'Korean' } }, required: ['original', 'fix', 'reason'] } },
+    suggestions: { type: 'OBJECT', properties: { neutral: SUG, casual: SUG, formal: SUG }, required: ['neutral', 'casual', 'formal'] },
+  },
+  required: ['verdict', 'summary', 'issues', 'suggestions'],
+};
+const SUGGEST_SYSTEM = `You are an English writing coach for a Korean speaker who keeps an English memo diary.
+You get a SELECTED passage from their entry, plus the surrounding paragraph for context only.
+1. Judge only the selected passage: "natural" (a native speaker would write it this way), "awkward" (understandable but unnatural or non-idiomatic), or "incorrect" (grammar/word errors). If the selection is mainly Korean (or mixed), use "korean" and treat it as what they want to say in English.
+2. summary: 1–2 sentences in Korean explaining the verdict.
+3. issues: each specific problem (original fragment → fix, reason in Korean). Empty array if natural.
+4. suggestions: rewrite the selected passage three ways, keeping the writer's meaning and first-person voice:
+   - neutral: natural everyday English, the best default.
+   - casual: relaxed, conversational (as to a friend / texting), contractions and idioms welcome.
+   - formal: polished, professional or written register.
+   Each has "text" (English only, same scope as the selection — a word stays a phrase, a sentence stays a sentence) and "note" (very short Korean nuance tip).
+Return JSON only.`;
+
+function selectionInfo() {
+  const { state } = editor; const { from, to, empty } = state.selection;
+  if (empty) return null;
+  const text = state.doc.textBetween(from, to, '\n').trim();
+  if (!text) return null;
+  const $f = state.doc.resolve(from), $t = state.doc.resolve(to);
+  const context = state.doc.textBetween($f.start($f.depth), $t.end($t.depth), '\n');
+  return { from, to, text, context };
+}
+async function requestSuggestion() {
+  if (!editor || !S.note) return;
+  const sel = selectionInfo();
+  if (!sel) return toast('추천받을 문장을 먼저 드래그해서 선택하세요');
+  if (sel.text.length > 2000) return toast('선택이 너무 길어요 (2000자 이하)');
+  $('#pop').classList.add('hidden');
+  const card = { id: uid(), noteId: S.note.id, from: sel.from, to: sel.to, original: sel.text, status: 'loading', ts: Date.now() };
+  AI.cards.unshift(card); AI.cards = AI.cards.slice(0, 30);
+  openAi(); renderAi();
+  if (isPhone()) editor.commands.blur();
+  const prompt = `Diary title: ${$('#title').value.trim() || '(none)'}\n\nContext paragraph (do not rewrite):\n"""${sel.context.slice(0, 3000)}"""\n\nSELECTED passage:\n"""${sel.text}"""`;
+  try {
+    const { result, engine } = await aiJson(SUGGEST_SYSTEM, [{ role: 'user', parts: [{ text: prompt }] }], SUGGEST_SCHEMA, 0.5);
+    card.result = result; card.engine = engine; card.status = 'done';
+  } catch (e) { card.status = 'error'; card.error = e.message; }
+  card.ms = Date.now() - card.ts;
+  saveCards(); renderAi();
+}
+function openAi(silent) {
+  AI.open = true; $('#ai').classList.remove('closed'); $('#app').classList.add('ai-open'); $('#aiToggle').classList.add('on');
+  if (isPhone()) { if (!silent) history.pushState({ v: 'ai' }, ''); } else LS.set('aiOpen', true);
+  setTimeout(updatePop, 0);
+}
+function closeAi() {
+  if (!AI.open) return;
+  AI.open = false; $('#ai').classList.add('closed'); $('#app').classList.remove('ai-open'); $('#aiToggle').classList.remove('on');
+  if (!isPhone()) LS.set('aiOpen', false);
+  else if (history.state && history.state.v === 'ai') history.back();
+  setTimeout(updatePop, 0);
+}
+function saveCards() { LS.set('aiCards', AI.cards.filter((c) => c.status === 'done').slice(0, 20)); }
+const LABELS = { natural: '자연스러움', awkward: '어색함', incorrect: '틀림', korean: '한국어 → 영어' };
+function renderAi() {
+  const body = $('#aiBody');
+  if (!AI.cards.length) {
+    body.innerHTML = `<div class="aihint">${isPhone() ? '에디터에서 문장을 길게 눌러 선택한 뒤 나타나는 <b>✨ 추천</b> 버튼을 누르세요.' : `에디터에서 문장을 드래그해 선택한 뒤<br><kbd>${IS_MAC ? '⌘' : 'Ctrl'}</kbd> + <kbd>Enter</kbd> 를 누르거나 ✨ 추천 버튼을 누르세요.`}<br><br>
+      어색한지 자연스러운지 알려주고, <b>Neutral · Casual · Formal</b> 세 가지로 다시 써 줘요.<br>한국어를 선택하면 영어 표현을 추천해요.</div>`;
+    return;
+  }
+  body.innerHTML = AI.cards.map((c) => {
+    let inner = '';
+    if (c.status === 'loading') inner = `<div class="loading"><span class="spin"></span>분석 중…</div>`;
+    else if (c.status === 'error') inner = `<div class="errbox">${esc(c.error)}</div><div style="margin-top:8px"><button class="btn sm" data-retry="${c.id}">다시 시도</button> <button class="btn sm" data-settings>설정</button></div>`;
+    else {
+      const r = c.result || {}; const v = LABELS[r.verdict] ? r.verdict : 'awkward';
+      const issues = (r.issues || []).filter((i) => i && (i.original || i.fix));
+      const sg = r.suggestions || {};
+      inner = `<div class="verdict"><span class="badge ${v}">${LABELS[v]}</span><span>${esc(r.summary || '')}</span></div>`
+        + (issues.length ? `<ul class="issues">${issues.map((i) => `<li><s>${esc(i.original)}</s> → <span class="fx">${esc(i.fix)}</span><span class="why">${esc(i.reason || '')}</span></li>`).join('')}</ul>` : '')
+        + ['neutral', 'casual', 'formal'].filter((k) => sg[k] && sg[k].text).map((k) => `<div class="sug"><div class="lab">${k}<span class="sp"></span>
+            <button data-use="${c.id}" data-k="${k}">바꾸기</button><button data-copy="${c.id}" data-k="${k}">복사</button></div>
+            <div class="tx">${esc(sg[k].text)}</div>${sg[k].note ? `<div class="nt">${esc(sg[k].note)}</div>` : ''}</div>`).join('');
+    }
+    const meta = c.status === 'done' ? `<div class="meta">${esc(c.engine || '')} · ${((c.ms || 0) / 1000).toFixed(1)}초</div>` : '';
+    return `<div class="card"><div class="orig">${esc(c.original)}</div>${meta}${inner}</div>`;
+  }).join('');
+}
+function applySuggestion(card, text) {
+  if (!S.note || card.noteId !== S.note.id) return toast('이 추천은 다른 메모의 문장이에요');
+  const doc = editor.state.doc;
+  let { from, to } = card;
+  const ok = to <= doc.content.size && doc.textBetween(from, to, '\n').trim() === card.original;
+  if (!ok) {
+    const found = findText(card.original);
+    if (!found) { navigator.clipboard.writeText(text).catch(() => {}); return toast('원래 문장 위치를 찾지 못해 복사만 했어요'); }
+    ({ from, to } = found);
+  }
+  MemoEditor.replaceText(editor, from, to, text);
+  card.from = from; card.to = from + text.length; card.original = text;
+  toast('바꿨어요'); renderAi();
+  if (isPhone()) closeAi();
+}
+function findText(needle) { // first match inside a single text block
+  let hit = null;
+  editor.state.doc.descendants((node, pos) => {
+    if (hit || !node.isTextblock) return !hit;
+    const i = node.textContent.indexOf(needle);
+    if (i >= 0) hit = { from: pos + 1 + i, to: pos + 1 + i + needle.length };
+    return false;
+  });
+  return hit;
+}
+
+// ---------- journal coach (journal-mode tabs) ----------
+const coach = { busy: false, error: '' };
+const COACH_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    reply: { type: 'STRING', description: 'English: a short genuine reaction + exactly one question' },
+    ko: { type: 'STRING', description: 'Korean translation of reply' },
+    tip: { type: 'STRING', description: 'Korean: one most useful fix for the last English answer, or empty' },
+    ready: { type: 'BOOLEAN' },
+  },
+  required: ['reply', 'ko', 'tip', 'ready'],
+};
+const COACH_SYSTEM = `You are a warm, curious journaling coach. A Korean speaker is writing their English diary and you interview them so that, together, they end up with the best possible entry for the day.
+How to interview:
+- ONE question per turn. Before it, react in one short, genuine sentence to what they just said (no generic praise).
+- First turn: greet briefly and ask what was the most memorable or most important thing about their day.
+- Draw out material a great entry needs: what happened, where, who was there, a specific detail (something seen, heard, or said), how they felt and why, why it mattered, what they learned or want to do next.
+- Ask open, concrete questions that are easy to answer ("What did she say when…?" rather than "How was it?").
+- Do NOT stay on one moment too long: after about 2–3 questions on one thing, widen — another part of the day (morning, work or school, people, food, a small joy, something annoying), their mood overall, gratitude, or tomorrow. Aim to cover 2–4 different moments.
+- Simple, natural English (about CEFR B1–B2); reply ≤ 2 short sentences.
+- They may answer in Korean or English; always continue in English.
+- tip: if their LAST answer was in English and has a mistake or an unnatural phrase, give ONE most useful fix in Korean, quoting the better English. If it's fine or in Korean, tip = "".
+- ready: true once there is enough for a rich entry (usually 5+ answers covering 2+ moments). When ready, you may say they can tap "글 완성" (Finish) anytime, but still ask one more optional question.
+Return JSON only.`;
+const ENTRY_SCHEMA = { type: 'OBJECT', properties: { title: { type: 'STRING' }, body: { type: 'STRING' } }, required: ['title', 'body'] };
+const ENTRY_SYSTEM = `Write the writer's English diary entry from the interview below (and any draft they already wrote).
+- First person, past tense, in the writer's own voice; natural, warm, specific English a little above their level but not fancy.
+- Use only facts from the conversation/draft — never invent events, names or feelings. Translate Korean answers into English.
+- Include each moment they shared, with concrete details, feelings and a short reflection at the end.
+- 3–6 short paragraphs (about 180–350 words). Markdown paragraphs only, no headings, no bullet lists.
+- title: a short, evocative English title (not just the date).
+Return JSON only.`;
+
+function renderCoach(scroll) {
+  const box = $('#coach');
+  const on = !!(S.note && isJournalList(S.note.listId));
+  box.classList.toggle('hidden', !on); $('#modeChip').classList.toggle('hidden', !on);
+  if (!on) return;
+  box.classList.toggle('collapsed', !LS.get('coachOpen', true));
+  const chat = S.note.chat || [];
+  const answers = chat.filter((m) => m.role === 'me').length;
+  const ready = chat.some((m) => m.role === 'ai' && m.ready);
+  $('#coachSub').textContent = answers ? `답변 ${answers}개` : '오늘 하루를 질문으로 정리해요';
+  $('#coachCompose').disabled = answers < 1 || coach.busy;
+  $('#coachCompose').classList.toggle('ready', ready && !coach.busy);
+  $('#coachSend').disabled = coach.busy;
+  const msgs = $('#coachMsgs');
+  if (!chat.length && !coach.busy && !coach.error) {
+    msgs.innerHTML = `<div class="coachintro">AI 코치가 오늘 가장 기억에 남는 일부터 차근차근 물어볼게요. 영어나 한국어로 편하게 답하면, 대화가 끝난 뒤 <b>✨ 글 완성</b> 으로 멋진 영어 일기를 만들어 줘요.<br><button class="btn primary" id="coachStart">오늘 이야기 시작하기</button></div>`;
+  } else {
+    msgs.innerHTML = chat.map((m, i) => m.role === 'ai'
+      ? `<div class="msg ai" data-i="${i}"><div class="bub">${esc(m.text)}${m.ko ? `<div class="ko">${esc(m.ko)}</div>` : ''}</div><div class="acts">${m.ko ? '<button data-ko>번역</button>' : ''}<button data-say>듣기</button></div></div>`
+      : `<div class="msg me"><div class="bub">${esc(m.text)}</div>${m.tip ? `<div class="tip">💡 ${esc(m.tip)}</div>` : ''}</div>`).join('')
+      + (coach.busy ? '<div class="msg ai typing"><div class="bub"><i></i><i></i><i></i></div></div>' : '')
+      + (coach.error ? `<div class="msg err"><div class="bub">${esc(coach.error)}</div><div class="acts"><button data-retry>다시 시도</button><button data-settings>설정</button></div></div>` : '');
+  }
+  if (scroll !== false) msgs.scrollTop = msgs.scrollHeight;
+}
+function setCoachOpen(open) { LS.set('coachOpen', open); renderCoach(); if (open && !isPhone()) setTimeout(() => $('#coachInput').focus(), 0); }
+async function coachTurn(answer) {
+  if (!S.note || coach.busy) return;
+  const note = S.note; const chat = note.chat;
+  if (answer) { chat.push({ role: 'me', text: answer }); markDirty(); }
+  coach.busy = true; coach.error = ''; renderCoach();
+  const draft = plain(currentMarkdown()).slice(0, 2500);
+  const contents = [{ role: 'user', parts: [{ text: `(Start the interview. The entry is for ${enDate(note.created)}.${draft ? ` They have already written this draft — build on it, don't re-ask what's covered: """${draft}"""` : ''})` }] }];
+  for (const m of chat) contents.push({ role: m.role === 'ai' ? 'model' : 'user', parts: [{ text: m.text }] });
+  if (contents.length > 1 && contents[contents.length - 1].role === 'model') contents.push({ role: 'user', parts: [{ text: '(Please continue with your next question.)' }] });
+  try {
+    const { result } = await aiJson(COACH_SYSTEM, contents, COACH_SCHEMA, 0.85);
+    const last = [...chat].reverse().find((m) => m.role === 'me');
+    if (answer && last && result.tip && result.tip.trim()) last.tip = result.tip.trim();
+    chat.push({ role: 'ai', text: String(result.reply || '').trim() || '…', ko: result.ko || '', ready: !!result.ready });
+    if (S.note === note) markDirty();
+  } catch (e) { coach.error = e.message; }
+  coach.busy = false;
+  if (S.note === note) renderCoach();
+  else { const pending = LS.get('pending:' + note.id) || {}; LS.set('pending:' + note.id, { ...pending, chat }); }
+}
+function coachSend() {
+  const inp = $('#coachInput'); const v = inp.value.trim();
+  if (!v) return;
+  if (coach.busy) return toast('코치가 답하는 중이에요 — 잠시만요');
+  inp.value = ''; growInput();
+  if (coach.error) coach.error = '';
+  coachTurn(v);
+}
+async function coachCompose() {
+  if (!S.note || coach.busy) return;
+  const note = S.note;
+  const chat = note.chat.filter((m) => m.role === 'ai' || m.role === 'me');
+  if (!chat.some((m) => m.role === 'me')) return toast('먼저 질문에 답해 주세요');
+  const draft = currentMarkdown().trim();
+  const transcript = chat.map((m) => (m.role === 'ai' ? 'Coach: ' : 'Me: ') + m.text).join('\n');
+  coach.busy = true; renderCoach(); toast('일기를 쓰는 중…', 20000);
+  try {
+    const { result } = await aiJson(ENTRY_SYSTEM, [{ role: 'user', parts: [{ text: `Date: ${enDate(note.created)}\n\nInterview:\n${transcript}\n\n${draft ? `Their draft so far:\n"""${draft}"""` : '(no draft yet)'}` }] }], ENTRY_SCHEMA, 0.7);
+    coach.busy = false; renderCoach(); $('#toast').classList.add('hidden');
+    if (S.note !== note) return toast('다른 메모로 이동해서 넣지 않았어요');
+    const body = String(result.body || '').trim();
+    if (!body) throw new Error('빈 응답이에요');
+    let how = 'replace';
+    if (plain(draft)) how = await choose('일기 완성', '이미 쓴 내용이 있어요. 완성된 글을 어떻게 넣을까요?', [
+      { label: '취소', value: null }, { label: '아래에 추가', value: 'append' }, { label: '바꾸기', value: 'replace', primary: true }]);
+    if (!how) return;
+    const t = $('#title'); const auto = /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(t.value.trim());
+    if ((!t.value.trim() || auto) && result.title) { t.value = result.title; autosize(); }
+    editor.commands.setContent(how === 'append' ? draft + '\n\n---\n\n' + body : body, false);
+    markDirty(true);
+    if (isPhone()) setCoachOpen(false);
+    $('#scroll').scrollTop = 0; toast('일기를 완성했어요 — 문장을 선택해 다듬어 보세요');
+  } catch (e) { coach.busy = false; renderCoach(); toast('완성 실패: ' + e.message, 4000); }
+}
+function growInput() { const i = $('#coachInput'); i.style.height = 'auto'; i.style.height = Math.min(140, i.scrollHeight) + 'px'; }
+function speak(text) {
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.95; speechSynthesis.speak(u); } catch {}
+}
+
+// ---------- settings ----------
+function openSettings() {
+  const s = S.settings;
+  dialog(`<h3>설정</h3>
+    <div class="field"><label>Gemini API 키</label><div class="row"><input type="password" id="stKey" value="${esc(s.geminiKey)}" placeholder="AIza…" autocomplete="off"><button class="btn sm" id="stKeyShow">보기</button></div>
+      <div class="help">Google AI Studio에서 발급. 내 계정 DB에 저장돼 다른 기기에서도 쓰여요.</div></div>
+    <div class="field"><label>모델</label><input type="text" id="stModel" list="modelList" value="${esc(s.model)}"><datalist id="modelList">${MODELS.map((m) => `<option value="${m}">`).join('')}</datalist></div>
+    <hr>
+    <div class="field"><label class="check"><input type="checkbox" id="stUseLocal" ${s.useLocal !== false ? 'checked' : ''}> 로컬 서버 먼저 사용 (devin -p)</label>
+      <div class="help">이 컴퓨터에서 <code>python3 server.py</code> 가 켜져 있으면 로컬 서버로 요청하고, 꺼져 있거나 실패하면 Gemini API로 보내요.</div></div>
+    <div class="field"><label>로컬 서버 주소</label><div class="row"><input type="url" id="stLocal" value="${esc(s.localUrl)}"><button class="btn sm" id="stTestLocal">연결 확인</button></div><div class="help" id="stLocalMsg"></div></div>
+    <div class="field"><button class="btn sm" id="stTestGemini">Gemini 키 확인</button> <span class="help" id="stGemMsg"></span></div>
+    <hr>
+    <div class="field" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:160px;font-size:13px;color:var(--fg2)">${esc(S.user ? (S.user.email || S.user.name) : '')}<br><span style="color:var(--fg3)">Memo Diary ${VERSION} · ${VERSION_DATE}</span></span>
+      <button class="btn sm" id="stExport">내보내기</button><button class="btn sm danger" id="stLogout">로그아웃</button></div>
+    <div class="acts"><button class="btn" data-a="no">취소</button><button class="btn primary" data-a="ok">저장</button></div>`, (d, close) => {
+    const read = () => ({ geminiKey: d.querySelector('#stKey').value.trim(), model: d.querySelector('#stModel').value.trim() || DEFAULT_MODEL,
+      localUrl: d.querySelector('#stLocal').value.trim() || DEFAULT_LOCAL, useLocal: d.querySelector('#stUseLocal').checked });
+    d.querySelector('#stKeyShow').onclick = (e) => { const i = d.querySelector('#stKey'); i.type = i.type === 'password' ? 'text' : 'password'; e.target.textContent = i.type === 'password' ? '보기' : '숨기기'; };
+    d.querySelector('#stTestLocal').onclick = async () => {
+      const m = d.querySelector('#stLocalMsg'); m.textContent = '확인 중…'; m.style.color = '';
+      try { const r = await fetchT(read().localUrl.replace(/\/+$/, '') + '/health', {}, 2500); const j = await r.json(); m.textContent = r.ok ? '✓ 연결됨 — ' + (j.engine || '') : '✗ ' + r.status; m.style.color = r.ok ? 'var(--ok)' : 'var(--bad)'; }
+      catch (e) { m.textContent = '✗ 연결 안 됨 — server.py가 켜져 있는지 확인하세요'; m.style.color = 'var(--bad)'; }
+    };
+    d.querySelector('#stTestGemini').onclick = async () => {
+      const m = d.querySelector('#stGemMsg'); const v = read(); m.textContent = '확인 중…'; m.style.color = '';
+      try { await postGemini('https://generativelanguage.googleapis.com', v.model, { contents: [{ parts: [{ text: 'Reply with OK.' }] }] }, v.geminiKey, 20000); m.textContent = '✓ 사용 가능'; m.style.color = 'var(--ok)'; }
+      catch (e) { m.textContent = '✗ ' + e.message; m.style.color = 'var(--bad)'; }
+    };
+    d.querySelector('#stExport').onclick = exportAll;
+    d.querySelector('#stLogout').onclick = () => { close(null); signOut(); };
+    d.querySelector('[data-a=no]').onclick = () => close(null);
+    d.querySelector('[data-a=ok]').onclick = async () => {
+      S.settings = { ...S.settings, ...read() }; localState = { ok: null, at: 0 };
+      close(true);
+      try { await api('/api/settings', { method: 'PUT', body: { settings: S.settings } }); toast('저장했어요'); } catch (e) { toast('설정 저장 실패: ' + e.message); }
+    };
+  });
+}
+async function exportAll() {
+  await flushSave(); toast('내보내는 중…', 5000);
+  const notes = [];
+  for (const n of S.notes) {
+    let body = S.bodies[n.id], chat = S.chats[n.id];
+    if (body == null) { try { const r = (await api('/api/notes/' + n.id)).note; body = r.body; chat = r.chat; } catch { body = n.preview; } }
+    notes.push({ id: n.id, listId: n.listId, title: n.title, created: n.created, updated: n.updated, body, chat: chat || [] });
+  }
+  const blob = new Blob([JSON.stringify({ app: 'memo-diary', version: VERSION, exported: new Date().toISOString(), lists: S.lists, notes }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `memo-diary_${isoDate(Date.now())}.json`; a.click();
+  toast('내보냈어요');
+}
+
+// ---------- events ----------
+function bindUi() {
+  $('#tabs').addEventListener('click', (e) => {
+    if (e.target.closest('#addTab')) return addList();
+    const t = e.target.closest('.tab'); if (!t) return;
+    if (t.dataset.id === S.listId) return listMenu(t);
+    selectList(t.dataset.id);
+  });
+  $('#list').addEventListener('click', (e) => { const it = e.target.closest('.item'); if (it) openNote(it.dataset.id); });
+  $('#search').addEventListener('input', (e) => { S.search = e.target.value; renderList(); });
+  $('#newBtn').onclick = () => newNote(); $('#blankNew').onclick = () => newNote(); $('#fab').onclick = () => newNote();
+  $('#settingsBtn').onclick = openSettings;
+  $('#sideClose').onclick = () => toggleSide(false);
+  $('#sideOpen').onclick = () => toggleSide();
+  $('#backBtn').onclick = showListScreen;
+  $('#noteMenuBtn').onclick = (e) => noteMenu(e.currentTarget);
+  $('#aiToggle').onclick = () => (AI.open ? closeAi() : openAi());
+  $('#aiClose').onclick = closeAi;
+  $('#aiScrim').onclick = closeAi;
+  $('#aiClear').onclick = () => { AI.cards = []; saveCards(); renderAi(); };
+  $('#aiBody').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.settings !== undefined) return openSettings();
+    const id = b.dataset.use || b.dataset.copy || b.dataset.retry;
+    const c = AI.cards.find((x) => x.id === id); if (!c) return;
+    if (b.dataset.retry) {
+      AI.cards = AI.cards.filter((x) => x !== c);
+      if (S.note && c.noteId === S.note.id && c.to <= editor.state.doc.content.size) editor.commands.setTextSelection({ from: c.from, to: c.to });
+      return requestSuggestion();
+    }
+    const text = c.result?.suggestions?.[b.dataset.k]?.text || '';
+    if (b.dataset.copy) navigator.clipboard.writeText(text).then(() => toast('복사했어요'));
+    else applySuggestion(c, text);
+  });
+  // bottom sheet: drag the handle down to close (phone)
+  let drag = null;
+  const head = [$('#aiGrab'), $('#aiHead')];
+  head.forEach((h) => h.addEventListener('touchstart', (e) => { if (isPhone()) drag = { y: e.touches[0].clientY, dy: 0 }; }, { passive: true }));
+  addEventListener('touchmove', (e) => { if (!drag) return; drag.dy = Math.max(0, e.touches[0].clientY - drag.y); $('#ai').style.transition = 'none'; $('#ai').style.transform = `translateY(${drag.dy}px)`; }, { passive: true });
+  addEventListener('touchend', () => { if (!drag) return; const close = drag.dy > 90; drag = null; $('#ai').style.transition = ''; $('#ai').style.transform = ''; if (close) closeAi(); });
+
+  const title = $('#title');
+  title.addEventListener('input', () => { autosize(); markDirty(); });
+  title.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' && !e.isComposing) || (e.key === 'Tab' && !e.shiftKey)) { e.preventDefault(); editor.commands.setTextSelection(1); editor.view.focus(); }
+  });
+  $('#date').addEventListener('change', (e) => {
+    if (!S.note || !e.target.value) return;
+    const [y, m, d] = e.target.value.split('-').map(Number); const old = new Date(S.note.created);
+    const ts = new Date(y, m - 1, d, old.getHours(), old.getMinutes(), old.getSeconds()).getTime();
+    S.note.created = ts; const meta = S.notes.find((x) => x.id === S.note.id); meta.created = ts;
+    S.notes.sort((a, b) => b.created - a.created); renderList(); markDirty(true);
+  });
+
+  // coach
+  $('#coachToggle').onclick = () => setCoachOpen(!LS.get('coachOpen', true));
+  $('#coachCompose').onclick = coachCompose;
+  $('#coachSend').onclick = coachSend;
+  $('#coachMore').onclick = (e) => menu(e.currentTarget, [
+    { text: '질문 하나 더 받기', run: () => { coach.error = ''; coachTurn(); } },
+    { text: '대화 새로 시작', danger: true, run: async () => { if (!(await confirmDlg('대화 새로 시작', '코치와의 대화를 지울까요? (일기 본문은 그대로예요)', '지우기'))) return; S.note.chat.length = 0; coach.error = ''; markDirty(true); renderCoach(); } },
+  ]);
+  const ci = $('#coachInput');
+  ci.addEventListener('input', growInput);
+  ci.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); coachSend(); } });
+  ci.addEventListener('focus', () => { if (!LS.get('coachOpen', true)) setCoachOpen(true); });
+  $('#coachMsgs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'coachStart') { setCoachOpen(true); return coachTurn(); }
+    if (b.dataset.retry !== undefined) { coach.error = ''; const lastMe = S.note.chat[S.note.chat.length - 1]; if (lastMe && lastMe.role === 'me') { S.note.chat.pop(); return coachTurn(lastMe.text); } return coachTurn(); }
+    if (b.dataset.settings !== undefined) return openSettings();
+    const msg = b.closest('.msg'); const m = S.note.chat[+msg.dataset.i]; if (!m) return;
+    if (b.dataset.ko !== undefined) { msg.classList.toggle('showko'); b.textContent = msg.classList.contains('showko') ? '번역 숨기기' : '번역'; }
+    if (b.dataset.say !== undefined) speak(m.text);
+  });
+
+  const pop = $('#pop');
+  pop.addEventListener('mousedown', (e) => e.preventDefault()); // keep the editor selection
+  pop.addEventListener('click', (e) => {
+    const dot = e.target.closest('.dot'); if (dot) { setColor(dot.dataset.c); return; }
+    if (e.target.closest('#popAsk')) requestSuggestion();
+  });
+  $('#scroll').addEventListener('scroll', () => updatePop(), { passive: true });
+  addEventListener('resize', () => updatePop());
+  MQ.addEventListener('change', () => { $('#app').classList.remove('m-note'); if (!isPhone() && S.note) {} updatePop(); });
+
+  document.addEventListener('keydown', (e) => {
+    const mod = e.metaKey || e.ctrlKey;
+    if (e.key === 'Escape') { if (!$('#pop').classList.contains('hidden')) $('#pop').classList.add('hidden'); else if (AI.open && isPhone()) closeAi(); }
+    if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveNow(); }
+    if (mod && e.key === '\\') { e.preventDefault(); toggleSide(); }
+    if (mod && e.key === '/') { e.preventDefault(); AI.open ? closeAi() : openAi(); }
+    if (e.altKey && e.code === 'KeyN') { e.preventDefault(); newNote(); }
+    if (mod && e.key === 'Enter' && document.activeElement !== title && document.activeElement !== ci && !editor.isFocused) { e.preventDefault(); requestSuggestion(); }
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
