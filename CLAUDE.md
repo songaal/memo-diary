@@ -4,7 +4,7 @@
 Version is `VERSION` / `VERSION_DATE` at the top of the script in `public/index.html` (shown in Settings and the sidebar footer).
 Patch = fix/tweak, minor = new feature. Update the date (YYYY/MM/DD) each time.
 
-**Current: v1.0.0 — 2026/12/12**
+**Current: v1.0.1 — 2026/12/12**
 
 ## Code map
 ```
