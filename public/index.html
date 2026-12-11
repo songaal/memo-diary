@@ -119,7 +119,7 @@ body.resizing iframe{pointer-events:none}
 #saveState{font-size:0.75rem;color:var(--fg3);margin-right:0.375rem;white-space:nowrap}
 #saveState.err{color:var(--bad)}
 #scroll{flex:1;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
-.paper{max-width:47.5rem;margin:0 auto;padding:1.375rem 3rem 30vh}
+.paper{max-width:47.5rem;margin:0 auto;padding:var(--paper-top,0.25rem) 3rem 30vh}
 .titlerow{display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1.25rem}
 .titlerow #date{flex:none;margin-top:calc(var(--ed-size) * 1.35 * 0.625 - 0.75rem);border:0;background:transparent;color:var(--fg3);font-size:0.8125rem;padding:0.25rem 0.375rem;border-radius:0.375rem;cursor:pointer;font-family:var(--font)}
 .titlerow #date:hover{background:var(--hover)}
@@ -153,7 +153,11 @@ body.resizing iframe{pointer-events:none}
 .ProseMirror ::selection{background:rgba(47,111,222,.22)}
 
 /* ---------- journal coach (dock under the editor) ---------- */
-#coach{flex:none;border-top:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;height:min(46%,27.5rem);min-height:0}
+#coach{flex:none;border-top:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;height:var(--coach-h,min(46%,27.5rem));min-height:0;position:relative}
+.vresizer{position:absolute;left:0;right:0;top:-5px;height:9px;cursor:row-resize;z-index:6;touch-action:none}
+.vresizer::after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:transparent;transition:background .15s}
+.vresizer:hover::after,.vresizer.drag::after{background:var(--accent);height:2px}
+#coach.collapsed .vresizer{display:none}
 #coach.collapsed{height:auto}
 #coach.collapsed #coachMsgs,#coach.collapsed .coachin{display:none}
 .coachbar{display:flex;align-items:center;gap:0.375rem;padding:0.4375rem 0.625rem 0.4375rem 0.875rem;max-width:53.75rem;width:100%;margin:0 auto}
@@ -205,7 +209,15 @@ body.resizing iframe{pointer-events:none}
 #aiBody{flex:1;overflow-y:auto;padding:0.75rem;padding-bottom:calc(0.75rem + var(--sab));-webkit-overflow-scrolling:touch}
 .aihint{color:var(--fg3);font-size:0.8125rem;line-height:1.75;padding:1rem 0.375rem}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:0.75rem;padding:0.875rem;margin-bottom:0.75rem}
-.card .orig{font-size:0.8438rem;color:var(--fg2);border-left:3px solid var(--line);padding-left:0.625rem;margin-bottom:0.625rem;line-height:1.55;white-space:pre-wrap}
+.card .chead{display:flex;align-items:flex-start;gap:0.5rem;width:100%;text-align:left;margin-bottom:0.625rem}
+.card .orig{flex:1;min-width:0;font-size:0.8438rem;color:var(--fg2);border-left:3px solid var(--line);padding-left:0.625rem;line-height:1.55;white-space:pre-wrap}
+.card .chev{flex:none;color:var(--fg3);transition:transform .2s;margin-top:0.125rem}
+.card.min{padding:0.625rem 0.875rem;margin-bottom:0.5rem}
+.card.min .chead{margin:0;align-items:center}
+.card.min .orig{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.min .chev{transform:rotate(-90deg)}
+.card.min .cbody{display:none}
+.card .badge.mini{font-size:0.6875rem;padding:1px 0.375rem}
 .card .meta{font-size:0.7188rem;color:var(--fg3);margin-bottom:0.625rem}
 .verdict{display:flex;align-items:flex-start;gap:0.5rem;font-size:0.8438rem;line-height:1.55;margin-bottom:0.625rem}
 .badge{flex:none;font-size:0.75rem;font-weight:700;padding:2px 0.5rem;border-radius:0.625rem}
@@ -263,7 +275,7 @@ body.resizing iframe{pointer-events:none}
 #gate p{margin:0;color:var(--fg2);font-size:0.875rem;line-height:1.6}
 
 /* ---------- phone: list screen ↔ note screen, AI as bottom sheet ---------- */
-@media (max-width:900px){
+@media (max-width:500px){
   .desk{display:none!important}
   .mob{display:inline-flex}
   .resizer{display:none}
@@ -293,7 +305,8 @@ body.resizing iframe{pointer-events:none}
   .topbar{padding-top:var(--sat);height:calc(3.125rem + var(--sat))}
   .paper{padding:0.5rem 1.25rem 30vh}
   #title{font-size:calc(var(--ed-size) * 1.3)}
-  #coach{height:58%}
+  #coach{height:var(--coach-h,58%)}
+  .vresizer{top:-10px;height:20px}
   #coach.collapsed{height:auto}
   .statusbar{height:calc(1.875rem + var(--sab));padding-bottom:var(--sab)}
   .msg .bub{font-size:0.9688rem}
@@ -361,6 +374,7 @@ body.resizing iframe{pointer-events:none}
       </div>
     </div>
     <section id="coach" class="hidden">
+      <div class="vresizer" id="coachResizer" title="Drag to resize · double-click to reset"></div>
       <div class="coachbar">
         <button class="ttl" id="coachToggle"><span>✦ Journal coach</span><span class="sub" id="coachSub"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
         <button class="btn sm" id="coachCompose" title="Write the entry from this conversation">✨ Write entry</button>
@@ -401,7 +415,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.3.0', VERSION_DATE = '2026/12/12';
+const VERSION = 'v1.4.0', VERSION_DATE = '2026/12/12';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -422,9 +436,9 @@ const FONTS = {
   mono: { label: 'Monospace', css: 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' },
   custom: { label: 'Custom (installed font)…', css: '' },
 };
-const LOOK0 = () => ({ uiFont: 'system', uiSize: 17, edFont: 'system', edSize: matchMedia('(max-width:900px)').matches ? 18 : 19, uiCustom: '', edCustom: '' });
+const LOOK0 = () => ({ uiFont: 'system', uiSize: 17, edFont: 'system', edSize: matchMedia('(max-width:500px)').matches ? 18 : 19, uiCustom: '', edCustom: '' });
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-const MQ = matchMedia('(max-width:900px)');
+const MQ = matchMedia('(max-width:500px)');
 const isPhone = () => MQ.matches;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -464,6 +478,7 @@ function applyLook(look = LOOK) {
   r.setProperty('--ed-font', fontCss(look.edFont, look.edCustom));
   if (typeof autosize === 'function' && document.getElementById('title')) autosize();
   if (typeof updatePop === 'function') setTimeout(updatePop, 0);
+  if (typeof alignTitle === 'function' && S && S.user) setTimeout(alignTitle, 50);
 }
 applyLook();
 
@@ -660,7 +675,8 @@ function startApp() {
   if (!isPhone() && LS.get('aiOpen')) openAi(true);
   renderAi();
   bindUi();
-  initResizers();
+  initResizers(); initCoachResizer(); alignTitle();
+  addEventListener('resize', alignTitle);
   renderTabs(); renderList();
   const last = LS.get('noteId');
   const first = S.notes.find((n) => n.id === last && n.listId === S.listId) || notesInList()[0];
@@ -1067,6 +1083,7 @@ async function requestSuggestion() {
   if (sel.text.length > 2000) return toast('Selection is too long (max 2000 characters)');
   $('#pop').classList.add('hidden');
   const card = { id: uid(), noteId: S.note.id, from: sel.from, to: sel.to, original: sel.text, status: 'loading', ts: Date.now() };
+  AI.cards.forEach((c) => { c.min = true; }); // the newest suggestion stays open
   AI.cards.unshift(card); AI.cards = AI.cards.slice(0, 30);
   openAi(); renderAi();
   if (isPhone()) editor.commands.blur();
@@ -1116,7 +1133,8 @@ function renderAi() {
             <div class="tx">${esc(sg[k].text)}</div>${sg[k].note ? `<div class="nt">${esc(sg[k].note)}</div>` : ''}</div>`).join('');
     }
     const meta = c.status === 'done' ? `<div class="meta">${esc(c.engine || '')} · ${((c.ms || 0) / 1000).toFixed(1)}s</div>` : '';
-    return `<div class="card"><div class="orig">${esc(c.original)}</div>${meta}${inner}</div>`;
+    const v = c.result && LABELS[c.result.verdict] ? c.result.verdict : '';
+    return `<div class="card ${c.min ? 'min' : ''}"><button class="chead" data-toggle="${c.id}"><span class="orig">${esc(c.original)}</span>${c.min && v ? `<span class="badge mini ${v}">${LABELS[v]}</span>` : ''}<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><div class="cbody">${meta}${inner}</div></div>`;
   }).join('');
 }
 function applySuggestion(card, text) {
@@ -1385,6 +1403,43 @@ function applyPanelWidths() {
   const w = LS.get('panelW', {}), app = $('#app');
   ['side', 'ai'].forEach((k) => { if (w[k]) app.style.setProperty(`--${k}-w`, w[k] + 'px'); else app.style.removeProperty(`--${k}-w`); });
 }
+function applyCoachHeight() {
+  const h = LS.get('coachH'), main = $('#main');
+  if (h) main.style.setProperty('--coach-h', Math.min(h, main.clientHeight - 140) + 'px'); else main.style.removeProperty('--coach-h');
+}
+function initCoachResizer() {
+  applyCoachHeight();
+  const r = $('#coachResizer'), coach = $('#coach');
+  r.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); r.setPointerCapture(e.pointerId);
+    const y0 = e.clientY, h0 = coach.getBoundingClientRect().height;
+    r.classList.add('drag'); document.body.classList.add('resizing'); document.body.style.cursor = 'row-resize';
+    const move = (ev) => {
+      const h = Math.round(Math.min($('#main').clientHeight - 140, Math.max(120, h0 - (ev.clientY - y0))));
+      $('#main').style.setProperty('--coach-h', h + 'px');
+    };
+    const up = () => {
+      r.removeEventListener('pointermove', move); r.removeEventListener('pointerup', up); r.removeEventListener('pointercancel', up);
+      r.classList.remove('drag'); document.body.classList.remove('resizing'); document.body.style.cursor = '';
+      LS.set('coachH', Math.round(coach.getBoundingClientRect().height));
+    };
+    r.addEventListener('pointermove', move); r.addEventListener('pointerup', up); r.addEventListener('pointercancel', up);
+  });
+  r.addEventListener('dblclick', () => { LS.del('coachH'); applyCoachHeight(); });
+  addEventListener('resize', applyCoachHeight);
+}
+// Put the note title on the same line as the search box in the list (desktop).
+function alignTitle() {
+  const app = $('#app');
+  if (isPhone()) { app.style.removeProperty('--paper-top'); return; }
+  const sr = $('.searchrow .search'), title = $('#title'), scroll = $('#scroll');
+  if (!sr || !title || !sr.offsetParent) { app.style.setProperty('--paper-top', '0.5rem'); return; }
+  const want = sr.getBoundingClientRect().top + sr.offsetHeight / 2;        // centre of the search box
+  const lineH = parseFloat(getComputedStyle(title).lineHeight) || title.offsetHeight;
+  const top = want - scroll.getBoundingClientRect().top - lineH / 2;        // where the title's first line must start
+  app.style.setProperty('--paper-top', Math.max(4, Math.round(top)) + 'px');
+}
+
 function initResizers() {
   applyPanelWidths();
   document.querySelectorAll('.resizer').forEach((r) => {
@@ -1446,6 +1501,7 @@ function bindUi() {
   $('#aiBody').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.settings !== undefined) return openSettings();
+    if (b.dataset.toggle) { const c = AI.cards.find((x) => x.id === b.dataset.toggle); if (c) { c.min = !c.min; saveCards(); renderAi(); } return; }
     const id = b.dataset.use || b.dataset.copy || b.dataset.retry;
     const c = AI.cards.find((x) => x.id === id); if (!c) return;
     if (b.dataset.retry) {
