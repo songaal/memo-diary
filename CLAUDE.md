@@ -4,13 +4,14 @@
 Version is `VERSION` / `VERSION_DATE` at the top of the script in `public/index.html` (shown in Settings and the sidebar footer).
 Patch = fix/tweak, minor = new feature. Update the date (YYYY/MM/DD) each time.
 
-**Current: v1.1.0 — 2026/12/12**
+**Current: v1.2.0 — 2026/12/12**
 
 ## Code map
 ```
 public/index.html      THE app: HTML + CSS + JS, no build step
+public/vendor/qrcode.js  qrcode-generator 2.0.4 (MIT), global `qrcode` — Authy setup QR
 public/vendor/editor.js  bundled Tiptap v2 + tiptap-markdown (window.MemoEditor) — rebuild with tools/build-editor.sh
-src/index.js           Worker: /api/* on D1 (binding DB), Google sign-in sessions; schema auto-created
+src/index.js           Worker: /api/* on D1 (binding DB), sessions via Google sign-in or authenticator code (TOTP, `totpLogin`, 5 fails → 15 min lock, no code replay); schema auto-created
 server.py              local Gemini-compatible AI server → `devin -p` (stdlib only)
 dev/server.mjs         local dev server (node:sqlite as D1, dev login)
 tools/editor-entry.js  source of the editor bundle (Tab keys, Mod-Enter, replaceText)
@@ -20,10 +21,10 @@ tools/editor-entry.js  source of the editor bundle (Tab keys, Mod-Enter, replace
 constants (FONTS, LOOK0) · appearance (`applyLook`, per-device in localStorage `md:look`; CSS sizes are rem so `--ui-size` scales the UI, `--ed-font`/`--ed-size` the editor) · api · toast & dialogs · dates & text · sign-in · data · app · panels (left list / right AI / phone screens) ·
 tabs (lists; mode memo|journal) · note list · open/new/delete note · saving (debounced PUT + localStorage `md:pending:<id>`) ·
 selection popup · AI engines (`checkLocal` every 30 s, `engineNow`, `renderStatus` → `.aistatus` pills in the status bar/sidebar footer; `aiGenerate`: local server when up, else Gemini; `aiJson`) · sentence suggestions (`SUGGEST_SYSTEM`) ·
-journal coach (`COACH_SYSTEM`, `coachTurn`, `ENTRY_SYSTEM`, `coachCompose`) · settings · events
+journal coach (`COACH_SYSTEM`, `coachTurn`, `ENTRY_SYSTEM`, `coachCompose`) · settings · authenticator app (`renderTotpState`, `totpSetup`) · resizable panels (`initResizers`, localStorage `md:panelW`, double-click resets) · events
 
 ## Data (D1)
-lists(id, user, name, mode, sort) · notes(id, user, list_id, title, body markdown, chat JSON, created, updated) · settings(user, json) · sessions
+lists(id, user, name, mode, sort) · notes(id, user, list_id, title, body markdown, chat JSON, created, updated) · settings(user, json) · sessions · totp(user, email, secret, enabled, last_step, fails, locked_until)
 Colors are stored in the markdown as `<span style="color: …">`.
 
 UI text is English. AI explanation language is the `explainLang` setting (English/Korean).

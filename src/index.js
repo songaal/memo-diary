@@ -3,7 +3,12 @@
 // GET    /api/config                 → { googleClientId, dev }
 // POST   /api/auth/login  { idToken } → verifies a Google ID token → { session, user }
 // POST   /api/auth/dev               → dev-only sign-in (needs env DEV_LOGIN="1")
+// POST   /api/auth/totp   { email, code } → sign in with an authenticator-app (Authy etc.) code → { session, user }
 // POST   /api/auth/logout
+// GET    /api/totp                   → { enabled, email }
+// POST   /api/totp/setup             → { secret, uri }  (new secret, not active until confirmed)
+// POST   /api/totp/enable { code }   → turns authenticator sign-in on
+// POST   /api/totp/disable
 // GET    /api/me                     → { user }
 // GET    /api/data                   → { lists, notes (no body, with preview), settings }
 // GET    /api/notes/:id              → { note } with body
@@ -24,6 +29,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS notes_user ON notes (user, list_id, created)`,
   `CREATE INDEX IF NOT EXISTS lists_user ON lists (user, sort)`,
   `CREATE TABLE IF NOT EXISTS settings (user TEXT PRIMARY KEY, json TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS totp (user TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT, picture TEXT, secret TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 0, last_step INTEGER NOT NULL DEFAULT 0, fails INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0)`,
 ];
 let schemaReady = null;
 function ensureSchema(env) {
@@ -50,6 +56,8 @@ export default {
         return json({ session: await newSession(env, user), user });
       }
 
+      if (pathname === '/api/auth/totp' && method === 'POST') return await totpLogin(request, env);
+
       const sess = await auth(request, env);
       if (pathname === '/api/auth/logout' && method === 'POST') {
         if (sess) await env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(sess.id).run();
@@ -58,6 +66,32 @@ export default {
       if (!sess) return json({ error: 'Sign in required' }, 401);
       const user = sess.sub;
 
+      if (pathname === '/api/totp' && method === 'GET') {
+        const row = await env.DB.prepare('SELECT enabled, email FROM totp WHERE user = ?').bind(user).first();
+        return json({ enabled: !!(row && row.enabled), email: (row && row.email) || sess.email });
+      }
+      if (pathname === '/api/totp/setup' && method === 'POST') {
+        if (!sess.email) return json({ error: 'Sign in with Google first' }, 400);
+        const secret = b32encode(crypto.getRandomValues(new Uint8Array(20)));
+        await env.DB.prepare(`INSERT INTO totp (user, email, name, picture, secret, enabled) VALUES (?, ?, ?, ?, ?, 0)
+          ON CONFLICT(user) DO UPDATE SET email = excluded.email, name = excluded.name, picture = excluded.picture, secret = excluded.secret, enabled = 0, last_step = 0, fails = 0, locked_until = 0`)
+          .bind(user, sess.email, sess.name || '', sess.picture || '', secret).run();
+        const label = encodeURIComponent('Memo Diary:' + sess.email);
+        return json({ secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=Memo%20Diary&algorithm=SHA1&digits=6&period=30` });
+      }
+      if (pathname === '/api/totp/enable' && method === 'POST') {
+        const { code } = await request.json();
+        const row = await env.DB.prepare('SELECT secret FROM totp WHERE user = ?').bind(user).first();
+        if (!row) return json({ error: 'Start the setup first' }, 400);
+        const step = await verifyTotp(row.secret, String(code || ''), 0);
+        if (step === null) return json({ error: 'That code did not match. Check the time on your phone and try the newest code.' }, 400);
+        await env.DB.prepare('UPDATE totp SET enabled = 1, last_step = ?, fails = 0 WHERE user = ?').bind(step, user).run();
+        return json({ ok: true });
+      }
+      if (pathname === '/api/totp/disable' && method === 'POST') {
+        await env.DB.prepare('DELETE FROM totp WHERE user = ?').bind(user).run();
+        return json({ ok: true });
+      }
       if (pathname === '/api/me') return json({ user: { email: sess.email, name: sess.name, picture: sess.picture } });
       if (pathname === '/api/data' && method === 'GET') return await getData(env, user);
       if (pathname === '/api/settings' && method === 'PUT') {
@@ -169,4 +203,61 @@ async function auth(request, env) {
     return null;
   }
   return s;
+}
+
+// ---------- authenticator app (TOTP, RFC 6238: SHA-1, 6 digits, 30 s) ----------
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32encode(bytes) {
+  let bits = 0, val = 0, out = '';
+  for (const b of bytes) { val = (val << 8) | b; bits += 8; while (bits >= 5) { out += B32[(val >>> (bits - 5)) & 31]; bits -= 5; } }
+  if (bits > 0) out += B32[(val << (5 - bits)) & 31];
+  return out;
+}
+function b32decode(str) {
+  let bits = 0, val = 0; const out = [];
+  for (const c of str.replace(/[=\s]/g, '').toUpperCase()) {
+    const i = B32.indexOf(c); if (i < 0) continue;
+    val = (val << 5) | i; bits += 5;
+    if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; }
+  }
+  return new Uint8Array(out);
+}
+async function hotp(secret, counter) {
+  const key = await crypto.subtle.importKey('raw', b32decode(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const msg = new DataView(new ArrayBuffer(8));
+  msg.setUint32(0, Math.floor(counter / 2 ** 32)); msg.setUint32(4, counter >>> 0);
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', key, msg.buffer));
+  const o = h[h.length - 1] & 15;
+  const n = (((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1_000_000;
+  return String(n).padStart(6, '0');
+}
+// Returns the matching time step (±1 step of clock drift), or null. Steps ≤ lastStep are rejected (no replay).
+async function verifyTotp(secret, code, lastStep) {
+  code = code.replace(/\D/g, '');
+  if (code.length !== 6) return null;
+  const now = Math.floor(Date.now() / 30000);
+  for (const step of [now - 1, now, now + 1]) {
+    if (step <= lastStep) continue;
+    if ((await hotp(secret, step)) === code) return step;
+  }
+  return null;
+}
+async function totpLogin(request, env) {
+  const { email, code } = await request.json();
+  const bad = () => json({ error: 'Wrong email or code' }, 401);
+  if (!email || !code) return bad();
+  const row = await env.DB.prepare('SELECT * FROM totp WHERE lower(email) = lower(?) AND enabled = 1').bind(String(email).trim()).first();
+  if (!row) return bad();
+  const now = Date.now();
+  if (row.locked_until > now) return json({ error: `Too many attempts. Try again in ${Math.ceil((row.locked_until - now) / 60000)} min.` }, 429);
+  const step = await verifyTotp(row.secret, String(code), row.last_step);
+  if (step === null) {
+    const fails = row.fails + 1;
+    if (fails >= 5) await env.DB.prepare('UPDATE totp SET fails = 0, locked_until = ? WHERE user = ?').bind(now + 15 * 60000, row.user).run();
+    else await env.DB.prepare('UPDATE totp SET fails = ? WHERE user = ?').bind(fails, row.user).run();
+    return bad();
+  }
+  await env.DB.prepare('UPDATE totp SET last_step = ?, fails = 0 WHERE user = ?').bind(step, row.user).run();
+  const user = { sub: row.user, email: row.email, name: row.name || '', picture: row.picture || '' };
+  return json({ session: await newSession(env, user), user });
 }

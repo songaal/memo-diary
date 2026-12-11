@@ -7,7 +7,8 @@ English memo & journal web app — live in **memo-diary.kappy.app** (Cloudflare 
 - **Sentence suggestions**: select text → `⌘/Ctrl + Enter` (or ✨) → right panel shows natural/awkward/incorrect + Neutral · Casual · Formal rewrites with one-tap replace.
 - **Tabs** in the left list keep separate lists. Each tab is a **Memo** or **Journal** tab.
 - **Journal tabs**: the AI coach interviews you about the day (most memorable thing first, then widens to other moments), gives a 💡 fix for your English answers, and **✨ 글 완성** writes the entry from the conversation.
-- Left list (`⌘\`) and right panel (`⌘/`) toggle. On phones: list screen ↔ note screen, AI panel as a bottom sheet.
+- Sign in with Google, or with email + a 6-digit code from Authy / any authenticator app (turn it on in Settings → Sign-in).
+- Left list (`⌘\`) and right panel (`⌘/`) toggle; drag their edges to resize (double-click resets). On phones: list screen ↔ note screen, AI panel as a bottom sheet.
 
 ## AI: local server first, Gemini as fallback
 

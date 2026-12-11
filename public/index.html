@@ -51,12 +51,31 @@ kbd{font-family:var(--font);background:var(--hover);border:1px solid var(--line)
 
 /* ---------- layout (desktop) ---------- */
 #app{display:flex;height:100vh;height:100dvh;overflow:hidden}
-#side{width:18.125rem;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;position:relative}
+#side{width:var(--side-w,18.125rem);flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;position:relative}
 #app.side-hidden #side{display:none}
 #main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;background:var(--bg)}
-#ai{width:23.75rem;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#ai{position:relative;width:var(--ai-w,18.125rem);flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 #ai.closed{display:none}
 .grab,.fab,#aiScrim,.mob{display:none}
+.resizer{position:absolute;top:0;bottom:0;width:7px;cursor:col-resize;z-index:6;touch-action:none}
+.resizer::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:1px;background:transparent;transition:background .15s}
+.resizer:hover::after,.resizer.drag::after{background:var(--accent);width:2px;left:2.5px}
+#side>.resizer{right:-4px}
+#ai>.resizer{left:-4px}
+body.resizing{cursor:col-resize;user-select:none}
+body.resizing iframe{pointer-events:none}
+.gatebox{width:100%;max-width:20rem;display:flex;flex-direction:column;align-items:center;gap:0.75rem}
+.gatebox .or{display:flex;align-items:center;gap:0.625rem;width:100%;color:var(--fg3);font-size:0.75rem}
+.gatebox .or::before,.gatebox .or::after{content:"";flex:1;height:1px;background:var(--line)}
+#totpForm{display:flex;flex-direction:column;gap:0.5rem;width:100%}
+#totpForm input{height:2.75rem;border:1px solid var(--line);border-radius:0.625rem;background:var(--bg);padding:0 0.875rem;font-size:1rem;outline:none;width:100%}
+#totpForm input:focus{border-color:var(--accent)}
+#totpCode{letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+#totpForm .btn{height:2.75rem}
+.qrbox{display:flex;justify-content:center;background:#fff;border-radius:0.75rem;padding:0.5rem;margin:0 auto 0.75rem;width:13.5rem}
+.qrbox svg{width:100%;height:auto;display:block}
+.secret{font-family:var(--mono);font-size:0.875rem;background:var(--code);border-radius:0.5rem;padding:0.5rem 0.625rem;word-break:break-all;text-align:center;letter-spacing:.05em;user-select:all}
+.onbadge{display:inline-flex;align-items:center;gap:0.25rem;font-size:0.75rem;font-weight:700;color:var(--ok);background:var(--ok-bg);padding:0.125rem 0.5rem;border-radius:0.625rem}
 
 /* ---------- sidebar ---------- */
 .sidehead{padding:0.5rem 0 0;padding-top:calc(0.5rem + var(--sat))}
@@ -248,6 +267,7 @@ kbd{font-family:var(--font);background:var(--hover);border:1px solid var(--line)
 @media (max-width:900px){
   .desk{display:none!important}
   .mob{display:inline-flex}
+  .resizer{display:none}
   #app{display:block;position:relative}
   #side,#app.side-hidden #side{display:flex;position:absolute;inset:0;width:100%;border:0;background:var(--bg);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
   #main{position:absolute;inset:0;z-index:2;transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:-8px 0 1.5rem rgba(0,0,0,.08)}
@@ -295,8 +315,16 @@ kbd{font-family:var(--font);background:var(--hover);border:1px solid var(--line)
 <div id="gate" class="hidden">
   <h1>Memo Diary</h1>
   <p>English memos and journal.<br>Select a sentence and press <b>⌘ + Enter</b> for more natural ways to say it.</p>
-  <div id="gsi"></div>
-  <button id="devLogin" class="btn hidden">Dev sign-in</button>
+  <div class="gatebox">
+    <div id="gsi"></div>
+    <div class="or hidden" id="gateOr">or</div>
+    <form id="totpForm" autocomplete="on">
+      <input type="email" id="totpEmail" placeholder="Email" autocomplete="username" required>
+      <input type="text" id="totpCode" placeholder="Authy code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+      <button class="btn primary" type="submit">Sign in with Authy code</button>
+    </form>
+    <button id="devLogin" class="btn hidden">Dev sign-in</button>
+  </div>
   <p id="gateMsg" style="color:var(--bad);font-size:0.8125rem"></p>
 </div>
 
@@ -308,6 +336,7 @@ kbd{font-family:var(--font);background:var(--hover);border:1px solid var(--line)
       <button class="newbtn" id="newBtn" title="New note (⌥N)">+ New</button>
     </div>
     <div id="list"></div>
+    <div class="resizer" data-panel="side" title="Drag to resize · double-click to reset"></div>
     <div class="sidefoot"><span class="who" id="who"></span><button class="aistatus" title="AI engine"></button><span style="flex:1" class="mob"></span><button class="ib" id="settingsBtn" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
     <button class="fab" id="fab" title="New note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </aside>
@@ -355,6 +384,7 @@ kbd{font-family:var(--font);background:var(--hover);border:1px solid var(--line)
       <button class="ib mob" id="aiClose" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="aiBody"></div>
+    <div class="resizer" data-panel="ai" title="Drag to resize · double-click to reset"></div>
   </aside>
 </div>
 
@@ -369,9 +399,10 @@ kbd{font-family:var(--font);background:var(--hover);border:1px solid var(--line)
 <div id="toast" class="hidden"></div>
 
 <script src="/vendor/editor.js"></script>
+<script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.1.0', VERSION_DATE = '2026/12/12';
+const VERSION = 'v1.2.0', VERSION_DATE = '2026/12/12';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -446,7 +477,7 @@ async function api(path, opts = {}) {
   });
   let data = {};
   try { data = await res.json(); } catch {}
-  if (res.status === 401 && path !== '/api/auth/login') { signOut(true); throw new Error('Please sign in'); }
+  if (res.status === 401 && !path.startsWith('/api/auth/')) { signOut(true); throw new Error('Please sign in'); }
   if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
   return data;
 }
@@ -534,6 +565,17 @@ async function boot() {
 }
 function showGate(msg = '') {
   $('#app').classList.add('hidden'); $('#gate').classList.remove('hidden'); $('#gateMsg').textContent = msg;
+  const em = $('#totpEmail'), cd = $('#totpCode');
+  em.value = LS.get('totpEmail', '');
+  $('#totpForm').onsubmit = (e) => {
+    e.preventDefault();
+    const code = cd.value.replace(/\D/g, '');
+    if (!em.value.trim() || code.length !== 6) { $('#gateMsg').textContent = 'Enter your email and the 6-digit code.'; return; }
+    LS.set('totpEmail', em.value.trim());
+    doLogin('/api/auth/totp', { email: em.value.trim(), code }).then(() => { cd.value = ''; });
+  };
+  cd.oninput = () => { if (cd.value.replace(/\D/g, '').length === 6 && em.value.trim()) $('#totpForm').requestSubmit(); };
+  if (S.config.googleClientId) $('#gateOr').classList.remove('hidden');
   if (S.config.dev) { $('#devLogin').classList.remove('hidden'); $('#devLogin').onclick = () => doLogin('/api/auth/dev', {}); }
   if (S.config.googleClientId) {
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
@@ -619,6 +661,7 @@ function startApp() {
   if (!isPhone() && LS.get('aiOpen')) openAi(true);
   renderAi();
   bindUi();
+  initResizers();
   renderTabs(); renderList();
   const last = LS.get('noteId');
   const first = S.notes.find((n) => n.id === last && n.listId === S.listId) || notesInList()[0];
@@ -1240,6 +1283,10 @@ function openSettings() {
     <div class="field"><label>Local server URL</label><div class="row"><input type="url" id="stLocal" value="${esc(s.localUrl)}"><button class="btn sm" id="stTestLocal">Test</button></div><div class="help" id="stLocalMsg"></div></div>
     <div class="field"><button class="btn sm" id="stTestGemini">Test Gemini key</button> <span class="help" id="stGemMsg"></span></div>
     <hr>
+    <h4>Sign-in</h4>
+    <div class="field"><div class="row" style="justify-content:space-between"><span style="font-size:0.875rem">Authenticator app (Authy)</span><span id="totpState" class="help" style="margin:0">Checking…</span></div>
+      <div class="help">Sign in with your email + the 6-digit code from Authy (or any authenticator app) instead of Google.</div></div>
+    <hr>
     <div class="field" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:160px;font-size:0.8125rem;color:var(--fg2)">${esc(S.user ? (S.user.email || S.user.name) : '')}<br><span style="color:var(--fg3)">Memo Diary ${VERSION} · ${VERSION_DATE}</span></span>
       <button class="btn sm" id="stExport">Export</button><button class="btn sm danger" id="stLogout">Sign out</button></div>
     <div class="acts"><button class="btn" data-a="no">Cancel</button><button class="btn primary" data-a="ok">Save</button></div>`, (d, close) => {
@@ -1262,6 +1309,7 @@ function openSettings() {
       try { await postGemini('https://generativelanguage.googleapis.com', v.model, { contents: [{ parts: [{ text: 'Reply with OK.' }] }] }, v.geminiKey, 20000); m.textContent = '✓ Works'; m.style.color = 'var(--ok)'; }
       catch (e) { m.textContent = '✗ ' + e.message; m.style.color = 'var(--bad)'; }
     };
+    renderTotpState(q('#totpState'));
     q('#stExport').onclick = exportAll;
     q('#stLogout').onclick = () => { close(null); signOut(); };
     q('[data-a=no]').onclick = () => close(null);
@@ -1273,6 +1321,82 @@ function openSettings() {
     };
   }).then((saved) => { if (!saved) applyLook(before); });
 }
+// ---------- authenticator app (TOTP) ----------
+async function renderTotpState(el) {
+  try {
+    const r = await api('/api/totp');
+    el.innerHTML = r.enabled
+      ? `<span class="onbadge">✓ On</span> <button class="btn sm" data-totp="off">Turn off</button>`
+      : `<button class="btn sm primary" data-totp="setup">Set up</button>`;
+    el.onclick = async (e) => {
+      const b = e.target.closest('[data-totp]'); if (!b) return;
+      if (b.dataset.totp === 'off') {
+        if (!(await confirmDlg('Turn off Authy sign-in', 'You will only be able to sign in with Google. Remove the "Memo Diary" entry from Authy afterwards.', 'Turn off'))) return;
+        await api('/api/totp/disable', { method: 'POST' }).catch((x) => toast(x.message));
+      } else await totpSetup();
+      renderTotpState(el);
+    };
+  } catch (e) { el.textContent = 'Unavailable'; }
+}
+async function totpSetup() {
+  let r;
+  try { r = await api('/api/totp/setup', { method: 'POST' }); } catch (e) { return toast(e.message); }
+  let svg = '';
+  try { const qr = qrcode(0, 'M'); qr.addData(r.uri); qr.make(); svg = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch {}
+  const pretty = r.secret.replace(/(.{4})/g, '$1 ').trim();
+  return dialog(`<h3>Set up Authy</h3>
+    <p class="help" style="margin:0 0 12px;font-size:0.8125rem;line-height:1.6;color:var(--fg2)">1. In Authy, tap <b>+</b> (Add account) and scan this QR code${isPhone() ? ' — or tap “Open in authenticator app”' : ''}.<br>2. Enter the 6-digit code Authy shows to confirm.</p>
+    <div class="qrbox">${svg}</div>
+    ${isPhone() ? `<p style="text-align:center;margin:0 0 10px"><a class="btn sm" href="${esc(r.uri)}">Open in authenticator app</a></p>` : ''}
+    <div class="field"><label>Can't scan? Enter this key manually</label><div class="secret">${esc(pretty)}</div></div>
+    <div class="field"><label>6-digit code</label><input type="text" id="tfCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" style="letter-spacing:.3em;text-align:center"></div>
+    <div class="help" id="tfMsg"></div>
+    <div class="acts"><button class="btn" data-a="no">Cancel</button><button class="btn primary" data-a="ok">Confirm</button></div>`, (d, close) => {
+    const inp = d.querySelector('#tfCode'); inp.focus();
+    const go = async () => {
+      const code = inp.value.replace(/\D/g, ''); const m = d.querySelector('#tfMsg');
+      if (code.length !== 6) { m.textContent = 'Enter the 6-digit code.'; m.style.color = 'var(--bad)'; return; }
+      try { await api('/api/totp/enable', { method: 'POST', body: { code } }); toast('Authy sign-in is on'); close(true); }
+      catch (e) { m.textContent = e.message; m.style.color = 'var(--bad)'; inp.select(); }
+    };
+    inp.addEventListener('input', () => { if (inp.value.replace(/\D/g, '').length === 6) go(); });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    d.querySelector('[data-a=ok]').onclick = go;
+    d.querySelector('[data-a=no]').onclick = () => close(null);
+  });
+}
+
+// ---------- resizable panels (desktop) ----------
+const PANEL_MIN = 200;
+function applyPanelWidths() {
+  const w = LS.get('panelW', {}), app = $('#app');
+  ['side', 'ai'].forEach((k) => { if (w[k]) app.style.setProperty(`--${k}-w`, w[k] + 'px'); else app.style.removeProperty(`--${k}-w`); });
+}
+function initResizers() {
+  applyPanelWidths();
+  document.querySelectorAll('.resizer').forEach((r) => {
+    const key = r.dataset.panel, panel = r.parentElement, sign = key === 'side' ? 1 : -1;
+    r.addEventListener('pointerdown', (e) => {
+      if (isPhone()) return;
+      e.preventDefault(); r.setPointerCapture(e.pointerId);
+      const x0 = e.clientX, w0 = panel.getBoundingClientRect().width;
+      r.classList.add('drag'); document.body.classList.add('resizing');
+      const move = (ev) => {
+        const max = Math.max(PANEL_MIN, Math.min(720, innerWidth * 0.45));
+        const w = Math.round(Math.min(max, Math.max(PANEL_MIN, w0 + sign * (ev.clientX - x0))));
+        $('#app').style.setProperty(`--${key}-w`, w + 'px'); updatePop();
+      };
+      const up = () => {
+        r.removeEventListener('pointermove', move); r.removeEventListener('pointerup', up); r.removeEventListener('pointercancel', up);
+        r.classList.remove('drag'); document.body.classList.remove('resizing');
+        const all = LS.get('panelW', {}); all[key] = Math.round(panel.getBoundingClientRect().width); LS.set('panelW', all);
+      };
+      r.addEventListener('pointermove', move); r.addEventListener('pointerup', up); r.addEventListener('pointercancel', up);
+    });
+    r.addEventListener('dblclick', () => { const all = LS.get('panelW', {}); delete all[key]; LS.set('panelW', all); applyPanelWidths(); updatePop(); });
+  });
+}
+
 async function exportAll() {
   await flushSave(); toast('Exporting…', 5000);
   const notes = [];
