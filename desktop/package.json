@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "PLLAY_URL=http://localhost:8787 electron .",
-    "dist": "electron-builder --mac --publish never",
+    "dist": "electron-builder --mac --arm64 --x64 --publish never",
     "dist:arm64": "electron-builder --mac --arm64 --publish never",
     "dist:x64": "electron-builder --mac --x64 --publish never"
   },
@@ -52,20 +52,8 @@
       "identity": null,
       "darkModeSupport": true,
       "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "arm64",
-            "x64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "arm64",
-            "x64"
-          ]
-        }
+        "dmg",
+        "zip"
       ]
     },
     "dmg": {
