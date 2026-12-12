@@ -164,6 +164,7 @@ body.resizing iframe{pointer-events:none}
 .coachbar .ttl{display:flex;align-items:center;gap:0.4375rem;font-size:0.8438rem;font-weight:650;flex:1;min-width:0;text-align:left}
 .coachbar .ttl .chev{transition:transform .2s;color:var(--fg3)}
 #coach.collapsed .coachbar .ttl .chev{transform:rotate(180deg)}
+.coachbar .ttl>span:first-child{white-space:nowrap}
 .coachbar .sub{font-size:0.75rem;font-weight:400;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #coachCompose.ready{background:var(--accent);color:#fff;animation:pulse 1.6s ease-in-out 2}
 @keyframes pulse{50%{box-shadow:0 0 0 0.3125rem var(--accent-bg)}}
@@ -281,10 +282,19 @@ body.resizing iframe{pointer-events:none}
 .exacts{display:flex;gap:0.25rem;margin-top:0.5rem;flex-wrap:wrap}
 /* quiz */
 #quizPane{flex:1;display:flex;flex-direction:column;min-height:0}
-.qzhead{display:flex;flex-wrap:wrap;align-items:center;padding:0.5rem 0.5rem 0 1rem}
+.qzhead{display:flex;align-items:center;padding:0.5rem 0.5rem 0 1rem}
 .qzhead b{flex:1;font-size:0.9375rem} .qzhead b span{color:var(--fg3);font-weight:500}
-.qzbar{flex-basis:100%;height:4px;border-radius:2px;background:var(--line2);margin:0.375rem 0.5rem 0 0;overflow:hidden}
-.qzbar i{display:block;height:100%;background:var(--accent);border-radius:2px;transition:width .35s}
+.qznav{display:flex;align-items:center;gap:0.25rem;padding:0.25rem 0.5rem 0}
+.qznav .ib:disabled{opacity:.3;cursor:default;background:none}
+.qzdots{flex:1;display:flex;align-items:center;justify-content:center;gap:0.375rem}
+.qzdots button{width:0.75rem;height:0.75rem;border-radius:50%;border:2px solid var(--line);background:var(--bg);transition:transform .15s}
+.qzdots button.yes{background:var(--ok);border-color:var(--ok)}
+.qzdots button.no{background:var(--bad);border-color:var(--bad)}
+.qzdots button.cur{transform:scale(1.35);box-shadow:0 0 0 2px var(--accent-bg);border-color:var(--accent)}
+.qzdots button.res{width:auto;height:1.125rem;border-radius:0.5625rem;padding:0 0.375rem;font-size:0.625rem;font-weight:800;color:var(--fg3);line-height:1;margin-left:0.25rem}
+.qzdots button.res.cur{transform:none;color:var(--accent)}
+.qzres li{cursor:pointer}
+.qzres li.skip i{color:var(--fg3)}
 .qzbody{flex:1;overflow-y:auto;padding:0.875rem 0.875rem calc(1rem + var(--sab));-webkit-overflow-scrolling:touch}
 .qzq{background:var(--bg);border:1px solid var(--line);border-radius:0.875rem;padding:0.875rem 1rem;margin-bottom:0.875rem}
 .qzq small{display:block;font-size:0.7188rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--fg3);margin-bottom:0.375rem}
@@ -325,7 +335,7 @@ body.resizing iframe{pointer-events:none}
 .dlg h4{margin:0 0 0.625rem;font-size:0.8125rem;text-transform:uppercase;letter-spacing:.04em;color:var(--fg3)}
 .dlg{background:var(--bg);border-radius:0.875rem;box-shadow:var(--shadow);width:100%;max-width:28.75rem;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
 .dlgin{overflow-y:auto;min-height:0;padding:1.25rem;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.dgrab{display:none}
+.dgrab,.cgrab{display:none}
 .dlghead{display:flex;align-items:center;gap:0.5rem;position:sticky;top:-1.25rem;z-index:3;background:var(--bg);margin:-1.25rem -0.75rem 0.875rem -1.25rem;padding:1rem 0.75rem 0.5rem 1.25rem}
 .dlg .dlghead h3{margin:0;flex:1;min-width:0}
 .dlgx{width:2rem;height:2rem}
@@ -414,7 +424,7 @@ body.resizing iframe{pointer-events:none}
 .stver{text-align:center;font-size:0.75rem;color:var(--fg3);padding:0.25rem 0 0.5rem}
 #totpState{display:inline-flex;align-items:center;gap:0.375rem;white-space:nowrap}
 @media (max-width:500px){
-  .dlg.stdlg{height:calc(100dvh - var(--sat) - 3.5rem)}
+  .dlg.stdlg{height:calc(100dvh - var(--sat) - 1.25rem)}
   .stdlg .dlghead.sthead{padding-top:0.25rem}
   .sttabs button{flex:1;justify-content:center;padding:0 0.5rem}
 }
@@ -455,27 +465,31 @@ body.resizing iframe{pointer-events:none}
   .topbar{padding-top:var(--sat);height:calc(3.125rem + var(--sat))}
   .paper{padding:0.5rem 1.25rem 30vh}
   #title{font-size:calc(var(--ed-size) * 1.3)}
-  #coach{height:var(--coach-h,58%)}
-  .vresizer{top:-10px;height:20px}
+  #coach{height:var(--coach-h,64%);border-top:0;border-radius:1.125rem 1.125rem 0 0;box-shadow:0 -6px 1.5rem rgba(0,0,0,.1);transition:height .25s cubic-bezier(.2,.8,.2,1)}
+  #coach.dragging{transition:none}
+  #coach .vresizer{display:none}
+  #coach .coachbar{padding-top:0}
   #coach.collapsed{height:auto}
   .statusbar{height:calc(1.875rem + var(--sab));padding-bottom:var(--sab)}
   .msg .bub{font-size:0.9688rem}
   /* AI panel = bottom sheet */
-  #ai,#ai.closed{display:flex;position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:52dvh;max-height:calc(100dvh - var(--sat));z-index:46;border:0;border-radius:1.125rem 1.125rem 0 0;box-shadow:0 -6px 1.5rem rgba(0,0,0,.14);transition:transform .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1)}
+  #ai,#ai.closed{display:flex;position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:64dvh;max-height:calc(100dvh - var(--sat));z-index:46;border:0;border-radius:1.125rem 1.125rem 0 0;box-shadow:0 -6px 1.5rem rgba(0,0,0,.14);transition:transform .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1)}
   #ai.full{height:calc(100dvh - var(--sat) - 0.5rem)}
   #ai.closed{transform:translateY(105%);box-shadow:none}
   #aiScrim{display:block;position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .25s}
   #app.ai-full #aiScrim{opacity:1;pointer-events:auto}
-  .grab{display:block;width:2.5rem;height:0.3125rem;border-radius:3px;background:var(--line);margin:0.5rem auto 0;box-sizing:content-box;padding:0.5rem 2rem;background-clip:content-box;touch-action:none}
+  .grab,.dgrab,.cgrab{display:block;flex:none;position:relative;width:100%;height:1.375rem;touch-action:none;cursor:grab}
+  .grab::after,.dgrab::after,.cgrab::after{content:"";position:absolute;left:50%;top:0.5rem;width:2.5rem;height:0.3125rem;margin-left:-1.25rem;border-radius:3px;background:var(--line)}
+  .aihead,.coachbar,.dlghead{touch-action:none}
   .aihead{border-bottom:0;height:2.75rem}
   .aihead b{font-size:1rem}
   .overlay{align-items:flex-end;padding:0}
-  .dlg{border-radius:1.125rem 1.125rem 0 0;max-width:none;max-height:calc(100dvh - var(--sat) - 3.5rem);animation:sheetup .28s cubic-bezier(.2,.8,.2,1)}
+  .dlg{border-radius:1.125rem 1.125rem 0 0;max-width:none;max-height:calc(100dvh - var(--sat) - 1.25rem);animation:sheetup .28s cubic-bezier(.2,.8,.2,1)}
   .dlg.dragging{transition:none}
   .dlg.snap{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
   .dlgin{padding-top:0.25rem;padding-bottom:calc(1.25rem + var(--sab))}
   .dlghead{top:-0.25rem;margin-top:-0.25rem;padding-top:0.25rem}
-  .dgrab{display:block;flex:none;width:2.5rem;height:0.3125rem;border-radius:3px;background:var(--line);margin:0.5rem auto 0;box-sizing:content-box;padding:0.5rem 3rem 0.625rem;background-clip:content-box;touch-action:none;cursor:grab}
+
 }
 </style>
 </head>
@@ -530,9 +544,10 @@ body.resizing iframe{pointer-events:none}
     </div>
     <section id="coach" class="hidden">
       <div class="vresizer" id="coachResizer" title="Drag to resize · double-click to reset"></div>
+      <div class="cgrab" id="coachGrab"></div>
       <div class="coachbar">
         <button class="ttl" id="coachToggle"><span>✦ Journal coach</span><span class="sub" id="coachSub"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
-        <button class="btn sm" id="coachCompose" title="Write the entry from this conversation">✨ Write entry</button>
+        <button class="btn sm" id="coachCompose" title="Finish: write the journal entry from this conversation">Finish</button>
         <button class="ib" id="coachMore" title="Coach menu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
       </div>
       <div id="coachMsgs"></div>
@@ -581,7 +596,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.7.0', VERSION_DATE = '2026/12/12';
+const VERSION = 'v1.8.0', VERSION_DATE = '2026/12/12';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -670,6 +685,27 @@ function toast(msg, ms = 2200) {
   const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), ms);
 }
+// Phone sheets: a touch that starts anywhere in `zone` (where allow(target) is true) and moves > 8px vertically
+// becomes a drag — even on a button (its tap is then cancelled); a plain tap still works.
+function dragZone(zone, { allow = () => true, start, move, end }) {
+  let d = null; zone._noClick = 0;
+  zone.addEventListener('touchstart', (e) => {
+    if (!isPhone() || e.touches.length > 1 || e.target.closest('input,select,textarea') || !allow(e.target)) return;
+    d = { y: e.touches[0].clientY, dy: 0, t: Date.now(), on: false };
+  }, { passive: true });
+  zone.addEventListener('touchmove', (e) => {
+    if (!d) return;
+    const y = e.touches[0].clientY;
+    if (!d.on) { if (Math.abs(y - d.y) < 8) return; d.on = true; d.y = y; d.t = Date.now(); start && start(); }
+    d.dy = y - d.y; move(d.dy);
+  }, { passive: true });
+  const fin = () => {
+    if (!d) return; const x = d; d = null; if (!x.on) return;
+    zone._noClick = Date.now() + 450; end(x.dy, x.dy / Math.max(1, Date.now() - x.t));
+  };
+  zone.addEventListener('touchend', fin); zone.addEventListener('touchcancel', fin);
+  zone.addEventListener('click', (e) => { if (Date.now() < zone._noClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
 function dialog(html, onMount) {
   return new Promise((resolve) => {
     const ov = document.createElement('div'); ov.className = 'overlay';
@@ -677,21 +713,17 @@ function dialog(html, onMount) {
     document.body.appendChild(ov);
     let done = false;
     const close = (v) => { if (done) return; done = true; ov.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
-    // phone: drag the handle (or the title row) down to close the sheet
-    const dlg = ov.firstElementChild; let dr = null;
-    dlg.addEventListener('touchstart', (e) => {
-      if (!isPhone() || !e.target.closest('.dgrab, .dlghead, h3') || e.target.closest('button,input,select')) return;
-      dr = { y: e.touches[0].clientY, t: Date.now(), dy: 0 }; dlg.classList.remove('snap'); dlg.classList.add('dragging');
-    }, { passive: true });
-    dlg.addEventListener('touchmove', (e) => {
-      if (!dr) return; dr.dy = Math.max(0, e.touches[0].clientY - dr.y);
-      dlg.style.transform = `translateY(${dr.dy}px)`; ov.style.background = `rgba(0,0,0,${0.32 * Math.max(0, 1 - dr.dy / dlg.offsetHeight)})`;
-    }, { passive: true });
-    dlg.addEventListener('touchend', () => {
-      if (!dr) return; const v = dr.dy / Math.max(1, Date.now() - dr.t), far = dr.dy > Math.min(140, dlg.offsetHeight * 0.3); dr = null;
-      dlg.classList.remove('dragging'); dlg.classList.add('snap');
-      if (far || v > 0.6) { dlg.style.transform = 'translateY(100%)'; ov.style.transition = 'background .25s'; ov.style.background = 'rgba(0,0,0,0)'; setTimeout(() => close(null), 230); }
-      else { dlg.style.transform = ''; ov.style.background = ''; }
+    // phone: drag down anywhere on the top of the sheet (handle, title, tabs) to close it
+    const dlg = ov.firstElementChild;
+    dragZone(dlg, {
+      allow: (t) => !!t.closest('.dgrab, .dlghead, h3'),
+      start: () => { dlg.classList.remove('snap'); dlg.classList.add('dragging'); },
+      move: (dy) => { dy = Math.max(0, dy); dlg.style.transform = `translateY(${dy}px)`; ov.style.background = `rgba(0,0,0,${0.32 * Math.max(0, 1 - dy / dlg.offsetHeight)})`; },
+      end: (dy, v) => {
+        dlg.classList.remove('dragging'); dlg.classList.add('snap');
+        if (dy > Math.min(140, dlg.offsetHeight * 0.3) || v > 0.6) { dlg.style.transform = 'translateY(100%)'; ov.style.transition = 'background .25s'; ov.style.background = 'rgba(0,0,0,0)'; setTimeout(() => close(null), 230); }
+        else { dlg.style.transform = ''; ov.style.background = ''; }
+      },
     });
     const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(null); } };
     document.addEventListener('keydown', onKey, true);
@@ -1579,6 +1611,7 @@ function sugMenu(anchor) {
 // ---------- Expression quiz (no AI) ----------
 // 5 random idioms (current level filter). Each question shows the English meaning + the example with the idiom blanked out;
 // the 4 choices are neighbours in the list order (index = id): id-2, id-1, id, id+1 — at the ends, the nearest ids that exist.
+// ‹ › and the step dots move between questions; skipped questions count as wrong. QZ.i === qs.length = results.
 const QZ = { on: false, qs: [], i: 0, lock: false, round: 0 };
 function quizChoices(idx) {
   const n = EXP.all.length, picks = [];
@@ -1594,7 +1627,7 @@ function startQuiz(keys) {
     keys = pool.slice(0, 5).map((e) => e.k);
   }
   const pos = new Map(EXP.all.map((e, i) => [e.k, i]));
-  QZ.qs = keys.filter((k) => pos.has(k)).map((k) => ({ k, choices: quizChoices(pos.get(k)), wrong: false, tried: [] }));
+  QZ.qs = keys.filter((k) => pos.has(k)).map((k) => ({ k, choices: quizChoices(pos.get(k)), wrong: false, done: false, tried: [] }));
   QZ.i = 0; QZ.on = true; QZ.lock = false; QZ.round++;
   if (panelTab !== 'exp') setPanelTab('exp'); else showQuizPane();
   renderQuiz();
@@ -1606,47 +1639,63 @@ function showQuizPane() {
   $('#expPane').classList.toggle('hidden', panelTab !== 'exp' || show);
 }
 const expByKey = (k) => EXP.all.find((e) => e.k === k);
+const QZ_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const QZ_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+const QZ_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+function quizNav() { // ‹ dots › — dots: green = right first try, red = needed retries, hollow = not answered yet
+  const total = QZ.qs.length;
+  return `<div class="qznav"><button class="ib" data-qz="prev" title="Previous" ${QZ.i <= 0 ? 'disabled' : ''}>${QZ_L}</button>
+    <div class="qzdots">${QZ.qs.map((q, j) => `<button data-qi="${j}" title="Question ${j + 1}" class="${q.done ? (q.wrong ? 'no' : 'yes') : q.tried.length ? 'no' : ''} ${j === QZ.i ? 'cur' : ''}"></button>`).join('')}<button data-qi="${total}" title="Results" class="res ${QZ.i === total ? 'cur' : ''}">✓</button></div>
+    <button class="ib" data-qz="next" title="${QZ.i >= total - 1 ? 'Results' : 'Next'}" ${QZ.i >= total ? 'disabled' : ''}>${QZ_R}</button></div>`;
+}
 function renderQuiz() {
   const el = $('#quizPane'), total = QZ.qs.length;
   if (QZ.i >= total) { // results
-    const ok = QZ.qs.filter((q) => !q.wrong).length, wrong = total - ok;
-    el.innerHTML = `<div class="qzhead"><b>Quiz results</b><button class="ib" data-qz="close" title="Close quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    const ok = QZ.qs.filter((q) => q.done && !q.wrong).length, miss = total - ok;
+    el.innerHTML = `<div class="qzhead"><b>Quiz results</b><button class="ib" data-qz="close" title="Close quiz">${QZ_X}</button></div>${quizNav()}
       <div class="qzbody"><div class="qzscore"><div class="ring" style="--p:${Math.round(ok / total * 100)}"><span>${ok}<small>/${total}</small></span></div>
         <div class="qzmsg">${ok === total ? 'Perfect! 🎉' : ok >= total - 1 ? 'Great job!' : ok >= total / 2 ? 'Nice — keep going!' : 'Keep practicing!'}<small>correct on the first try</small></div></div>
-      <ul class="qzres">${QZ.qs.map((q) => { const e = expByKey(q.k) || {}; return `<li class="${q.wrong ? 'no' : 'yes'}"><i>${q.wrong ? '✗' : '✓'}</i><span><b>${esc(e.idiom || q.k)}</b><small>${esc(e.meaning_ko || '')}</small></span></li>`; }).join('')}</ul>
-      <div class="qzacts">${wrong ? `<button class="btn primary" data-qz="retry">Retry wrong (${wrong})</button>` : ''}<button class="btn ${wrong ? '' : 'primary'}" data-qz="new">New quiz</button><button class="btn" data-qz="close">Back to list</button></div></div>`;
+      <ul class="qzres">${QZ.qs.map((q, j) => { const e = expByKey(q.k) || {}, st = !q.done ? 'skip' : q.wrong ? 'no' : 'yes'; return `<li class="${st}" data-qi="${j}"><i>${st === 'skip' ? '–' : st === 'no' ? '✗' : '✓'}</i><span><b>${esc(e.idiom || q.k)}</b><small>${st === 'skip' ? 'Skipped · ' : ''}${esc(e.meaning_ko || '')}</small></span></li>`; }).join('')}</ul>
+      <div class="qzacts">${miss ? `<button class="btn primary" data-qz="retry">Retry wrong (${miss})</button>` : ''}<button class="btn ${miss ? '' : 'primary'}" data-qz="new">New quiz</button><button class="btn" data-qz="close">Back to list</button></div></div>`;
     return;
   }
   const q = QZ.qs[QZ.i], e = expByKey(q.k) || {};
-  el.innerHTML = `<div class="qzhead"><b>Question ${QZ.i + 1} <span>/ ${total}</span></b><button class="ib" data-qz="close" title="Close quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <div class="qzbar"><i style="width:${(QZ.i / total) * 100}%"></i></div></div>
+  el.innerHTML = `<div class="qzhead"><b>Question ${QZ.i + 1} <span>/ ${total}</span></b><button class="ib" data-qz="close" title="Close quiz">${QZ_X}</button></div>${quizNav()}
     <div class="qzbody">
-      <div class="qzq"><small>Which expression means…</small><div class="qzmean">${esc(e.meaning_en || '')}</div>${e.example ? `<div class="qzex">${blankIdiom(e.example, e.idiom)}</div>` : ''}</div>
-      <div class="qzopts">${q.choices.map((k) => { const c = expByKey(k) || {}; const no = q.tried.includes(k); return `<button data-qk="${esc(k)}" class="${no ? 'no' : ''}" ${no ? 'disabled' : ''}>${esc(c.idiom || k)}</button>`; }).join('')}</div>
-      <div class="qzfeed" id="qzFeed">${q.tried.length ? 'Not quite — try again.' : ''}</div>
+      <div class="qzq"><small>Which expression means…</small><div class="qzmean">${esc(e.meaning_en || '')}</div>${e.example ? `<div class="qzex">${q.done ? boldIdiom(e.example, e.idiom) : blankIdiom(e.example, e.idiom)}</div>` : ''}</div>
+      <div class="qzopts">${q.choices.map((k) => { const c = expByKey(k) || {}; const no = q.tried.includes(k), yes = q.done && k === q.k; return `<button data-qk="${esc(k)}" class="${no ? 'no' : ''} ${yes ? 'yes' : ''}" ${no || q.done ? 'disabled' : ''}>${esc(c.idiom || k)}</button>`; }).join('')}</div>
+      <div class="qzfeed" id="qzFeed">${q.done ? `<span class="ok">✓ ${esc(e.idiom)}</span> — ${esc(e.meaning_ko || '')}` : q.tried.length ? 'Not quite — try again.' : ''}</div>
     </div>`;
 }
+function quizGo(i) { QZ.i = Math.max(0, Math.min(QZ.qs.length, i)); QZ.lock = false; QZ.round++; renderQuiz(); }
 function quizPick(btn) {
   if (QZ.lock) return;
   const q = QZ.qs[QZ.i], k = btn.dataset.qk;
   if (k === q.k) {
-    QZ.lock = true; btn.classList.add('yes');
-    const e = expByKey(q.k) || {}, round = QZ.round;
-    $('#qzFeed').innerHTML = `<span class="ok">✓ ${esc(e.idiom)}</span> — ${esc(e.meaning_ko || '')}`;
-    $('#quizPane').querySelectorAll('.qzopts button').forEach((b) => { b.disabled = true; });
-    setTimeout(() => { if (round !== QZ.round || !QZ.on) return; QZ.i++; QZ.lock = false; renderQuiz(); }, 1100);
+    q.done = true; QZ.lock = true; renderQuiz();
+    const round = QZ.round, from = QZ.i;
+    setTimeout(() => {
+      if (round !== QZ.round || !QZ.on || QZ.i !== from) return;
+      const n = QZ.qs.length; let nx = n; // next unanswered question after this one, then from the start, else results
+      for (let j = 1; j <= n; j++) { const t = (from + j) % n; if (!QZ.qs[t].done) { nx = t; break; } }
+      quizGo(nx);
+    }, 1100);
   } else {
     q.wrong = true; q.tried.push(k); btn.classList.add('no', 'shake'); btn.disabled = true;
     $('#qzFeed').textContent = 'Not quite — try again.';
+    const dot = $('#quizPane').querySelector(`.qzdots [data-qi="${QZ.i}"]`); if (dot) dot.classList.add('no');
   }
 }
 function onQuizClick(e) {
   const o = e.target.closest('button[data-qk]'); if (o) return quizPick(o);
-  const a = e.target.closest('[data-qz]'); if (!a) return;
+  const jump = e.target.closest('[data-qi]'); if (jump) return quizGo(+jump.dataset.qi);
+  const a = e.target.closest('[data-qz]'); if (!a || a.disabled) return;
   const act = a.dataset.qz;
   if (act === 'close') closeQuiz();
+  else if (act === 'prev') quizGo(QZ.i - 1);
+  else if (act === 'next') quizGo(QZ.i + 1);
   else if (act === 'new') startQuiz();
-  else if (act === 'retry') startQuiz(QZ.qs.filter((q) => q.wrong).map((q) => q.k));
+  else if (act === 'retry') startQuiz(QZ.qs.filter((q) => !q.done || q.wrong).map((q) => q.k));
 }
 
 // ---------- journal coach (journal-mode tabs) ----------
@@ -1671,7 +1720,7 @@ How to interview:
 - Simple, natural English (about CEFR B1–B2); reply ≤ 2 short sentences.
 - They may answer in Korean or English; always continue in English.
 - tip: if their LAST answer was in English and has a mistake or an unnatural phrase, give ONE most useful fix (explained in ${S.settings.explainLang || 'English'}), quoting the better English. If it's fine or in Korean, tip = "".
-- ready: true once there is enough for a rich entry (usually 5+ answers covering 2+ moments). When ready, you may say they can tap "Write entry" anytime, but still ask one more optional question.
+- ready: true once there is enough for a rich entry (usually 5+ answers covering 2+ moments). When ready, you may say they can tap "Finish" anytime, but still ask one more optional question.
 Return JSON only.`;
 const ENTRY_SCHEMA = { type: 'OBJECT', properties: { title: { type: 'STRING' }, body: { type: 'STRING' } }, required: ['title', 'body'] };
 const ENTRY_SYSTEM = `Write the writer's English diary entry from the interview below (and any draft they already wrote).
@@ -1697,7 +1746,7 @@ function renderCoach(scroll) {
   $('#coachSend').disabled = coach.busy;
   const msgs = $('#coachMsgs');
   if (!chat.length && !coach.busy && !coach.error) {
-    msgs.innerHTML = `<div class="coachintro">The coach will start with the most memorable thing about your day, then ask about other moments. Answer in English (or Korean) — when you're done, <b>✨ Write entry</b> turns the conversation into your journal entry.<br><button class="btn primary" id="coachStart">Start today's story</button></div>`;
+    msgs.innerHTML = `<div class="coachintro">The coach will start with the most memorable thing about your day, then ask about other moments. Answer in English (or Korean) — when you're done, <b>Finish</b> turns the conversation into your journal entry.<br><button class="btn primary" id="coachStart">Start today's story</button></div>`;
   } else {
     msgs.innerHTML = chat.map((m, i) => m.role === 'ai'
       ? `<div class="msg ai" data-i="${i}"><div class="bub">${esc(m.text)}${m.ko ? `<div class="ko">${esc(m.ko)}</div>` : ''}</div><div class="acts">${m.ko ? '<button data-ko>Translate</button>' : ''}<button data-say>Listen</button></div></div>`
@@ -1751,7 +1800,7 @@ async function coachCompose() {
     const body = String(result.body || '').trim();
     if (!body) throw new Error('empty response');
     let how = 'replace';
-    if (plain(draft)) how = await choose('Write entry', 'This note already has text. How should the new entry go in?', [
+    if (plain(draft)) how = await choose('Finish', 'This note already has text. How should the new entry go in?', [
       { label: 'Cancel', value: null }, { label: 'Add below', value: 'append' }, { label: 'Replace', value: 'replace', primary: true }]);
     if (!how) return;
     const t = $('#title'); const auto = /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(t.value.trim());
@@ -1953,9 +2002,14 @@ function applyPanelWidths() {
   const w = LS.get('panelW', {}), app = $('#app');
   ['side', 'ai'].forEach((k) => { if (w[k]) app.style.setProperty(`--${k}-w`, w[k] + 'px'); else app.style.removeProperty(`--${k}-w`); });
 }
+function coachMax() { // phone: up to just under the top bar; desktop: leave room for the editor
+  const main = $('#main');
+  if (!isPhone()) return main.clientHeight - 140;
+  return main.clientHeight - ($('.topbar') ? $('.topbar').offsetHeight : 50) - ($('.statusbar') ? $('.statusbar').offsetHeight : 30) - 6;
+}
 function applyCoachHeight() {
   const h = LS.get('coachH'), main = $('#main');
-  if (h) main.style.setProperty('--coach-h', Math.min(h, main.clientHeight - 140) + 'px'); else main.style.removeProperty('--coach-h');
+  if (h) main.style.setProperty('--coach-h', Math.min(h, coachMax()) + 'px'); else main.style.removeProperty('--coach-h');
 }
 function initCoachResizer() {
   applyCoachHeight();
@@ -1977,6 +2031,25 @@ function initCoachResizer() {
   });
   r.addEventListener('dblclick', () => { LS.del('coachH'); applyCoachHeight(); });
   addEventListener('resize', applyCoachHeight);
+  // phone: same as the other sheets — drag the whole top (handle + title bar) to resize; down to fold it away,
+  // and from the folded bar at the bottom, drag up to bring it back
+  let h0 = 0;
+  dragZone(coach, {
+    allow: (t) => !!t.closest('.cgrab, .coachbar'),
+    start: () => {
+      h0 = coach.offsetHeight;
+      if (coach.classList.contains('collapsed')) { coach.classList.remove('collapsed'); }
+      coach.classList.add('dragging'); coach.style.height = h0 + 'px';
+    },
+    move: (dy) => { coach.style.height = Math.round(Math.max(44, Math.min(coachMax(), h0 - dy))) + 'px'; },
+    end: (dy, v) => {
+      let h = coach.offsetHeight; const max = coachMax();
+      coach.style.height = ''; coach.classList.remove('dragging');
+      if ((v > 0.6 && dy > 0) || h < 150) { LS.set('coachOpen', false); renderCoach(); return; }
+      if ((v < -0.6 && dy < 0) || h > max * 0.85) h = max;
+      LS.set('coachH', Math.round(h)); applyCoachHeight(); LS.set('coachOpen', true); renderCoach(true);
+    },
+  });
 }
 // Put the note title on the same line as the search box in the list (desktop).
 function alignTitle() {
@@ -2084,24 +2157,19 @@ function bindUi() {
     else applySuggestion(c, text);
   });
   // bottom sheet (phone): opens at half height; drag the handle up for full screen, down to close
-  let drag = null;
-  [$('#aiGrab'), $('#aiHead')].forEach((h) => h.addEventListener('touchstart', (e) => {
-    if (!isPhone() || e.target.closest('button')) return;
-    drag = { y: e.touches[0].clientY, h0: $('#ai').offsetHeight, dy: 0, t: Date.now() };
-  }, { passive: true }));
-  addEventListener('touchmove', (e) => {
-    if (!drag) return;
-    drag.dy = e.touches[0].clientY - drag.y;
-    const ai = $('#ai'); ai.style.transition = 'none';
-    ai.style.height = Math.max(80, Math.min(innerHeight, drag.h0 - drag.dy)) + 'px';
-  }, { passive: true });
-  addEventListener('touchend', () => {
-    if (!drag) return;
-    const ai = $('#ai'), h = ai.offsetHeight, max = innerHeight, v = drag.dy / Math.max(1, Date.now() - drag.t);
-    drag = null; ai.style.transition = ''; ai.style.height = '';
-    if (v > 0.6 || h < max * 0.3) closeAi();
-    else if (v < -0.6 || h > max * 0.72) setSheetFull(true);
-    else setSheetFull(false);
+  // whole top of the sheet (handle + tab row, tabs included) is the drag area
+  let sh0 = 0;
+  dragZone($('#ai'), {
+    allow: (t) => !!t.closest('#aiGrab, #aiHead'),
+    start: () => { sh0 = $('#ai').offsetHeight; $('#ai').style.transition = 'none'; },
+    move: (dy) => { $('#ai').style.height = Math.max(80, Math.min(innerHeight, sh0 - dy)) + 'px'; },
+    end: (dy, v) => {
+      const ai = $('#ai'), h = ai.offsetHeight, max = innerHeight;
+      ai.style.transition = ''; ai.style.height = '';
+      if (v > 0.6 || h < max * 0.3) closeAi();
+      else if (v < -0.6 || h > max * 0.78) setSheetFull(true);
+      else setSheetFull(false);
+    },
   });
 
   const title = $('#title');
