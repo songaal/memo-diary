@@ -21,6 +21,7 @@
 // PUT    /api/settings   { settings } → stores the settings object
 // GET    /api/expressions        → { items, updated }  (the user's imported idioms; built-ins are /expressions.json)
 // PUT    /api/expressions { items } → replaces the imported list (key = idiom; optional more_example: [{example, example_ko}] = saved AI examples)
+// GET    /api/dict?word=         → dictionary lookup for the Word tab: Hangul → Naver Korean-English, English → Merriam-Webster (via Word Story)
 //
 // Auth: "Authorization: Bearer <session>". Tables are created on first use (no migration step).
 
@@ -110,6 +111,7 @@ export default {
         return json({ ok: true });
       }
       if (pathname === '/api/me') return json({ user: { email: sess.email, name: sess.name, picture: sess.picture } });
+      if (pathname === '/api/dict' && method === 'GET') return await dictLookup(env, url.searchParams.get('word'));
       if (pathname === '/api/data' && method === 'GET') return await getData(env, user);
       if (pathname === '/api/settings' && method === 'PUT') {
         const { settings } = await request.json();
@@ -193,6 +195,79 @@ export default {
     }
   },
 };
+
+// ---------- dictionary (Word tab) ----------
+// English: Word Story's GET /api/lookup (Merriam-Webster Learner's + Thesaurus, keys and cache live there),
+// called over the WORDSTORY service binding; without the binding (local dev) its public URL is used.
+// Korean: Naver Korean-English Dictionary, ported from github.com/choonyongchan/NaverDictionaryTypescript
+// (search → first entryId → entry detail). Unofficial API: it may change or refuse requests.
+const WORDSTORY_URL = 'https://word-memory.songaal.workers.dev';
+const HANGUL = /[ㄱ-ㅎㅏ-ㅣ가-힣]/;
+
+async function dictLookup(env, raw) {
+  const word = String(raw || '').normalize('NFC').trim().replace(/\s+/g, ' ');
+  if (!word || word.length > 49) return json({ error: 'Type a word (up to 49 characters)' }, 400);
+  if (HANGUL.test(word)) return naverLookup(word);
+  if (!/^[a-z][a-z' -]*$/i.test(word)) return json({ error: 'Type an English or Korean word' }, 400);
+  return englishLookup(env, word.toLowerCase());
+}
+
+async function englishLookup(env, word) {
+  const req = new Request(`${WORDSTORY_URL}/api/lookup?word=${encodeURIComponent(word)}`);
+  let res, data;
+  try {
+    res = await (env.WORDSTORY ? env.WORDSTORY.fetch(req) : fetch(req));
+    data = await res.json();
+  } catch { return json({ error: 'The English dictionary did not respond. Try again.' }, 502); }
+  if (res.status === 404) return json({ error: `No definition found for “${word}”` }, 404);
+  if (!res.ok || !Array.isArray(data.meanings)) return json({ error: 'The English dictionary is unavailable right now' }, 502);
+  return json({ lang: 'en', word: data.word, pron: data.phonetic ? [data.phonetic] : [], audio: data.audio || '', meanings: data.meanings, synonyms: data.synonyms || [] });
+}
+
+const plain = (s) => String(s ?? '').replace(/<[^>]*>/g, '')
+  .replace(/&(lt|gt|quot|#39|apos|nbsp|amp);/g, (_, e) => ({ lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'", nbsp: ' ', amp: '&' })[e]).trim();
+
+async function naverJSON(u) {
+  const res = await fetch(u, { headers: { Referer: 'https://korean.dict.naver.com/koendict/' }, signal: AbortSignal.timeout(7000) });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+async function naverLookup(word) {
+  const notFound = () => json({ error: `No definition found for “${word}”` }, 404);
+  try {
+    const found = await naverJSON(`https://korean.dict.naver.com/api3/koen/search?query=${encodeURIComponent(word)}&m=mobile&range=entrySearch`);
+    const items = found.searchResultMap.searchResultListMap.WORD.items;
+    if (!items.length) return notFound();
+    const { entry } = await naverJSON(`https://korean.dict.naver.com/api/platform/koen/entry?entryId=${encodeURIComponent(items[0].entryId)}`);
+    const member = (entry.members || [])[0] || {};
+    const meanings = [];
+    for (const m of entry.means || []) {
+      let desc = {};
+      try { desc = JSON.parse(m.description_json) || {}; } catch {}
+      const def = { d: plain(m.show_mean), ko: plain(desc.ko), en: plain(desc.en), ex: plain(m.examples?.[0]?.origin_example) };
+      if (!def.d && !def.ko && !def.en) continue;
+      const pos = plain(m.part?.part_ko_name);
+      let g = meanings.find((x) => x.pos === pos);
+      if (!g) meanings.push((g = { pos, defs: [] }));
+      g.defs.push(def);
+    }
+    const summary = String(entry.primary_mean || '').split('|||').map(plain).filter(Boolean);
+    if (!meanings.length && !summary.length) return notFound();
+    const level = String(entry.entry_level || '');
+    return json({
+      lang: 'ko',
+      word: plain(member.entry_name) || word,
+      hanja: plain(member.origin_language),
+      pron: (member.prons || []).map((p) => plain(p.show_pron_symbol)).filter(Boolean).slice(0, 2),
+      level: level.includes('1') ? 'TOPIK Elementary' : level.includes('2') ? 'TOPIK Intermediate' : '',
+      stars: Math.min(3, Math.max(0, Number(entry.entry_importance) || 0)),
+      summary, meanings,
+    });
+  } catch (e) {
+    return json({ error: `Naver Dictionary did not respond (${e.message}). Try again.` }, 502);
+  }
+}
 
 // Imported idioms: keep only the known fields, one entry per idiom (case-insensitive; later wins).
 const EXP_FIELDS = { idiom: 200, meaning_ko: 500, meaning_en: 500, category: 60, example: 600, example_ko: 600 };

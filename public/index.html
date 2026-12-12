@@ -280,6 +280,25 @@ body.resizing iframe{pointer-events:none}
 .exs li .k{display:block;color:var(--fg2);font-size:0.8125rem;margin-top:1px}
 .exs li b{color:var(--accent);font-weight:650}
 .exacts{display:flex;gap:0.25rem;margin-top:0.5rem;flex-wrap:wrap}
+/* Word tab (dictionary) */
+#wordPane{flex:1;display:flex;flex-direction:column;min-height:0}
+.wdform{display:flex;gap:0.375rem}
+.wdform .search{flex:1;min-width:0}
+#wdOut{flex:1;overflow-y:auto;padding:0.75rem 0.75rem calc(1rem + var(--sab));-webkit-overflow-scrolling:touch;overflow-wrap:anywhere}
+.wdhead{display:flex;align-items:baseline;flex-wrap:wrap;gap:0.25rem 0.5rem;margin-bottom:0.25rem}
+.wdhead b{font-size:1.25rem;line-height:1.3}
+.wdhead span{color:var(--fg3);font-size:0.8125rem}
+.wdhead button{color:var(--accent);font-size:0.75rem;font-weight:600;padding:3px 0.4375rem;border-radius:0.3125rem}
+.wdhead button:hover{background:var(--accent-bg)}
+.wdpos{font-size:0.75rem;font-weight:700;color:var(--accent);margin:0.875rem 0 0.375rem}
+.wddefs{margin:0;padding-left:1.25rem}
+.wddefs li{font-size:0.875rem;line-height:1.55;margin-bottom:0.5rem}
+.wddefs small{display:block;font-size:0.8125rem;color:var(--fg2)}
+.wddefs .wdex{background:var(--side);border-radius:0.5rem;padding:0.3125rem 0.5625rem;margin-top:0.25rem}
+.wdchips{display:flex;flex-wrap:wrap;gap:0.3125rem;margin-top:0.625rem;align-items:center}
+.wdchips span{font-size:0.75rem;color:var(--fg3)}
+.wdchips button{height:1.625rem;padding:0 0.625rem;border-radius:0.8125rem;border:1px solid var(--line);font-size:0.8125rem;background:var(--bg)}
+.wdsrc{margin-top:1rem;font-size:0.6875rem;color:var(--fg3)}
 /* quiz */
 #quizPane{flex:1;display:flex;flex-direction:column;min-height:0}
 .qzhead{display:flex;align-items:center;padding:0.5rem 0.5rem 0 1rem}
@@ -563,7 +582,7 @@ body.resizing iframe{pointer-events:none}
   <aside id="ai" class="closed">
     <div class="grab" id="aiGrab"></div>
     <div class="aihead" id="aiHead">
-      <div class="ptabs" id="ptabs"><button data-pt="sug" class="on">Suggestions</button><button data-pt="exp">Expression</button></div>
+      <div class="ptabs" id="ptabs"><button data-pt="sug" class="on">Suggestions</button><button data-pt="exp">Expression</button><button data-pt="word">Word</button></div>
       <span class="grow"></span>
       <button class="ib" id="panelMenu" title="More"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
       <button class="ib mob" id="aiClose" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -577,6 +596,15 @@ body.resizing iframe{pointer-events:none}
       <div id="expList"></div>
     </div>
     <div id="quizPane" class="hidden"></div>
+    <div id="wordPane" class="hidden">
+      <div class="exphead">
+        <form class="wdform" id="wdForm">
+          <input class="search" id="wdSearch" type="search" placeholder="English or 한국어" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="49">
+          <button class="btn" type="submit">Search</button>
+        </form>
+      </div>
+      <div id="wdOut"></div>
+    </div>
     <input type="file" id="expFile" accept=".json,application/json" class="hidden">
     <div class="resizer" data-panel="ai" title="Drag to resize · double-click to reset"></div>
   </aside>
@@ -596,7 +624,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.10.2', VERSION_DATE = '2026/12/12';
+const VERSION = 'v1.11.0', VERSION_DATE = '2026/12/12';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -1443,12 +1471,48 @@ function findText(needle) { // first match inside a single text block
 // ---------- right panel tabs: Suggestions | Expression ----------
 let panelTab = 'sug';
 function setPanelTab(t) {
-  panelTab = t === 'exp' ? 'exp' : 'sug';
+  panelTab = t === 'exp' || t === 'word' ? t : 'sug';
   document.querySelectorAll('#ptabs button').forEach((b) => b.classList.toggle('on', b.dataset.pt === panelTab));
   $('#aiBody').classList.toggle('hidden', panelTab !== 'sug');
+  $('#wordPane').classList.toggle('hidden', panelTab !== 'word');
+  $('#panelMenu').classList.toggle('hidden', panelTab === 'word'); // the ⋯ menu belongs to the other two tabs
+  if (panelTab === 'word') renderWord();
   showQuizPane();
   LS.set('panelTab', panelTab);
   if (panelTab === 'exp') loadExpressions();
+}
+
+// ---------- Word (dictionary) ----------
+// GET /api/dict picks the source: Hangul → Naver Korean-English, English → Merriam-Webster (Word Story).
+const WD = { q: '', data: null, error: '', loading: false, seq: 0, recent: LS.get('wdRecent', []) };
+async function searchWord(q) {
+  q = String(q || '').trim().replace(/\s+/g, ' ');
+  if (!q) return;
+  const seq = ++WD.seq; // a newer search wins
+  Object.assign(WD, { q, data: null, error: '', loading: true });
+  $('#wdSearch').value = q; renderWord();
+  try {
+    const data = await api('/api/dict?word=' + encodeURIComponent(q));
+    if (seq !== WD.seq) return;
+    WD.data = data;
+    WD.recent = [q, ...WD.recent.filter((x) => x !== q)].slice(0, 12); LS.set('wdRecent', WD.recent);
+  } catch (e) { if (seq !== WD.seq) return; WD.error = e.message; }
+  WD.loading = false; renderWord(); $('#wdOut').scrollTop = 0;
+}
+const wdChips = (label, words) => words.length ? `<div class="wdchips"><span>${label}</span>${words.map((w) => `<button data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : '';
+function wdEntry(d) {
+  const meta = [d.hanja, ...(d.pron || []).map((p) => (d.lang === 'ko' ? `[${p}]` : p)), d.level, '★'.repeat(d.stars || 0)].filter(Boolean);
+  return `<div class="wdhead"><b>${esc(d.word)}</b>${meta.map((m) => `<span>${esc(m)}</span>`).join('')}${d.audio ? '<button data-a="play">▶ Listen</button>' : ''}</div>
+    ${d.summary?.length ? `<div>${d.summary.map(esc).join(' · ')}</div>` : ''}
+    ${d.meanings.map((g) => `<div class="wdpos">${esc(g.pos)}</div><ol class="wddefs">${g.defs.map((x) => `<li>${esc(x.d)}${x.en && x.en !== x.d ? `<small>${esc(x.en)}</small>` : ''}${x.ko ? `<small>${esc(x.ko)}</small>` : ''}${x.ex ? `<small class="wdex">${esc(x.ex)}</small>` : ''}</li>`).join('')}</ol>`).join('')}
+    ${wdChips('Similar', d.synonyms || [])}
+    <div class="wdsrc">${d.lang === 'ko' ? 'Naver Korean-English Dictionary' : 'Merriam-Webster Learner’s Dictionary · Thesaurus'}</div>`;
+}
+function renderWord() {
+  $('#wdOut').innerHTML = WD.loading ? '<div class="loading"><span class="spin"></span> Looking up…</div>'
+    : WD.error ? `<div class="errbox">${esc(WD.error)}</div>`
+    : WD.data ? wdEntry(WD.data)
+    : `<div class="aihint">Search an English or Korean word and press Enter.</div>${wdChips('Recent', WD.recent)}`;
 }
 
 // ---------- Expression (idiom dictionary) ----------
@@ -2174,9 +2238,16 @@ function bindUi() {
   $('#panelMenu').onclick = (e) => (panelTab === 'exp' ? expMenu : sugMenu)(e.currentTarget);
   $('#quizPane').addEventListener('click', onQuizClick);
   // Expression tab
-  $('#ptabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-pt]'); if (b) setPanelTab(b.dataset.pt); });
+  $('#ptabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-pt]'); if (!b) return; setPanelTab(b.dataset.pt); if (b.dataset.pt === 'word' && !isPhone()) $('#wdSearch').focus(); });
   $('#expFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) importExpressions(f); });
   let expT;
+  $('#wdForm').addEventListener('submit', (e) => { e.preventDefault(); searchWord($('#wdSearch').value); });
+  $('#wdSearch').addEventListener('input', (e) => { if (!e.target.value) { WD.seq++; Object.assign(WD, { q: '', data: null, error: '', loading: false }); renderWord(); } });
+  $('#wdOut').addEventListener('click', (e) => {
+    const chip = e.target.closest('button[data-w]');
+    if (chip) return searchWord(chip.dataset.w);
+    if (e.target.closest('button[data-a=play]')) new Audio(WD.data.audio).play().catch(() => toast('Couldn’t play the audio'));
+  });
   $('#expSearch').addEventListener('input', (e) => { EXP.q = e.target.value; clearTimeout(expT); expT = setTimeout(() => { renderExp(); $('#expList').scrollTop = 0; }, 60); });
   $('#expSearch').addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target.value) { e.stopPropagation(); e.target.value = ''; EXP.q = ''; renderExp(); } });
   $('#expLv').addEventListener('click', (e) => { const b = e.target.closest('button[data-lv]'); if (!b) return; EXP.lv = +b.dataset.lv; LS.set('expLv', EXP.lv); renderExp(); $('#expList').scrollTop = 0; });

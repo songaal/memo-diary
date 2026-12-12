@@ -11,6 +11,8 @@
     // Optional: comma-separated emails allowed to sign in (empty = any Google account).
     "ALLOWED_EMAILS": ""
   },
+  // Word Story's Worker: the Word tab looks up English words through its /api/lookup (Merriam-Webster).
+  "services": [{ "binding": "WORDSTORY", "service": "word-memory" }],
   // Create once: npx wrangler d1 create memo-diary  → paste the database_id below.
   // Tables are created automatically on the first request.
   "d1_databases": [

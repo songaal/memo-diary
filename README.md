@@ -8,6 +8,7 @@ English memo & journal web app (formerly Memo Diary) — live in **memo.kappy.ap
 - **Tabs** in the left list keep separate lists. Each tab is a **Memo** or **Journal** tab.
 - **Journal tabs**: the AI coach interviews you about the day (most memorable thing first, then widens to other moments), gives a 💡 fix for your English answers, and **✨ 글 완성** writes the entry from the conversation.
 - **Expression tab** (right panel): ~1,000 common English idioms (`be known for`, `account for` …). Search in English or Korean, filter by level, tap to open meaning + examples (✨ More examples asks the AI for new ones and saves them to your account as `more_example`). Import your own JSON (`{"items":[{idiom, meaning_ko, meaning_en, category, level, example, example_ko, more_example?: [{example, example_ko}]}]}` — `id` is ignored, `idiom` is the key, re-importing updates). Imports sync through D1. Built-in list: `python3 tools/build-expressions.py` → `public/expressions.json`.
+- **Word tab** (right panel): look up a word. Korean → Naver Korean-English Dictionary; English → Merriam-Webster, through Word Story's Worker (service binding `WORDSTORY` → `word-memory`, so no extra keys).
 - Sign in with Google, or with email + a 6-digit code from Authy / any authenticator app (turn it on in Settings → Sign-in).
 - Left list (`⌘\`) and right panel (`⌘/`) toggle; drag their edges to resize (double-click resets). On phones: list screen ↔ note screen, AI panel as a bottom sheet.
 
