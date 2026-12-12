@@ -10,7 +10,7 @@ What the app adds:
   - Menu bar **Terminal AI**: what *App default* means (Claude Code · haiku or Devin), what ran last, and **Show AI Log**.
   - Each run goes in an empty temp folder, with no shell in between; only `devin` and `claude` can be run.
   - The browser and the iPhone still need `server.py` (a web page can't run commands); the app doesn't.
-- An offline screen with *Try again* when the server can't be reached.
+- It tries `memo-diary.kappy.app` first, then `memo-diary.songaal.workers.dev`, and remembers whichever loads. If neither loads, an offline screen shows the reason (error code + address) and a *Try again* button.
 
 ## Install
 1. Download `Pllay-<version>-arm64.dmg` (Apple Silicon) or `-x64.dmg` (Intel) from the GitHub Actions run or the release.
@@ -39,4 +39,4 @@ offline.html      shown when the site can't be loaded
 build/icon.png    1024px app icon (electron-builder makes the .icns)
 scripts/adhoc-sign.js  ad-hoc codesign after packing (Apple Silicon needs a signature)
 ```
-To use another server, set `PLLAY_URL` (e.g. `PLLAY_URL=http://localhost:8787 npm start`).
+To use another server, set `PLLAY_URL` (comma-separated to try several, e.g. `PLLAY_URL=http://localhost:8787 npm start`).

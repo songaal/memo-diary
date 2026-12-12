@@ -7,8 +7,12 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 
-const APP_URL = (process.env.PLLAY_URL || 'https://memo-diary.kappy.app').replace(/\/+$/, '');
-const ORIGIN = new URL(APP_URL).origin;
+// Addresses of the web app, tried in order (the custom domain may not be connected yet → workers.dev).
+// The one that loads is remembered in config.appUrl and tried first next time.
+const APP_URLS = (process.env.PLLAY_URL ? process.env.PLLAY_URL.split(',') : ['https://memo-diary.kappy.app', 'https://memo-diary.songaal.workers.dev'])
+  .map((u) => u.replace(/\/+$/, ''));
+const ORIGINS = new Set(APP_URLS.map((u) => new URL(u).origin));
+let APP_URL = APP_URLS[0], ORIGIN = new URL(APP_URL).origin;
 const PROTOCOL = 'pllay';
 
 // ---------- config (userData/config.json) ----------
@@ -17,7 +21,9 @@ let config = { bounds: null, maximized: false, ai: { engine: 'claude' } };
 function loadConfig() {
   try { config = { ...config, ...JSON.parse(fs.readFileSync(CONFIG_FILE(), 'utf8')) }; } catch {}
   if (!config.ai || !['devin', 'claude'].includes(config.ai.engine)) config.ai = { engine: 'claude' };
+  if (config.appUrl && APP_URLS.includes(config.appUrl)) setAppUrl(config.appUrl);
 }
+function setAppUrl(u) { APP_URL = u; ORIGIN = new URL(u).origin; }
 function saveConfig() { try { fs.writeFileSync(CONFIG_FILE(), JSON.stringify(config, null, 2)); } catch {} }
 
 // ---------- single instance + pllay:// links ----------
@@ -55,7 +61,29 @@ ipcMain.handle('pllay:open-login', () => {
   pendingLogin = { state: crypto.randomBytes(24).toString('base64url'), until: Date.now() + 10 * 60 * 1000 };
   shell.openExternal(`${APP_URL}/?desktop-login=${pendingLogin.state}`);
 });
-ipcMain.handle('pllay:retry', () => { if (win) win.loadURL(APP_URL); });
+ipcMain.handle('pllay:retry', () => loadApp());
+
+// Try the remembered address first, then the others; the first that loads is remembered. All fail → offline page.
+let loading = false;
+async function loadApp() {
+  if (!win || loading) return;
+  loading = true;
+  const order = [APP_URL, ...APP_URLS.filter((u) => u !== APP_URL)];
+  let last = null;
+  try {
+    for (const u of order) {
+      try {
+        await win.loadURL(u);
+        setAppUrl(u); if (config.appUrl !== u) { config.appUrl = u; saveConfig(); }
+        return;
+      } catch (e) {
+        if (e.code === 'ERR_ABORTED') return; // replaced by another navigation
+        last = { u, e }; console.error(`[pllay] could not load ${u}: ${e.errno} ${e.code}`);
+      }
+    }
+    await win.loadFile(path.join(__dirname, 'offline.html'), { query: { code: String(last.e.errno ?? ''), desc: String(last.e.code || last.e.message), url: last.u } }).catch(() => {});
+  } finally { loading = false; }
+}
 
 // ---------- window ----------
 function createWindow() {
@@ -75,18 +103,18 @@ function createWindow() {
   win.on('closed', () => { win = null; });
 
   // stay on the app's site; everything else opens in the default browser
-  const isApp = (url) => { try { return new URL(url).origin === ORIGIN; } catch { return false; } };
+  const isApp = (url) => { try { return ORIGINS.has(new URL(url).origin); } catch { return false; } };
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:|^mailto:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => {
     if (isApp(url) || url.startsWith('file:')) return;
     e.preventDefault(); if (/^https?:|^mailto:/.test(url)) shell.openExternal(url);
   });
-  win.webContents.on('did-fail-load', (_e, code, _desc, url, isMain) => {
-    if (!isMain || code === -3 /* aborted */ || !isApp(url)) return;
-    win.loadFile(path.join(__dirname, 'offline.html'));
+  // a later failure (e.g. ⌘R while offline) → go through the addresses again
+  win.webContents.on('did-fail-load', (_e, code, desc, url, isMain) => {
+    if (!isMain || code === -3 /* aborted */ || loading || !isApp(url)) return;
+    setTimeout(loadApp, 100);
   });
-
-  win.loadURL(APP_URL);
+  loadApp();
   if (queuedUrl) { const u = queuedUrl; queuedUrl = null; win.webContents.once('did-finish-load', () => handleUrl(u)); }
 }
 
@@ -194,7 +222,7 @@ async function runAi(req) {
   } catch (err) { aiLog('✗ ' + err.message); throw err; }
   finally { aiBusy--; buildMenu(); fs.rm(cwd, { recursive: true, force: true }, () => {}); }
 }
-const fromApp = (e) => { try { return new URL(e.senderFrame.url).origin === ORIGIN; } catch { return false; } };
+const fromApp = (e) => { try { return ORIGINS.has(new URL(e.senderFrame.url).origin); } catch { return false; } };
 ipcMain.handle('pllay:ai', (e, req) => { if (!fromApp(e)) throw new Error('Not allowed'); return runAi(req || {}); });
 ipcMain.handle('pllay:ai-info', async (e) => {
   if (!fromApp(e)) throw new Error('Not allowed');

@@ -1,7 +1,7 @@
 {
   "name": "pllay-desktop",
   "productName": "Pllay",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Pllay for Mac — the Pllay web app (memo-diary.kappy.app) in a desktop window",
   "main": "main.js",
   "private": true,
