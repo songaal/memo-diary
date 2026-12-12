@@ -4,6 +4,8 @@
 // POST   /api/auth/login  { idToken } → verifies a Google ID token → { session, user }
 // POST   /api/auth/dev               → dev-only sign-in (needs env DEV_LOGIN="1")
 // POST   /api/auth/totp   { email, code } → sign in with an authenticator-app (Authy etc.) code → { session, user }
+// POST   /api/auth/handoff           → { code }  one-time code (2 min) so the desktop app can sign in as this user
+// POST   /api/auth/redeem { code }   → { session, user }  (desktop app; the code works once)
 // POST   /api/auth/logout
 // GET    /api/totp                   → { enabled, email }
 // POST   /api/totp/setup             → { secret, uri }  (new secret, not active until confirmed)
@@ -32,6 +34,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS lists_user ON lists (user, sort)`,
   `CREATE TABLE IF NOT EXISTS settings (user TEXT PRIMARY KEY, json TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS expressions (user TEXT PRIMARY KEY, json TEXT NOT NULL, updated INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS handoff (code TEXT PRIMARY KEY, sub TEXT NOT NULL, email TEXT, name TEXT, picture TEXT, expires INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS totp (user TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT, picture TEXT, secret TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 0, last_step INTEGER NOT NULL DEFAULT 0, fails INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0)`,
 ];
 let schemaReady = null;
@@ -61,6 +64,8 @@ export default {
 
       if (pathname === '/api/auth/totp' && method === 'POST') return await totpLogin(request, env);
 
+      if (pathname === '/api/auth/redeem' && method === 'POST') return await redeem(request, env);
+
       const sess = await auth(request, env);
       if (pathname === '/api/auth/logout' && method === 'POST') {
         if (sess) await env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(sess.id).run();
@@ -68,6 +73,15 @@ export default {
       }
       if (!sess) return json({ error: 'Sign in required' }, 401);
       const user = sess.sub;
+      if (pathname === '/api/auth/handoff' && method === 'POST') {
+        const code = b32encode(crypto.getRandomValues(new Uint8Array(20)));
+        await env.DB.batch([
+          env.DB.prepare('DELETE FROM handoff WHERE expires < ?').bind(Date.now()),
+          env.DB.prepare('INSERT INTO handoff (code, sub, email, name, picture, expires) VALUES (?, ?, ?, ?, ?, ?)')
+            .bind(code, sess.sub, sess.email, sess.name, sess.picture, Date.now() + 120000),
+        ]);
+        return json({ code });
+      }
 
       if (pathname === '/api/totp' && method === 'GET') {
         const row = await env.DB.prepare('SELECT enabled, email FROM totp WHERE user = ?').bind(user).first();
@@ -221,6 +235,16 @@ async function login(request, env) {
   const allowed = String(env.ALLOWED_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
   if (allowed.length && !allowed.includes(String(t.email || '').toLowerCase())) return json({ error: 'This account is not allowed' }, 403);
   const user = { sub: t.sub, email: t.email || '', name: t.name || '', picture: t.picture || '' };
+  return json({ session: await newSession(env, user), user });
+}
+
+async function redeem(request, env) { // desktop app: trade a one-time handoff code for its own session
+  const { code } = await request.json().catch(() => ({}));
+  if (!code || typeof code !== 'string') return json({ error: 'Missing code' }, 400);
+  const row = await env.DB.prepare('SELECT * FROM handoff WHERE code = ?').bind(code).first();
+  if (row) await env.DB.prepare('DELETE FROM handoff WHERE code = ?').bind(code).run();
+  if (!row || row.expires < Date.now()) return json({ error: 'This sign-in link expired — try again' }, 401);
+  const user = { sub: row.sub, email: row.email || '', name: row.name || '', picture: row.picture || '' };
   return json({ session: await newSession(env, user), user });
 }
 

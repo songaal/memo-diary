@@ -1,0 +1,82 @@
+{
+  "name": "pllay-desktop",
+  "productName": "Pllay",
+  "version": "1.0.0",
+  "description": "Pllay for Mac — the Pllay web app (memo-diary.kappy.app) in a desktop window",
+  "main": "main.js",
+  "private": true,
+  "author": "songaal",
+  "scripts": {
+    "start": "electron .",
+    "dev": "PLLAY_URL=http://localhost:8787 electron .",
+    "dist": "electron-builder --mac --publish never",
+    "dist:arm64": "electron-builder --mac --arm64 --publish never",
+    "dist:x64": "electron-builder --mac --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "app.kappy.pllay",
+    "productName": "Pllay",
+    "artifactName": "Pllay-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../server.py",
+        "to": "server.py"
+      }
+    ],
+    "protocols": [
+      {
+        "name": "Pllay",
+        "schemes": [
+          "pllay"
+        ]
+      }
+    ],
+    "afterPack": "scripts/adhoc-sign.js",
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "identity": null,
+      "darkModeSupport": true,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "Pllay ${version}"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "songaal",
+      "repo": "memo-diary",
+      "releaseType": "release"
+    }
+  },
+  "repository": "github:songaal/memo-diary"
+}

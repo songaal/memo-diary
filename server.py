@@ -284,6 +284,8 @@ def main():
     ap.add_argument("--cmd", default=os.environ.get("MEMO_AI_CMD", ""),
                     help="any other command instead of an engine; the prompt is added as the last argument")
     ap.add_argument("--timeout", type=int, default=180, help="seconds to wait for the command")
+    ap.add_argument("--exit-with", type=int, default=0, metavar="PID",
+                    help="quit when this process ends (used by the Pllay Mac app)")
     ap.add_argument("--allow-origin", action="append", default=[],
                     help="web origin allowed to call this server (repeatable, '*' for any)")
     ARGS = ap.parse_args()
@@ -295,6 +297,27 @@ def main():
     if not installed(exe):
         print(f"warning: '{exe}' not found on PATH — requests will fail until it is installed", file=sys.stderr)
     srv = ThreadingHTTPServer((ARGS.host, ARGS.port), Handler)
+    if ARGS.exit_with:
+        import threading
+
+        def watch(pid):
+            while True:
+                time.sleep(2)
+                gone = os.getppid() != pid  # re-parented: the app is gone (or a zombie)
+                if not gone:
+                    try:
+                        os.kill(pid, 0)
+                    except ProcessLookupError:
+                        gone = True
+                    except PermissionError:
+                        pass
+                if gone:
+                    try:
+                        log("Pllay app closed — bye")
+                    except Exception:  # noqa: BLE001  (stdout went away with the app)
+                        pass
+                    os._exit(0)
+        threading.Thread(target=watch, args=(ARGS.exit_with,), daemon=True).start()
     found = ", ".join(v["label"] for k, v in ENGINES.items() if installed(shlex.split(ARGS.engine_cmd.get(k) or v["cmd"])[0])) or "none"
     log(f"Pllay AI server on http://{ARGS.host}:{ARGS.port}  (default: {describe(ARGS.engine, ARGS.model)}{', locked' if ARGS.lock or ARGS.cmd else ''})")
     log("installed engines:", found)

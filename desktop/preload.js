@@ -1,0 +1,9 @@
+// Exposed to the web app as window.pllayDesktop (see DESKTOP in public/index.html).
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('pllayDesktop', {
+  isDesktop: true,
+  platform: process.platform,
+  openLogin: () => ipcRenderer.invoke('pllay:open-login'),        // Google sign-in in the default browser
+  onAuth: (cb) => ipcRenderer.on('pllay:auth', (_e, code) => cb(code)), // one-time code back from pllay://auth
+  retry: () => ipcRenderer.invoke('pllay:retry'),                 // offline page → reload the app
+});

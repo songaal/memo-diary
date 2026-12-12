@@ -596,7 +596,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.8.0', VERSION_DATE = '2026/12/12';
+const VERSION = 'v1.9.0', VERSION_DATE = '2026/12/12';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -786,8 +786,14 @@ function plain(md) {
 }
 
 // ---------- sign-in ----------
+// Mac app (Electron, desktop/): window.pllayDesktop comes from its preload. Google sign-in can't run inside it, so it
+// opens the browser at /?desktop-login=<state>; after sign-in there, desktopHandoff() sends pllay://auth?code&state back.
+const DESKTOP = window.pllayDesktop || null;
 async function boot() {
   $('#modKey').textContent = IS_MAC ? '⌘↵' : 'Ctrl↵';
+  const dl = new URLSearchParams(location.search).get('desktop-login');
+  if (dl && /^[\w-]{16,128}$/.test(dl)) { sessionStorage.setItem('desktopLogin', dl); history.replaceState(null, '', location.pathname); }
+  if (DESKTOP) { document.documentElement.classList.add('desktop'); DESKTOP.onAuth((code) => doLogin('/api/auth/redeem', { code })); }
   try { S.config = await (await fetch('/api/config')).json(); } catch { S.config = {}; }
   if (S.session) {
     try { await loadData(); return startApp(); } catch (e) { if (S.session) { showGate('Could not load: ' + e.message); return; } }
@@ -808,7 +814,10 @@ function showGate(msg = '') {
   cd.oninput = () => { if (cd.value.replace(/\D/g, '').length === 6 && em.value.trim()) $('#totpForm').requestSubmit(); };
   if (S.config.googleClientId) $('#gateOr').classList.remove('hidden');
   if (S.config.dev) { $('#devLogin').classList.remove('hidden'); $('#devLogin').onclick = () => doLogin('/api/auth/dev', {}); }
-  if (S.config.googleClientId) {
+  if (S.config.googleClientId && DESKTOP) { // the Mac app signs in with Google through the browser
+    $('#gsi').innerHTML = '<button class="btn primary" id="gBrowser" style="height:2.75rem;padding:0 1.25rem;border-radius:1.375rem;font-size:0.9375rem">Sign in with Google in your browser</button><div class="help" style="margin-top:8px;font-size:0.75rem;color:var(--fg3)">Your browser opens; after signing in, it sends you back here.</div>';
+    $('#gBrowser').onclick = () => { DESKTOP.openLogin(); $('#gateMsg').textContent = 'Finish signing in in your browser…'; };
+  } else if (S.config.googleClientId) {
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
     s.onload = () => {
       google.accounts.id.initialize({ client_id: S.config.googleClientId, callback: (r) => doLogin('/api/auth/login', { idToken: r.credential }) });
@@ -816,6 +825,18 @@ function showGate(msg = '') {
     };
     document.head.appendChild(s);
   }
+}
+async function desktopHandoff() { // browser side: give the Mac app a one-time code for this account
+  const state = sessionStorage.getItem('desktopLogin'); if (!state) return;
+  sessionStorage.removeItem('desktopLogin');
+  let code; try { ({ code } = await api('/api/auth/handoff', { method: 'POST' })); } catch (e) { return toast('Could not sign in the app: ' + e.message, 4000); }
+  const url = `pllay://auth?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`;
+  dialog(`<h3>Sign in to the Pllay app</h3><p style="margin:0;color:var(--fg2);font-size:0.875rem;line-height:1.6">Signed in as <b>${esc(S.user ? S.user.email || S.user.name : '')}</b>. Open the Mac app to finish — the link works once, for 2 minutes.</p>
+    <div class="acts"><button class="btn" data-a="no">Close</button><a class="btn primary" data-a="ok" href="${esc(url)}" style="text-decoration:none">Open Pllay app</a></div>`, (d, close) => {
+    d.querySelector('[data-a=no]').onclick = () => close();
+    d.querySelector('[data-a=ok]').addEventListener('click', () => setTimeout(() => close(), 300));
+  });
+  location.href = url;
 }
 async function doLogin(path, body) {
   try {
@@ -890,6 +911,7 @@ function startApp() {
   });
   if (LS.get('sideHidden')) $('#app').classList.add('side-hidden');
   setPanelTab(LS.get('panelTab', 'sug'));
+  if (!DESKTOP) setTimeout(desktopHandoff, 300);
   if (!isPhone() && LS.get('aiOpen')) openAi(true);
   renderAi();
   bindUi();
