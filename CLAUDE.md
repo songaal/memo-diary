@@ -1,10 +1,11 @@
-# Memo Diary — Project Rules
+# Pllay (memo diary) — Project Rules
+App name shown to users is **Pllay** (renamed from Memo Diary in v1.5.0). Repo, Worker, D1 and domain names stay `memo-diary`.
 
 ## Versioning (every change)
 Version is `VERSION` / `VERSION_DATE` at the top of the script in `public/index.html` (shown in Settings and the sidebar footer).
 Patch = fix/tweak, minor = new feature. Update the date (YYYY/MM/DD) each time.
 
-**Current: v1.4.0 — 2026/12/12**
+**Current: v1.5.0 — 2026/12/12**
 
 ## Code map
 ```
@@ -15,16 +16,18 @@ src/index.js           Worker: /api/* on D1 (binding DB), sessions via Google si
 server.py              local Gemini-compatible AI server → `devin -p` (stdlib only)
 dev/server.mjs         local dev server (node:sqlite as D1, dev login)
 tools/editor-entry.js  source of the editor bundle (Tab keys, Mod-Enter, replaceText)
+public/expressions.json  built-in idioms, compact rows [idiom, ko, en, category, level, example, example_ko]
+tools/build-expressions.py  builds it from tools/expressions/*.json (import format) + *.txt (idiom|ko|en|cat|level|ex|ex_ko)
 ```
 
 ## index.html script sections (grep `// ---------- name`)
 constants (FONTS, LOOK0) · appearance (`applyLook`, per-device in localStorage `md:look`; CSS sizes are rem so `--ui-size` scales the UI, `--ed-font`/`--ed-size` the editor) · api · toast & dialogs · dates & text · sign-in · data · app · panels (left list / right AI / phone screens) ·
 tabs (lists; mode memo|journal) · note list · open/new/delete note · saving (debounced PUT + localStorage `md:pending:<id>`) ·
 selection popup · AI engines (`checkLocal` every 30 s, `engineNow`, `renderStatus` → `.aistatus` pills in the status bar/sidebar footer; `aiGenerate`: local server when up, else Gemini; `aiJson`) · sentence suggestions (`SUGGEST_SYSTEM`) ·
-journal coach (`COACH_SYSTEM`, `coachTurn`, `ENTRY_SYSTEM`, `coachCompose`) · settings · authenticator app (`renderTotpState`, `totpSetup`) · resizable panels (`initResizers`, localStorage `md:panelW`, double-click resets) · phone AI bottom sheet (half by default, `setSheetFull`; drag handle up = full, down = close) · settings apply live (no Save button) · journal coach height (`initCoachResizer`, localStorage `md:coachH`) · `alignTitle` lines the title up with the list search box · suggestion cards collapse (`c.min`; new card collapses older ones) · phone layout at ≤500px · events
+journal coach (`COACH_SYSTEM`, `coachTurn`, `ENTRY_SYSTEM`, `coachCompose`) · settings · authenticator app (`renderTotpState`, `totpSetup`) · resizable panels (`initResizers`, localStorage `md:panelW`, double-click resets) · phone AI bottom sheet (half by default, `setSheetFull`; drag handle up = full, down = close) · settings apply live (no Save button) · journal coach height (`initCoachResizer`, localStorage `md:coachH`) · `alignTitle` lines the title up with the list search box · suggestion cards collapse (`c.min`; new card collapses older ones) · phone layout at ≤500px · right panel tabs (`setPanelTab` sug|exp, localStorage `md:panelTab`) · Expression (`EXP`, `loadExpressions`, `mergeExpressions` built-in + imported keyed by `expKey(idiom)`, `renderExp`, `moreExamples` → localStorage `md:exMore`, `importExpressions`/`normalizeImport` read only `items`, ignore `id`) · events
 
 ## Data (D1)
-lists(id, user, name, mode, sort) · notes(id, user, list_id, title, body markdown, chat JSON, created, updated) · settings(user, json) · sessions · totp(user, email, secret, enabled, last_step, fails, locked_until)
+lists(id, user, name, mode, sort) · notes(id, user, list_id, title, body markdown, chat JSON, created, updated) · settings(user, json) · expressions(user, json = imported idiom list, updated) · sessions · totp(user, email, secret, enabled, last_step, fails, locked_until)
 Colors are stored in the markdown as `<span style="color: …">`.
 
 UI text is English. AI explanation language is the `explainLang` setting (English/Korean).

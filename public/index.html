@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Memo Diary</title>
+<title>Pllay</title>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1b1d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -242,6 +242,41 @@ body.resizing iframe{pointer-events:none}
 @keyframes sp{to{transform:rotate(360deg)}}
 .errbox{color:var(--bad);font-size:0.8125rem;line-height:1.55;white-space:pre-wrap}
 
+/* ---------- right panel tabs + Expression ---------- */
+.ptabs{display:flex;gap:2px;background:var(--hover);border-radius:0.5625rem;padding:2px;flex:none}
+.ptabs button{height:1.75rem;padding:0 0.6875rem;border-radius:0.4375rem;font-size:0.8125rem;font-weight:600;color:var(--fg2);white-space:nowrap}
+.ptabs button.on{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.aihead .grow{flex:1;min-width:0}
+#expPane{flex:1;display:flex;flex-direction:column;min-height:0}
+.exphead{padding:0.625rem 0.75rem 0.5rem;border-bottom:1px solid var(--line2)}
+.exphead .search{width:100%}
+.explv{display:flex;gap:0.25rem;margin-top:0.5rem;align-items:center;flex-wrap:wrap}
+.explv button{height:1.5rem;padding:0 0.5625rem;border-radius:0.75rem;font-size:0.7188rem;border:1px solid var(--line);color:var(--fg2);background:var(--bg)}
+.explv button.on{background:var(--tabon);border-color:var(--tabon);color:var(--fg);font-weight:600}
+.explv .cnt{margin-left:auto;font-size:0.7188rem;color:var(--fg3);white-space:nowrap}
+#expList{flex:1;overflow-y:auto;padding:0.5rem 0.625rem calc(1rem + var(--sab));-webkit-overflow-scrolling:touch}
+.ex{border:1px solid var(--line);border-radius:0.625rem;background:var(--bg);margin-bottom:0.375rem}
+.ex .exh{display:flex;align-items:flex-start;gap:0.5rem;width:100%;text-align:left;padding:0.5rem 0.75rem}
+.ex .exw{flex:1;min-width:0}
+.ex .exi{display:block;font-weight:650;font-size:0.9375rem;line-height:1.35}
+.ex .exk{display:block;font-size:0.8125rem;color:var(--fg2);margin-top:2px;line-height:1.4}
+.ex:not(.open) .exk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex .chev{flex:none;color:var(--fg3);transition:transform .2s;margin-top:0.25rem;transform:rotate(-90deg)}
+.ex.open .chev{transform:none}
+.ex.open{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-bg)}
+.ex mark{background:var(--accent-bg);color:inherit;border-radius:2px}
+.exb{padding:0 0.75rem 0.75rem}
+.exb .en{font-size:0.8438rem;line-height:1.5;color:var(--fg)}
+.exb .tags{display:flex;gap:0.375rem;flex-wrap:wrap;margin:0.375rem 0 0.5rem}
+.exb .tags span{font-size:0.6875rem;color:var(--fg2);background:var(--side);border-radius:0.5rem;padding:1px 0.4375rem}
+.exb .tags .imp{color:var(--accent);background:var(--accent-bg)}
+.exs{list-style:none;margin:0;padding:0}
+.exs li{background:var(--side);border-radius:0.5rem;padding:0.4375rem 0.625rem;margin-bottom:0.25rem;font-size:0.875rem;line-height:1.5}
+.exs li .k{display:block;color:var(--fg2);font-size:0.8125rem;margin-top:1px}
+.exs li b{color:var(--accent);font-weight:650}
+.exacts{display:flex;gap:0.25rem;margin-top:0.5rem;flex-wrap:wrap}
+.expempty{padding:2rem 0.5rem;text-align:center;color:var(--fg3);font-size:0.8438rem;line-height:1.7}
+
 /* ---------- dialogs, menus, toast ---------- */
 .overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;padding:1rem}
 .field select,.field input[type=number]{height:2.375rem;border:1px solid var(--line);border-radius:0.5rem;background:var(--bg);padding:0 0.5rem;font-size:0.9375rem;outline:none}
@@ -326,7 +361,7 @@ body.resizing iframe{pointer-events:none}
 </head>
 <body>
 <div id="gate" class="hidden">
-  <h1>Memo Diary</h1>
+  <h1>Pllay</h1>
   <p>English memos and journal.<br>Select a sentence and press <b>⌘ + Enter</b> for more natural ways to say it.</p>
   <div class="gatebox">
     <div id="gsi"></div>
@@ -392,11 +427,22 @@ body.resizing iframe{pointer-events:none}
   <div id="aiScrim"></div>
   <aside id="ai" class="closed">
     <div class="grab" id="aiGrab"></div>
-    <div class="aihead" id="aiHead"><b>Suggestions</b>
+    <div class="aihead" id="aiHead">
+      <div class="ptabs" id="ptabs"><button data-pt="sug" class="on">Suggestions</button><button data-pt="exp">Expression</button></div>
+      <span class="grow"></span>
+      <button class="ib hidden" id="expMenuBtn" title="Import / manage expressions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>
       <button class="ib" id="aiClear" title="Clear all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
       <button class="ib mob" id="aiClose" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="aiBody"></div>
+    <div id="expPane" class="hidden">
+      <div class="exphead">
+        <input class="search" id="expSearch" type="search" placeholder="Search in English or 한글" autocomplete="off">
+        <div class="explv" id="expLv"></div>
+      </div>
+      <div id="expList"></div>
+    </div>
+    <input type="file" id="expFile" accept=".json,application/json" class="hidden">
     <div class="resizer" data-panel="ai" title="Drag to resize · double-click to reset"></div>
   </aside>
 </div>
@@ -415,7 +461,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.4.0', VERSION_DATE = '2026/12/12';
+const VERSION = 'v1.5.0', VERSION_DATE = '2026/12/12';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -672,6 +718,7 @@ function startApp() {
     onModEnter: () => requestSuggestion(),
   });
   if (LS.get('sideHidden')) $('#app').classList.add('side-hidden');
+  setPanelTab(LS.get('panelTab', 'sug'));
   if (!isPhone() && LS.get('aiOpen')) openAi(true);
   renderAi();
   bindUi();
@@ -1085,7 +1132,7 @@ async function requestSuggestion() {
   const card = { id: uid(), noteId: S.note.id, from: sel.from, to: sel.to, original: sel.text, status: 'loading', ts: Date.now() };
   AI.cards.forEach((c) => { c.min = true; }); // the newest suggestion stays open
   AI.cards.unshift(card); AI.cards = AI.cards.slice(0, 30);
-  openAi(); renderAi();
+  setPanelTab('sug'); openAi(); renderAi();
   if (isPhone()) editor.commands.blur();
   const prompt = `Diary title: ${$('#title').value.trim() || '(none)'}\n\nContext paragraph (do not rewrite):\n"""${sel.context.slice(0, 3000)}"""\n\nSELECTED passage:\n"""${sel.text}"""`;
   try {
@@ -1161,6 +1208,166 @@ function findText(needle) { // first match inside a single text block
     return false;
   });
   return hit;
+}
+
+// ---------- right panel tabs: Suggestions | Expression ----------
+let panelTab = 'sug';
+function setPanelTab(t) {
+  panelTab = t === 'exp' ? 'exp' : 'sug';
+  document.querySelectorAll('#ptabs button').forEach((b) => b.classList.toggle('on', b.dataset.pt === panelTab));
+  $('#aiBody').classList.toggle('hidden', panelTab !== 'sug');
+  $('#aiClear').classList.toggle('hidden', panelTab !== 'sug');
+  $('#expPane').classList.toggle('hidden', panelTab !== 'exp');
+  $('#expMenuBtn').classList.toggle('hidden', panelTab !== 'exp');
+  LS.set('panelTab', panelTab);
+  if (panelTab === 'exp') loadExpressions();
+}
+
+// ---------- Expression (idiom dictionary) ----------
+// Built-ins: /expressions.json rows [idiom, ko, en, category, level, example, example_ko] (tools/build-expressions.py).
+// Imported: the user's own list (D1 /api/expressions, cached in localStorage md:expImported). Key = idiom (case/space-insensitive); imported wins.
+const EXP = { builtIn: null, imported: LS.get('expImported', []), all: [], loading: null, synced: false, open: new Set(), q: '', lv: LS.get('expLv', 0), more: LS.get('exMore', {}), busy: new Set() };
+const EXP_LV = { 1: 'Basic', 2: 'CSAT', 3: 'Advanced' };
+const expKey = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+function loadExpressions() {
+  if (!EXP.loading) {
+    EXP.loading = Promise.all([
+      fetch('/expressions.json?' + VERSION).then((r) => r.json()).then((d) => { EXP.builtIn = d.rows || []; }),
+      api('/api/expressions').then((d) => { EXP.imported = d.items || []; LS.set('expImported', EXP.imported); EXP.synced = true; }).catch(() => {}),
+    ]).catch((e) => { EXP.loading = null; $('#expList').innerHTML = `<div class="expempty">Couldn't load expressions: ${esc(e.message)}</div>`; throw e; })
+      .then(() => { mergeExpressions(); renderExp(); });
+    if (!EXP.all.length) $('#expList').innerHTML = '<div class="expempty"><span class="spin" style="display:inline-block;vertical-align:middle"></span> Loading…</div>';
+  }
+  return EXP.loading;
+}
+function mergeExpressions() {
+  const map = new Map();
+  for (const r of EXP.builtIn || []) map.set(expKey(r[0]), { idiom: r[0], meaning_ko: r[1], meaning_en: r[2], category: r[3], level: r[4], example: r[5], example_ko: r[6], src: 'built' });
+  for (const it of EXP.imported) {
+    const k = expKey(it.idiom); if (!k) continue;
+    const old = map.get(k);
+    map.set(k, { ...(old || {}), ...Object.fromEntries(Object.entries(it).filter(([, v]) => v !== '' && v != null)), src: old ? 'updated' : 'imported' });
+  }
+  EXP.all = [...map.entries()].map(([k, v]) => ({ ...v, k, _s: (v.idiom + '\n' + (v.meaning_ko || '') + '\n' + (v.meaning_en || '')).toLowerCase() }))
+    .sort((a, b) => a.k.localeCompare(b.k));
+}
+function expMatches() {
+  const q = expKey(EXP.q), lv = +EXP.lv;
+  let list = lv ? EXP.all.filter((e) => +e.level === lv) : EXP.all;
+  if (!q) return list;
+  const rank = (e) => (e.k === q ? 0 : e.k.startsWith(q) ? 1 : e.k.includes(q) ? 2 : (e.meaning_ko || '').includes(q) ? 3 : 4);
+  return list.filter((e) => e._s.includes(q)).map((e) => [rank(e), e]).sort((a, b) => a[0] - b[0] || a[1].k.localeCompare(b[1].k)).map((x) => x[1]);
+}
+function hl(text, q) { // highlight the search term
+  const t = esc(text); if (!q) return t;
+  const i = String(text).toLowerCase().indexOf(q); if (i < 0) return t;
+  return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
+}
+function boldIdiom(sentence, idiom) { // bold the idiom inside its example when its words appear together (first word may be inflected)
+  const rx = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const words = idiom.replace(/\b(A|B|be|one's|oneself|someone's|someone|something|-ing)\b/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return esc(sentence);
+  const first = words[0].length > 3 ? rx(words[0].replace(/(e|y)$/, '')) + '\\w*' : rx(words[0]) + '(?:s|ed|ing)?';
+  const m = new RegExp('\\b' + [first, ...words.slice(1).map(rx)].join("(?:\\s+(?:\\w+'?\\w*\\s+){0,2}?|\\s+)") + '\\b', 'i').exec(sentence);
+  if (!m) return esc(sentence);
+  return esc(sentence.slice(0, m.index)) + '<b>' + esc(m[0]) + '</b>' + esc(sentence.slice(m.index + m[0].length));
+}
+function renderExpLevels() {
+  const n = { 0: EXP.all.length, 1: 0, 2: 0, 3: 0 };
+  EXP.all.forEach((e) => { if (n[e.level] != null) n[e.level]++; });
+  const shown = expMatches().length;
+  const imp = EXP.imported.length;
+  $('#expLv').innerHTML = [0, 1, 2, 3].map((l) => `<button data-lv="${l}" class="${+EXP.lv === l ? 'on' : ''}">${l ? EXP_LV[l] : 'All'} ${n[l]}</button>`).join('')
+    + `<span class="cnt">${shown.toLocaleString()} shown${imp ? ` · ${imp} imported` : ''}</span>`;
+}
+function renderExp() {
+  renderExpLevels();
+  const list = expMatches(), q = expKey(EXP.q);
+  if (!EXP.all.length) return;
+  if (!list.length) { $('#expList').innerHTML = `<div class="expempty">No expressions match “${esc(EXP.q)}”.</div>`; return; }
+  $('#expList').innerHTML = list.map((e) => {
+    const open = EXP.open.has(e.k);
+    return `<div class="ex ${open ? 'open' : ''}" data-k="${esc(e.k)}"><button class="exh"><span class="exw"><span class="exi">${hl(e.idiom, q)}</span><span class="exk">${hl(e.meaning_ko || '', q)}</span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>${open ? expBody(e) : ''}</div>`;
+  }).join('');
+}
+function expBody(e) {
+  const exs = [];
+  if (e.example) exs.push({ en: e.example, ko: e.example_ko || '' });
+  for (const x of EXP.more[e.k] || []) exs.push(x);
+  const busy = EXP.busy.has(e.k);
+  return `<div class="exb">${e.meaning_en ? `<div class="en">${esc(e.meaning_en)}</div>` : ''}
+    <div class="tags">${e.category ? `<span>${esc(e.category)}</span>` : ''}${EXP_LV[e.level] ? `<span>Level ${e.level} · ${EXP_LV[e.level]}</span>` : ''}${e.src !== 'built' ? `<span class="imp">${e.src === 'updated' ? 'Imported (updated)' : 'Imported'}</span>` : ''}</div>
+    ${exs.length ? `<ul class="exs">${exs.map((x, i) => `<li>${boldIdiom(x.en, e.idiom)}${x.ko ? `<span class="k">${esc(x.ko)}</span>` : ''}</li>`).join('')}</ul>` : ''}
+    <div class="exacts"><button class="btn sm" data-ea="say">🔊 Listen</button><button class="btn sm" data-ea="copy">Copy</button><button class="btn sm" data-ea="more" ${busy ? 'disabled' : ''}>${busy ? '<span class="spin"></span> Writing…' : '✨ More examples'}</button></div></div>`;
+}
+const MORE_SCHEMA = { type: 'OBJECT', properties: { examples: { type: 'ARRAY', items: { type: 'OBJECT', properties: { en: { type: 'STRING' }, ko: { type: 'STRING' } }, required: ['en', 'ko'] } } }, required: ['examples'] };
+async function moreExamples(e) {
+  if (EXP.busy.has(e.k)) return;
+  EXP.busy.add(e.k); renderExp();
+  const have = [e.example, ...(EXP.more[e.k] || []).map((x) => x.en)].filter(Boolean);
+  try {
+    const { result } = await aiJson(`You write example sentences for a Korean learner of English studying idioms (high school / CSAT level).
+Write 3 new, natural, everyday or academic example sentences that use the given expression correctly, each with a natural Korean translation (ko).
+Vary the tense, subject and situation. Keep each sentence under 20 words. Do not repeat the existing examples. Return JSON only.`,
+      [{ role: 'user', parts: [{ text: `Expression: ${e.idiom}\nMeaning: ${e.meaning_en || ''} / ${e.meaning_ko || ''}\nExisting examples:\n${have.map((x) => '- ' + x).join('\n') || '(none)'}` }] }], MORE_SCHEMA, 0.8);
+    const add = (result.examples || []).filter((x) => x && x.en).slice(0, 3).map((x) => ({ en: String(x.en), ko: String(x.ko || '') }));
+    EXP.more[e.k] = [...(EXP.more[e.k] || []), ...add].slice(-12);
+    const keys = Object.keys(EXP.more); if (keys.length > 400) delete EXP.more[keys[0]];
+    LS.set('exMore', EXP.more);
+  } catch (err) { toast('Could not get examples: ' + err.message, 3500); }
+  EXP.busy.delete(e.k); renderExp();
+}
+function normalizeImport(data) {
+  const items = Array.isArray(data) ? data : Array.isArray(data && data.items) ? data.items : null;
+  if (!items) throw new Error('No "items" array in this file');
+  const out = [];
+  for (const it of items) {
+    if (!it || typeof it.idiom !== 'string' || !it.idiom.trim()) continue;
+    const o = { idiom: it.idiom.trim().replace(/\s+/g, ' ') }; // id and any other fields are ignored
+    for (const f of ['meaning_ko', 'meaning_en', 'category', 'example', 'example_ko']) if (it[f] != null && String(it[f]).trim()) o[f] = String(it[f]).trim();
+    const lv = Number(it.level); if (lv >= 1 && lv <= 3) o.level = Math.round(lv);
+    out.push(o);
+  }
+  return out;
+}
+async function saveImported(list) {
+  const prev = EXP.imported;
+  EXP.imported = list; LS.set('expImported', list); mergeExpressions(); renderExp();
+  try { await api('/api/expressions', { method: 'PUT', body: { items: list } }); }
+  catch (e) { EXP.imported = prev; LS.set('expImported', prev); mergeExpressions(); renderExp(); throw e; }
+}
+async function importExpressions(file) {
+  try {
+    await loadExpressions();
+    const items = normalizeImport(JSON.parse(await file.text()));
+    if (!items.length) return toast('No expressions found in the file');
+    const map = new Map(EXP.imported.map((it) => [expKey(it.idiom), it]));
+    const known = new Set(EXP.all.map((e) => e.k));
+    const isNew = new Set();
+    for (const it of items) { const k = expKey(it.idiom); if (!known.has(k) && !map.has(k)) isNew.add(k); map.set(k, { ...(map.get(k) || {}), ...it }); }
+    const keys = new Set(items.map((it) => expKey(it.idiom))), added = isNew.size, updated = keys.size - added;
+    await saveImported([...map.values()]);
+    toast(`Imported ${keys.size}: ${added} new, ${updated} updated`, 3500);
+  } catch (e) { toast('Import failed: ' + e.message, 4000); }
+}
+function expMenu(anchor) {
+  menu(anchor, [
+    { text: 'Import JSON file…', run: () => { $('#expFile').value = ''; $('#expFile').click(); } },
+    { text: 'File format help', run: () => dialog(`<h3>Import format</h3><p style="margin:0 0 10px;color:var(--fg2);font-size:0.875rem;line-height:1.6">A JSON file with an <b>items</b> array. Only <b>items</b> is read, <b>id</b> is ignored, and the <b>idiom</b> is the key — importing the same idiom again updates it.</p>
+      <pre style="background:var(--code);border-radius:8px;padding:10px;font-size:0.75rem;overflow-x:auto;margin:0">{ "items": [ {
+  "idiom": "be known for",
+  "meaning_ko": "~로 유명하다",
+  "meaning_en": "to be famous because of …",
+  "category": "verb phrase",
+  "level": 1,
+  "example": "Switzerland is known for …",
+  "example_ko": "스위스는 …로 유명하다."
+} ] }</pre><div class="acts"><button class="btn primary" data-a="ok">OK</button></div>`, (d, close) => { d.querySelector('[data-a=ok]').onclick = () => close(); }) },
+    ...(EXP.imported.length ? [{ text: `Remove imported (${EXP.imported.length})`, danger: true, run: async () => {
+      if (!(await confirmDlg('Remove imported expressions', `Remove the ${EXP.imported.length} imported expressions? Built-in ones stay.`, 'Remove'))) return;
+      try { await saveImported([]); toast('Removed'); } catch (e) { toast('Could not remove: ' + e.message); }
+    } }] : []),
+  ]);
 }
 
 // ---------- journal coach (journal-mode tabs) ----------
@@ -1308,7 +1515,7 @@ function openSettings() {
     <div class="field"><div class="row" style="justify-content:space-between"><span style="font-size:0.875rem">Authenticator app (Authy)</span><span id="totpState" class="help" style="margin:0">Checking…</span></div>
       <div class="help">Sign in with your email + the 6-digit code from Authy (or any authenticator app) instead of Google.</div></div>
     <hr>
-    <div class="field" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:160px;font-size:0.8125rem;color:var(--fg2)">${esc(S.user ? (S.user.email || S.user.name) : '')}<br><span style="color:var(--fg3)">Memo Diary ${VERSION} · ${VERSION_DATE}</span></span>
+    <div class="field" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:160px;font-size:0.8125rem;color:var(--fg2)">${esc(S.user ? (S.user.email || S.user.name) : '')}<br><span style="color:var(--fg3)">Pllay ${VERSION} · ${VERSION_DATE}</span></span>
       <button class="btn sm" id="stExport">Export</button><button class="btn sm danger" id="stLogout">Sign out</button></div>
     <div class="acts"><button class="btn primary" data-a="no">Done</button></div>`, (d, close) => {
     const q = (id) => d.querySelector(id);
@@ -1362,7 +1569,7 @@ async function renderTotpState(el) {
     el.onclick = async (e) => {
       const b = e.target.closest('[data-totp]'); if (!b) return;
       if (b.dataset.totp === 'off') {
-        if (!(await confirmDlg('Turn off Authy sign-in', 'You will only be able to sign in with Google. Remove the "Memo Diary" entry from Authy afterwards.', 'Turn off'))) return;
+        if (!(await confirmDlg('Turn off Authy sign-in', 'You will only be able to sign in with Google. Remove the "Pllay" (or older "Memo Diary") entry from Authy afterwards.', 'Turn off'))) return;
         await api('/api/totp/disable', { method: 'POST' }).catch((x) => toast(x.message));
       } else await totpSetup();
       renderTotpState(el);
@@ -1474,7 +1681,7 @@ async function exportAll() {
     notes.push({ id: n.id, listId: n.listId, title: n.title, created: n.created, updated: n.updated, body, chat: chat || [] });
   }
   const blob = new Blob([JSON.stringify({ app: 'memo-diary', version: VERSION, exported: new Date().toISOString(), lists: S.lists, notes }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `memo-diary_${isoDate(Date.now())}.json`; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `pllay_${isoDate(Date.now())}.json`; a.click();
   toast('Exported');
 }
 
@@ -1498,6 +1705,28 @@ function bindUi() {
   $('#aiClose').onclick = closeAi;
   $('#aiScrim').onclick = closeAi;
   $('#aiClear').onclick = () => { AI.cards = []; saveCards(); renderAi(); };
+  // Expression tab
+  $('#ptabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-pt]'); if (b) setPanelTab(b.dataset.pt); });
+  $('#expMenuBtn').onclick = (e) => expMenu(e.currentTarget);
+  $('#expFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) importExpressions(f); });
+  let expT;
+  $('#expSearch').addEventListener('input', (e) => { EXP.q = e.target.value; clearTimeout(expT); expT = setTimeout(() => { renderExp(); $('#expList').scrollTop = 0; }, 60); });
+  $('#expSearch').addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target.value) { e.stopPropagation(); e.target.value = ''; EXP.q = ''; renderExp(); } });
+  $('#expLv').addEventListener('click', (e) => { const b = e.target.closest('button[data-lv]'); if (!b) return; EXP.lv = +b.dataset.lv; LS.set('expLv', EXP.lv); renderExp(); $('#expList').scrollTop = 0; });
+  $('#expList').addEventListener('click', (e) => {
+    const box = e.target.closest('.ex'); if (!box) return;
+    const item = EXP.all.find((x) => x.k === box.dataset.k); if (!item) return;
+    const act = e.target.closest('[data-ea]');
+    if (act) {
+      if (act.dataset.ea === 'say') speak(item.idiom + '. ' + (item.example || ''));
+      else if (act.dataset.ea === 'copy') navigator.clipboard.writeText(item.idiom).then(() => toast('Copied'));
+      else if (act.dataset.ea === 'more') moreExamples(item);
+      return;
+    }
+    if (!e.target.closest('.exh')) return;
+    EXP.open.has(item.k) ? EXP.open.delete(item.k) : EXP.open.add(item.k);
+    renderExp();
+  });
   $('#aiBody').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.settings !== undefined) return openSettings();

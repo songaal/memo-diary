@@ -1,0 +1,188 @@
+a piece of cake|식은 죽 먹기|something very easy|i|1|The test was a piece of cake.|그 시험은 식은 죽 먹기였다.
+under the weather|몸이 좀 안 좋은|feeling slightly ill|i|2|I'm feeling a bit under the weather today.|오늘 몸이 좀 안 좋아.
+once in a blue moon|아주 가끔|very rarely|i|2|I eat fast food once in a blue moon.|나는 패스트푸드를 아주 가끔 먹는다.
+hit the books|열심히 공부하다|to study hard|i|2|I have to hit the books this weekend.|이번 주말엔 열심히 공부해야 해.
+hit the road|길을 나서다, 출발하다|to start a journey|i|2|It's getting late. Let's hit the road.|늦어지고 있어. 출발하자.
+hit the sack|잠자리에 들다|to go to bed|i|2|I'm exhausted. I'm going to hit the sack.|너무 피곤해. 자러 갈게.
+cost an arm and a leg|엄청나게 비싸다|to be very expensive|i|2|That new laptop cost an arm and a leg.|그 새 노트북은 엄청 비쌌다.
+the last straw|더는 참을 수 없는 마지막 한계|the final problem that makes you lose patience|i|2|His rude comment was the last straw.|그의 무례한 말이 결정타였다.
+get cold feet|겁이 나다, 주눅 들다|to become nervous before an event|i|2|He got cold feet before the wedding.|그는 결혼식 전에 겁을 먹었다.
+in hot water|곤경에 빠진|in trouble|i|2|He's in hot water for missing the meeting.|그는 회의에 빠져서 곤경에 처했다.
+on cloud nine|매우 행복한|extremely happy|i|2|She's been on cloud nine since she got engaged.|그녀는 약혼한 뒤로 날아갈 듯 행복하다.
+once and for all|단호하게, 이번만은 확실히|finally and completely|a|2|Let's settle this once and for all.|이번에 확실히 이 문제를 매듭짓자.
+pull someone's leg|놀리다, 농담하다|to joke with someone|i|2|Relax, I'm just pulling your leg.|진정해, 그냥 농담한 거야.
+see eye to eye|의견이 일치하다|to agree completely|i|2|We don't always see eye to eye on politics.|우리는 정치에 대해 늘 의견이 같지는 않다.
+spill the beans|비밀을 누설하다|to reveal a secret|i|2|Who spilled the beans about the surprise party?|누가 깜짝 파티 비밀을 누설했어?
+let the cat out of the bag|비밀을 무심코 말하다|to reveal a secret by mistake|i|2|She let the cat out of the bag about the gift.|그녀가 선물에 대해 무심코 말해 버렸다.
+a blessing in disguise|전화위복|something bad that turns out good|i|2|Losing that job was a blessing in disguise.|그 일자리를 잃은 건 전화위복이었다.
+better late than never|늦더라도 안 하는 것보다 낫다|it is better to do something late than not at all|i|1|You finally called! Better late than never.|드디어 전화했구나! 늦더라도 안 하는 것보다 낫지.
+kill two birds with one stone|일석이조|to achieve two things with one action|i|2|Cycling to work kills two birds with one stone.|자전거 출근은 일석이조다.
+make ends meet|겨우 먹고살다|to have just enough money to live|i|2|They work two jobs to make ends meet.|그들은 생계를 꾸리려고 두 가지 일을 한다.
+miss the boat|기회를 놓치다|to miss an opportunity|i|2|If you don't apply now, you'll miss the boat.|지금 지원 안 하면 기회를 놓칠 거야.
+on the same page|같은 생각인|in agreement|i|2|Let's make sure we're all on the same page.|우리 모두 같은 생각인지 확인하자.
+play it by ear|그때그때 상황 봐서 하다|to decide as things happen|i|2|We have no plans. Let's play it by ear.|계획은 없어. 상황 봐 가며 하자.
+the ball is in your court|이제 네가 결정할 차례다|it is your turn to act|i|2|I've made my offer. The ball is in your court.|나는 제안을 했어. 이제 네 차례야.
+throw in the towel|포기하다, 항복하다|to give up|i|2|After three failures, he threw in the towel.|세 번 실패하고 그는 포기했다.
+time flies|시간이 쏜살같다|time passes quickly|i|1|Time flies when you're having fun.|즐거울 땐 시간이 쏜살같이 간다.
+under pressure|압박을 받는|feeling stressed by demands|a|1|She works well under pressure.|그녀는 압박감 속에서도 일을 잘한다.
+up in the air|미정인|not yet decided|i|2|Our vacation plans are still up in the air.|우리 휴가 계획은 아직 미정이다.
+word of mouth|입소문|spoken communication between people|n|2|The restaurant became popular by word of mouth.|그 식당은 입소문으로 유명해졌다.
+bite off more than one can chew|감당 못 할 일을 맡다|to try to do more than you can|i|3|I bit off more than I could chew with three projects.|세 프로젝트를 맡은 건 내 능력 밖이었다.
+cut corners|(돈·노력을) 아끼다, 대충 하다|to do something cheaply or badly to save time|i|3|Don't cut corners on safety.|안전에 관해서는 대충 하지 마라.
+get the hang of|요령을 터득하다|to learn how to do something|i|2|You'll get the hang of it after a few tries.|몇 번 해 보면 요령이 생길 거야.
+give it a shot|한번 해 보다|to try something|i|1|I've never surfed, but I'll give it a shot.|서핑은 해 본 적 없지만 한번 해 볼게.
+go the extra mile|한층 더 노력하다|to do more than what is expected|i|2|Good teachers go the extra mile for their students.|좋은 선생님은 학생들을 위해 한층 더 노력한다.
+keep one's fingers crossed|행운을 빌다|to hope for good luck|i|2|I'm keeping my fingers crossed for your interview.|네 면접 잘 되길 빌고 있어.
+learn the ropes|요령을 익히다|to learn how to do a job|i|2|It took me a month to learn the ropes.|일을 익히는 데 한 달이 걸렸다.
+on the tip of one's tongue|말이 입에서 맴도는|almost able to remember|i|2|His name is on the tip of my tongue.|그의 이름이 입에서 맴돈다.
+out of the blue|갑자기, 뜻밖에|unexpectedly|i|2|She called me out of the blue last night.|어젯밤 그녀가 뜬금없이 전화했다.
+rain or shine|날씨에 관계없이, 무슨 일이 있어도|whatever happens|i|2|The market is open every Sunday, rain or shine.|그 시장은 날씨와 상관없이 매주 일요일에 연다.
+ring a bell|들어 본 것 같다|to sound familiar|i|2|Her name rings a bell.|그녀 이름이 낯익다.
+sleep on it|하룻밤 자며 생각해 보다|to delay a decision until the next day|i|2|Don't decide now. Sleep on it.|지금 결정하지 말고 하룻밤 생각해 봐.
+take something with a grain of salt|에누리해서 듣다|to not completely believe something|i|3|Take online reviews with a grain of salt.|온라인 후기는 걸러서 들어라.
+the tip of the iceberg|빙산의 일각|a small visible part of a bigger problem|i|2|These complaints are just the tip of the iceberg.|이 불만들은 빙산의 일각일 뿐이다.
+think outside the box|틀에서 벗어나 생각하다|to think creatively|i|2|We need to think outside the box to solve this.|이걸 해결하려면 틀을 깨고 생각해야 한다.
+a drop in the bucket|새 발의 피|a very small amount compared with what is needed|i|3|My donation is just a drop in the bucket.|내 기부는 새 발의 피에 불과하다.
+against all odds|모든 역경을 딛고|despite great difficulties|a|3|Against all odds, the small team won.|모든 역경을 딛고 작은 팀이 우승했다.
+around the corner|임박한, 코앞에|very near or soon|i|2|Summer vacation is just around the corner.|여름 방학이 코앞이다.
+back to square one|원점으로 돌아가|back to the beginning|i|2|The plan failed, so we're back to square one.|계획이 실패해서 원점으로 돌아왔다.
+behind schedule|예정보다 늦은|later than planned|a|2|The project is two weeks behind schedule.|프로젝트가 예정보다 2주 늦어지고 있다.
+ahead of schedule|예정보다 빨리|earlier than planned|a|2|We finished the work ahead of schedule.|우리는 예정보다 일찍 일을 끝냈다.
+ahead of time|미리|before the expected time|a|1|Let me know ahead of time if you can't come.|못 오면 미리 알려 줘.
+all along|처음부터 쭉|from the beginning|a|2|I knew the answer all along.|나는 처음부터 답을 알고 있었다.
+all but|거의|almost|a|3|The bridge was all but destroyed.|그 다리는 거의 파괴되었다.
+all ears|귀를 기울이는|listening eagerly|i|2|Tell me your idea. I'm all ears.|네 아이디어 말해 봐. 잘 듣고 있을게.
+and yet|그런데도|but even so|c|2|He's rich, and yet he's never happy.|그는 부자인데도 결코 행복하지 않다.
+anything but|결코 ~이 아닌|not at all|a|3|The hotel was anything but comfortable.|그 호텔은 전혀 편안하지 않았다.
+as a consequence|그 결과|as a result|a|3|He missed the train and, as a consequence, the meeting.|그는 기차를 놓쳤고 그 결과 회의에도 늦었다.
+as it were|말하자면|so to speak|a|3|He is, as it were, a walking dictionary.|그는 말하자면 걸어 다니는 사전이다.
+as yet|아직(까지)|until now|a|3|No decision has been made as yet.|아직까지 아무 결정도 내려지지 않았다.
+at a glance|한눈에|immediately; with a quick look|a|2|I could tell at a glance that she was upset.|나는 그녀가 화났다는 걸 한눈에 알 수 있었다.
+at all times|항상|always|a|2|Keep your seat belt fastened at all times.|안전벨트를 항상 매고 계세요.
+at heart|마음속으로는, 본질적으로|basically; in one's real nature|a|2|He's a kind man at heart.|그는 본래 친절한 사람이다.
+at one's disposal|마음대로 쓸 수 있는|available to use|p|3|The car is at your disposal this week.|이번 주엔 그 차를 마음대로 써도 돼.
+at the cost of|~을 희생하여|at the expense of|p|3|He finished the job at the cost of his health.|그는 건강을 희생하여 일을 끝냈다.
+at the moment of|~하는 순간에|exactly when something happens|p|2|At the moment of impact, the airbag opened.|충돌 순간 에어백이 터졌다.
+at the risk of|~의 위험을 무릅쓰고|despite the danger of|p|3|At the risk of sounding rude, I must disagree.|무례하게 들릴지 모르지만 반대해야겠어요.
+at the top of one's lungs|목청껏|as loudly as possible|a|2|The kids were singing at the top of their lungs.|아이들은 목청껏 노래하고 있었다.
+back off|물러서다|to move back; to stop pressuring|v|2|Back off and give her some space.|물러서서 그녀에게 공간을 좀 줘.
+be based in|~에 본사를 두다|to have a main office in a place|v|2|The company is based in Seoul.|그 회사는 서울에 본사를 두고 있다.
+be cut off from|~와 단절되다|to be isolated from|v|2|The village was cut off from the outside world.|그 마을은 외부 세계와 단절되었다.
+be dependent on|~에 의존하다|to need something to survive or succeed|v|2|The region is dependent on tourism.|그 지역은 관광업에 의존한다.
+be independent of|~로부터 독립하다|not controlled by or relying on|v|2|She became financially independent of her parents.|그녀는 부모님으로부터 경제적으로 독립했다.
+be intended for|~을 위해 의도되다|planned for a particular purpose or person|v|2|This book is intended for beginners.|이 책은 초보자를 위한 것이다.
+be at stake|위태롭다|to be at risk|v|3|His reputation is at stake.|그의 명성이 위태롭다.
+be in line with|~와 일치하다|in agreement with|v|3|The results are in line with our predictions.|결과는 우리의 예측과 일치한다.
+be in need of|~이 필요하다|requiring something|v|2|The house is in need of repair.|그 집은 수리가 필요하다.
+be on the rise|증가하고 있다|increasing|v|2|Housing prices are on the rise again.|집값이 다시 오르고 있다.
+be open to|~에 열려 있다|willing to consider|v|2|I'm open to suggestions.|나는 제안에 열려 있다.
+be supportive of|~을 지지하다|giving help and encouragement|v|2|My family has always been supportive of my career.|가족은 항상 내 일을 지지해 주었다.
+be vulnerable to|~에 취약하다|easily hurt or affected|v|3|Young plants are vulnerable to frost.|어린 식물은 서리에 취약하다.
+be grateful for|~에 감사하다|thankful for something|v|1|I'm grateful for your support.|당신의 지원에 감사합니다.
+be harmful to|~에 해롭다|causing damage to|v|1|Smoking is harmful to your health.|흡연은 건강에 해롭다.
+be beneficial to|~에 이롭다|helpful or useful to|v|2|Fresh air is beneficial to your health.|신선한 공기는 건강에 이롭다.
+be critical of|~에 비판적이다|expressing disapproval of|v|2|Critics were critical of the new policy.|비평가들은 새 정책에 비판적이었다.
+be dedicated to|~에 전념하다, 헌신하다|committed to a task or purpose|v|2|The museum is dedicated to modern art.|그 박물관은 현대 미술 전문이다.
+be faced with|~에 직면하다|to have to deal with a problem|v|2|We are faced with a difficult choice.|우리는 어려운 선택에 직면해 있다.
+be identical to|~와 똑같다|exactly the same as|v|2|Your bag is identical to mine.|네 가방은 내 것과 똑같다.
+be immune to|~에 면역이 있다, 영향받지 않는|not affected by something|v|3|No one is immune to criticism.|누구도 비판에서 자유롭지 않다.
+be obliged to|~에게 감사하다|grateful|v|3|I'm much obliged to you for your help.|도와주셔서 정말 감사합니다.
+be preoccupied with|~에 몰두하다, 정신이 팔리다|thinking about something so much you ignore other things|v|3|She was preoccupied with her exams.|그녀는 시험 생각에 정신이 팔려 있었다.
+be relevant to|~와 관련이 있다|connected with the subject|v|3|Your comment is not relevant to the topic.|네 말은 주제와 관련이 없다.
+be stuck in|~에 갇히다|unable to move from a place|v|1|We were stuck in traffic for two hours.|우리는 두 시간 동안 교통 체증에 갇혀 있었다.
+be tied up|매우 바쁘다|very busy|v|2|I'm tied up in meetings all morning.|나는 오전 내내 회의로 바쁘다.
+be up against|~에 직면하다|facing a difficult situation|v|3|We're up against a tough opponent.|우리는 강적을 상대하고 있다.
+blow away|날려 버리다, 감동시키다|to remove with wind; to impress greatly|v|2|Her performance blew me away.|그녀의 공연에 완전히 감동받았다.
+break even|본전치기하다|to make neither profit nor loss|v|3|The shop finally broke even this year.|그 가게는 올해 드디어 손익 분기점에 도달했다.
+break the law|법을 어기다|to do something illegal|v|1|Driving without a license is breaking the law.|무면허 운전은 법을 어기는 것이다.
+bring down|낮추다, 무너뜨리다|to reduce; to cause to fall|v|2|The new policy brought down prices.|새 정책이 가격을 낮췄다.
+bring together|모으다, 화합시키다|to unite people|v|2|Music brings people together.|음악은 사람들을 하나로 모은다.
+bump into|우연히 만나다|to meet someone by chance|v|1|I bumped into my teacher at the supermarket.|슈퍼마켓에서 선생님을 우연히 만났다.
+call back|다시 전화하다|to return a phone call|v|1|Can I call you back in ten minutes?|10분 뒤에 다시 전화해도 될까?
+calm one's nerves|마음을 진정시키다|to make oneself less nervous|v|2|She took a deep breath to calm her nerves.|그녀는 마음을 진정시키려고 심호흡을 했다.
+catch a cold|감기에 걸리다|to become ill with a cold|v|1|Dress warmly so you don't catch a cold.|감기 안 걸리게 따뜻하게 입어.
+catch fire|불이 붙다|to start burning|v|2|The curtains caught fire from a candle.|촛불 때문에 커튼에 불이 붙었다.
+catch one's breath|숨을 고르다|to rest until breathing is normal|v|2|Let me catch my breath for a second.|잠깐 숨 좀 돌릴게.
+catch sight of|~을 언뜻 보다|to see suddenly or briefly|v|3|I caught sight of a deer in the woods.|숲속에서 사슴을 언뜻 보았다.
+come across as|~라는 인상을 주다|to seem to have a particular quality|v|2|He comes across as a little shy.|그는 약간 수줍어 보인다.
+come down to|결국 ~으로 귀결되다|to be mainly about one thing|v|3|It all comes down to money.|결국 모든 건 돈 문제다.
+come in handy|쓸모가 있다|to be useful|v|2|A flashlight might come in handy.|손전등이 쓸모 있을지도 몰라.
+come to terms with|~을 받아들이다|to accept a difficult situation|v|3|She slowly came to terms with her loss.|그녀는 천천히 상실을 받아들였다.
+come up|생기다, 언급되다|to happen unexpectedly; to be mentioned|v|1|Something came up, so I can't meet today.|일이 생겨서 오늘은 못 만나.
+come up against|~에 부딪히다|to face a problem|v|3|We came up against strong resistance.|우리는 강한 저항에 부딪혔다.
+cross out|줄을 그어 지우다|to draw a line through words|v|1|Cross out the wrong answers.|틀린 답에 줄을 그어라.
+cut it out|그만해|stop doing that|i|2|Cut it out! You're annoying me.|그만해! 짜증 나.
+do the dishes|설거지하다|to wash the plates and cups|v|1|I'll do the dishes after dinner.|저녁 먹고 내가 설거지할게.
+do a favor|부탁을 들어주다|to help someone|v|1|Could you do me a favor?|부탁 하나 들어줄래?
+dress up|차려입다|to wear formal or special clothes|v|1|We dressed up for the wedding.|우리는 결혼식에 가려고 차려입었다.
+drift apart|사이가 멀어지다|to become less close over time|v|3|We drifted apart after high school.|우리는 고등학교 졸업 후 사이가 멀어졌다.
+drive someone crazy|미치게 하다|to annoy someone very much|v|1|The noise is driving me crazy.|그 소음 때문에 미칠 것 같다.
+ease up|완화되다, 느긋해지다|to become less strong; to relax|v|3|The rain finally eased up in the evening.|저녁이 되자 비가 마침내 잦아들었다.
+fade away|서서히 사라지다|to slowly disappear|v|2|The sound of music faded away.|음악 소리가 서서히 사라졌다.
+fall for|~에 반하다, 속다|to fall in love with; to be tricked by|v|2|Don't fall for such an obvious trick.|그런 뻔한 속임수에 넘어가지 마.
+fall off|떨어지다, 줄어들다|to drop from something; to decrease|v|2|Sales fell off after the holidays.|연휴 이후 매출이 줄었다.
+fall out with|~와 사이가 틀어지다|to argue and stop being friends|v|3|He fell out with his partner over money.|그는 돈 문제로 동업자와 사이가 틀어졌다.
+feel at home|편안하게 느끼다|to feel comfortable and relaxed|v|1|Please make yourself feel at home.|편하게 계세요.
+feel sorry for|~을 안쓰럽게 여기다|to feel sympathy for someone|v|1|I feel sorry for the lost puppy.|길 잃은 강아지가 안쓰럽다.
+fit in|어울리다, 적응하다|to be accepted by a group|v|2|It took time for him to fit in at the new school.|그가 새 학교에 적응하는 데 시간이 걸렸다.
+get across|이해시키다|to make something understood|v|3|She got her message across clearly.|그녀는 자기 메시지를 분명히 전달했다.
+get ahead|성공하다, 앞서 나가다|to be successful|v|2|You need to work hard to get ahead.|앞서 나가려면 열심히 일해야 한다.
+get around to|(미루던 일을) 마침내 하다|to finally do something|v|2|I finally got around to cleaning my room.|드디어 방 청소를 했다.
+get down to|~에 본격적으로 착수하다|to start doing something seriously|v|2|Let's get down to business.|본론으로 들어가자.
+get off|내리다, 퇴근하다|to leave a bus or train; to finish work|v|1|I get off the bus at the next stop.|다음 정류장에서 버스에서 내린다.
+get on|타다|to enter a bus, train, or plane|v|1|Hurry and get on the train.|서둘러 기차에 타.
+get together|모이다|to meet socially|v|1|Let's get together for dinner sometime.|언제 저녁 한번 같이 먹자.
+get the picture|이해하다|to understand a situation|i|2|I get the picture. You don't need to explain.|이해했어. 설명 안 해도 돼.
+go back on|(약속을) 어기다|to fail to keep a promise|v|3|He went back on his word.|그는 약속을 어겼다.
+go for|~을 택하다, 시도하다|to choose; to try to get|v|1|I'll go for the chicken salad.|저는 치킨 샐러드로 할게요.
+go out of business|폐업하다|to stop operating as a business|v|2|Many shops went out of business last year.|작년에 많은 가게가 문을 닫았다.
+go wrong|잘못되다|to stop working well; to fail|v|1|What could possibly go wrong?|대체 뭐가 잘못될 수 있겠어?
+hand down|물려주다|to pass something to younger people|v|2|This ring was handed down from my grandmother.|이 반지는 할머니에게서 물려받은 것이다.
+hand over|넘겨주다|to give control or possession to someone|v|2|He handed over the keys to the new owner.|그는 새 주인에게 열쇠를 넘겨주었다.
+have a word with|~와 잠깐 이야기하다|to speak briefly with someone|v|2|Can I have a word with you after class?|수업 끝나고 잠깐 얘기 좀 할 수 있을까?
+have second thoughts|다시 생각하다, 망설이다|to start to doubt a decision|v|2|I'm having second thoughts about moving.|이사하는 것에 대해 다시 생각하고 있다.
+hold on to|꽉 잡다, 고수하다|to keep holding; to keep|v|2|Hold on to your dreams.|꿈을 놓지 마.
+iron out|해결하다|to solve small problems|v|3|We need to iron out a few details.|몇 가지 세부 사항을 해결해야 한다.
+jot down|급히 적다|to write quickly|v|2|Let me jot down your address.|주소 좀 빨리 적을게.
+keep away from|~을 가까이하지 않다|to avoid going near|v|1|Keep away from the edge of the cliff.|절벽 가장자리에 가까이 가지 마.
+keep up|유지하다, 계속하다|to continue at the same level|v|1|Keep up the good work!|계속 잘 해!
+kick off|시작하다|to start an event|v|2|The festival kicks off on Friday.|축제는 금요일에 시작한다.
+lay out|펼치다, 배치하다, 설명하다|to spread out; to arrange; to explain|v|2|She laid out her plan for the year.|그녀는 올해 계획을 설명했다.
+lean on|~에 기대다, 의지하다|to depend on someone for support|v|2|You can always lean on me.|언제든 나한테 기대도 돼.
+leave behind|두고 가다|to forget to take; to not take|v|1|I left my umbrella behind on the bus.|버스에 우산을 두고 내렸다.
+let in|들여보내다|to allow someone to enter|v|1|Open the window to let in some fresh air.|신선한 공기 들어오게 창문 열어.
+lighten up|기운 내다, 가볍게 생각하다|to become less serious|v|2|Lighten up! It's just a game.|가볍게 생각해! 그냥 게임이잖아.
+line up|줄을 서다|to stand in a row|v|1|People lined up outside the bakery.|사람들이 빵집 밖에 줄을 섰다.
+log in|로그인하다|to enter a computer system|v|1|Log in with your email address.|이메일 주소로 로그인하세요.
+look over|훑어보다, 검토하다|to examine quickly|v|1|Could you look over my essay?|내 에세이 좀 봐 줄래?
+make a living|생계를 꾸리다|to earn enough money to live|v|2|He makes a living as a photographer.|그는 사진작가로 생계를 꾸린다.
+make the most of|최대한 활용하다|to use something as well as possible|v|2|Make the most of your time in college.|대학 시절을 최대한 활용해라.
+make way for|~에게 길을 비켜 주다|to allow something to replace or pass|v|3|The old houses were torn down to make way for a park.|공원을 만들기 위해 옛 집들이 철거되었다.
+mess up|망치다, 엉망으로 만들다|to spoil or make untidy|v|1|I messed up my presentation.|발표를 망쳤다.
+miss out on|~을 놓치다|to lose a chance to enjoy something|v|2|Don't miss out on this great deal.|이 좋은 기회를 놓치지 마.
+narrow down|좁히다|to reduce the number of choices|v|2|We narrowed down the list to three candidates.|우리는 후보 명단을 세 명으로 좁혔다.
+open up|마음을 열다, 개방하다|to talk about feelings; to make available|v|2|It took time for him to open up to me.|그가 나에게 마음을 여는 데 시간이 걸렸다.
+opt for|~을 선택하다|to choose|v|3|Many people opt for public transportation.|많은 사람들이 대중교통을 선택한다.
+pass on|전달하다, 넘기다|to give information to another person|v|2|Please pass on my thanks to your team.|팀원들에게 제 감사 인사를 전해 주세요.
+pay for|~의 대가를 치르다|to give money for; to suffer for|v|1|Who's going to pay for the damage?|피해는 누가 보상할 건데?
+pick on|괴롭히다|to treat someone unkindly repeatedly|v|2|Stop picking on your little brother.|동생 좀 그만 괴롭혀.
+pile up|쌓이다|to increase in amount|v|2|Work keeps piling up on my desk.|책상 위에 일이 계속 쌓인다.
+plug in|플러그를 꽂다|to connect to electricity|v|1|Plug in the charger before you sleep.|자기 전에 충전기 꽂아.
+point to|~을 가리키다, 시사하다|to show or suggest something|v|2|All the evidence points to one suspect.|모든 증거가 한 용의자를 가리킨다.
+pop up|갑자기 나타나다|to appear suddenly|v|2|New cafés are popping up everywhere.|새 카페들이 곳곳에 생겨나고 있다.
+pull off|해내다|to succeed in something difficult|v|3|Nobody thought she could pull it off.|아무도 그녀가 그걸 해낼 거라 생각하지 않았다.
+pull through|(병·위기를) 이겨 내다|to recover from illness or difficulty|v|3|The doctors are sure he'll pull through.|의사들은 그가 회복할 거라고 확신한다.
+put forward|제안하다|to suggest an idea|v|3|She put forward a new proposal.|그녀는 새 제안을 내놓았다.
+put into practice|실행에 옮기다|to start using an idea|v|2|It's time to put the plan into practice.|이제 계획을 실행에 옮길 때다.
+reach out to|~에게 연락하다, 도움의 손길을 뻗다|to contact someone to help or communicate|v|2|Feel free to reach out to me anytime.|언제든 편하게 연락해.
+refer to|~을 언급하다, 참조하다|to mention; to look at for information|v|2|Please refer to the manual for details.|자세한 내용은 설명서를 참조하세요.
+rule out|배제하다|to decide that something is not possible|v|3|The police have ruled out suicide.|경찰은 자살 가능성을 배제했다.
+run late|늦어지다|to be behind schedule|v|1|Sorry, I'm running a little late.|미안, 좀 늦어지고 있어.
+run over|(차가) 치다, 초과하다|to hit with a vehicle; to go beyond a time|v|2|The meeting ran over by twenty minutes.|회의가 20분 초과됐다.
+see to it that|~하도록 조치하다|to make sure that|v|3|I'll see to it that the work gets done.|일이 끝나도록 내가 조치할게.
+sell out|매진되다|to sell all of something|v|1|The concert tickets sold out in minutes.|콘서트 표가 몇 분 만에 매진됐다.
+set aside|따로 떼어 두다|to save for a purpose|v|2|I set aside some money every month.|나는 매달 돈을 조금씩 따로 떼어 둔다.
+shake off|떨쳐 내다|to get rid of something|v|3|I can't shake off this cold.|이 감기가 떨어지질 않는다.
+show around|구경시켜 주다|to give someone a tour|v|1|Let me show you around the office.|사무실 구경시켜 드릴게요.
+sit back|편히 앉다, 방관하다|to relax; to do nothing|v|2|Sit back and enjoy the show.|편히 앉아서 공연을 즐기세요.
+sleep in|늦잠 자다|to sleep later than usual on purpose|v|1|I like to sleep in on Sundays.|나는 일요일에 늦잠 자는 걸 좋아한다.

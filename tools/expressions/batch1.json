@@ -1,0 +1,2002 @@
+{
+  "batch": 1,
+  "range": "1-200",
+  "total_count": 199,
+  "level_guide": {
+    "1": "High School Basic (고1~2 기본)",
+    "2": "CSAT Core (수능·모평 핵심)",
+    "3": "Advanced / Academic (고난도·학술)"
+  },
+  "items": [
+    {
+      "id": 1,
+      "idiom": "account for",
+      "meaning_ko": "설명하다, (비율을) 차지하다, 원인이 되다",
+      "meaning_en": "to explain the reason for something or form a particular amount or part of something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Recent data cannot fully account for the sudden drop in temperature.",
+      "example_ko": "최근 데이터는 기온의 급격한 하락을 완전히 설명할 수 없다."
+    },
+    {
+      "id": 2,
+      "idiom": "according to",
+      "meaning_ko": "~에 따르면, ~에 일치하여",
+      "meaning_en": "as stated or reported by someone or something",
+      "category": "prepositional phrase",
+      "level": 1,
+      "example": "According to the survey, most students prefer online resources.",
+      "example_ko": "설문조사에 따르면, 대부분의 학생이 온라인 자료를 선호한다."
+    },
+    {
+      "id": 3,
+      "idiom": "act on",
+      "meaning_ko": "~에 따라 행동하다, 영향을 미치다",
+      "meaning_en": "to take action because of information received or to have an effect on something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The committee decided to act on the recommendations immediately.",
+      "example_ko": "위원회는 그 권고안에 따라 즉시 행동하기로 결정했다."
+    },
+    {
+      "id": 4,
+      "idiom": "add up to",
+      "meaning_ko": "합계가 ~이 되다, 결국 ~이 되다",
+      "meaning_en": "to amount to a particular total or result in a particular situation",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Small daily savings eventually add up to a significant amount.",
+      "example_ko": "매일 조금씩 저축하면 결국 상당한 금액이 된다."
+    },
+    {
+      "id": 5,
+      "idiom": "adhere to",
+      "meaning_ko": "~을 고수하다, 지키다, 들러붙다",
+      "meaning_en": "to stick firmly to a rule, belief, or surface",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "All researchers must adhere to strict ethical guidelines.",
+      "example_ko": "모든 연구자는 엄격한 윤리 지침을 준수해야 한다."
+    },
+    {
+      "id": 6,
+      "idiom": "after all",
+      "meaning_ko": "결국, 어쨌든, ~임에도 불구하고",
+      "meaning_en": "in spite of what was previously thought or expected",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "It rained heavily, so we decided to stay home after all.",
+      "example_ko": "비가 많이 와서 우리는 결국 집에 머물기로 했다."
+    },
+    {
+      "id": 7,
+      "idiom": "agree with",
+      "meaning_ko": "~에 동의하다, (음식·기후가) ~에 맞다",
+      "meaning_en": "to have the same opinion as someone or to be suitable for one's health",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Spicy food does not always agree with my stomach.",
+      "example_ko": "매운 음식이 항상 내 위에 잘 맞는 것은 아니다."
+    },
+    {
+      "id": 8,
+      "idiom": "aim at",
+      "meaning_ko": "~을 목표로 하다, 겨냥하다",
+      "meaning_en": "to intend to achieve a particular goal or direct something toward a target",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "The new policy aims at reducing carbon emissions by half.",
+      "example_ko": "새 정책은 탄소 배출량을 절반으로 줄이는 것을 목표로 한다."
+    },
+    {
+      "id": 9,
+      "idiom": "all at once",
+      "meaning_ko": "갑자기, 동시에",
+      "meaning_en": "suddenly or all at the same time",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "Everything seemed to happen all at once during the crisis.",
+      "example_ko": "위기 동안 모든 일이 동시에 일어나는 것처럼 보였다."
+    },
+    {
+      "id": 10,
+      "idiom": "all in all",
+      "meaning_ko": "전반적으로, 대체로",
+      "meaning_en": "considering all parts or aspects of a situation",
+      "category": "adverbial phrase",
+      "level": 2,
+      "example": "All in all, the conference was a resounding success.",
+      "example_ko": "전반적으로 그 학회는 엄청난 성공이었다."
+    },
+    {
+      "id": 11,
+      "idiom": "allow for",
+      "meaning_ko": "~을 감안하다, 고려하다",
+      "meaning_en": "to include something in a plan or calculation",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "We need to allow for unexpected delays in our schedule.",
+      "example_ko": "우리는 일정에서 예상치 못한 지연을 감안해야 한다."
+    },
+    {
+      "id": 12,
+      "idiom": "amount to",
+      "meaning_ko": "총계가 ~에 이르다, ~와 마찬가지다",
+      "meaning_en": "to reach a total of or be equal in effect to something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Refusing to answer amounts to an admission of guilt.",
+      "example_ko": "대답을 거부하는 것은 유죄를 인정하는 것과 마찬가지다."
+    },
+    {
+      "id": 13,
+      "idiom": "apart from",
+      "meaning_ko": "~은 별도로 하고, ~을 제외하고",
+      "meaning_en": "except for or in addition to something",
+      "category": "prepositional phrase",
+      "level": 2,
+      "example": "Apart from a few minor errors, the essay is well written.",
+      "example_ko": "몇 가지 사소한 오류를 제외하면 그 에세이는 잘 쓰였다."
+    },
+    {
+      "id": 14,
+      "idiom": "appeal to",
+      "meaning_ko": "~에 호소하다, ~의 마음을 끌다",
+      "meaning_en": "to make a serious request or be attractive and interesting to someone",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The charity appealed to the public for emergency donations.",
+      "example_ko": "그 자선 단체는 대중에게 긴급 기부를 호소했다."
+    },
+    {
+      "id": 15,
+      "idiom": "apply for",
+      "meaning_ko": "~에 지원하다, 신청하다",
+      "meaning_en": "to make a formal request for a job, place, or permission",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "She plans to apply for a scholarship next semester.",
+      "example_ko": "그녀는 다음 학기에 장학금을 신청할 계획이다."
+    },
+    {
+      "id": 16,
+      "idiom": "apply to",
+      "meaning_ko": "~에 적용되다, 전념하다",
+      "meaning_en": "to be relevant to a person or situation, or to work hard at something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "This rule applies to all international students.",
+      "example_ko": "이 규칙은 모든 유학생에게 적용된다."
+    },
+    {
+      "id": 17,
+      "idiom": "approve of",
+      "meaning_ko": "~을 찬성하다, 승인하다",
+      "meaning_en": "to believe that something or someone is good or acceptable",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Her parents did not approve of her decision to drop out.",
+      "example_ko": "그녀의 부모님은 자퇴하겠다는 그녀의 결정에 찬성하지 않으셨다."
+    },
+    {
+      "id": 18,
+      "idiom": "arise from",
+      "meaning_ko": "~에서 비롯되다, 발생하다",
+      "meaning_en": "to happen or exist as a result of a particular situation",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Many misunderstandings arise from a lack of communication.",
+      "example_ko": "많은 오해는 소통의 부족에서 비롯된다."
+    },
+    {
+      "id": 19,
+      "idiom": "as a matter of fact",
+      "meaning_ko": "사실은, 실제로는",
+      "meaning_en": "used to emphasize the truth of a statement, especially when contrasting",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "As a matter of fact, I have never met him in person.",
+      "example_ko": "사실 나는 그를 직접 만난 적이 한 번도 없다."
+    },
+    {
+      "id": 20,
+      "idiom": "as a result",
+      "meaning_ko": "그 결과, 결과적으로",
+      "meaning_en": "because of something that has happened",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "He neglected his studies; as a result, he failed the exam.",
+      "example_ko": "그는 학업을 소홀히 했고, 그 결과 시험에 떨어졌다."
+    },
+    {
+      "id": 21,
+      "idiom": "as a rule",
+      "meaning_ko": "대체로, 일반적으로",
+      "meaning_en": "usually or in most situations",
+      "category": "adverbial phrase",
+      "level": 2,
+      "example": "As a rule, libraries remain quiet during exam periods.",
+      "example_ko": "대체로 도서관은 시험 기간 동안 조용하게 유지된다."
+    },
+    {
+      "id": 22,
+      "idiom": "as a whole",
+      "meaning_ko": "전체로서, 전반적으로",
+      "meaning_en": "considered together as one complete thing",
+      "category": "adverbial phrase",
+      "level": 2,
+      "example": "The proposal benefits the community as a whole.",
+      "example_ko": "그 제안은 지역 사회 전체에 이익을 준다."
+    },
+    {
+      "id": 23,
+      "idiom": "as far as",
+      "meaning_ko": "~하는 한, ~까지",
+      "meaning_en": "to the extent or degree that",
+      "category": "conjunctional phrase",
+      "level": 2,
+      "example": "As far as I am concerned, the matter is closed.",
+      "example_ko": "내가 아는 한 그 문제는 종결되었다."
+    },
+    {
+      "id": 24,
+      "idiom": "as for",
+      "meaning_ko": "~에 관해서 말하자면",
+      "meaning_en": "with regard to or concerning someone or something",
+      "category": "prepositional phrase",
+      "level": 1,
+      "example": "As for the budget, we will discuss it tomorrow.",
+      "example_ko": "예산에 관해서 말하자면, 내일 논의할 것이다."
+    },
+    {
+      "id": 25,
+      "idiom": "as good as",
+      "meaning_ko": "~와 다름없는, 사실상 ~인",
+      "meaning_en": "almost completely or practically",
+      "category": "adjective phrase",
+      "level": 3,
+      "example": "The project is as good as finished.",
+      "example_ko": "그 프로젝트는 사실상 끝난 것이나 다름없다."
+    },
+    {
+      "id": 26,
+      "idiom": "as if",
+      "meaning_ko": "마치 ~인 것처럼",
+      "meaning_en": "in a way that suggests something is true when it may not be",
+      "category": "conjunctional phrase",
+      "level": 1,
+      "example": "He speaks as if he knew everything about the subject.",
+      "example_ko": "그는 마치 그 주제에 대해 모든 것을 아는 것처럼 말한다."
+    },
+    {
+      "id": 27,
+      "idiom": "as long as",
+      "meaning_ko": "~하는 한, ~하기만 하면",
+      "meaning_en": "on the condition that; during the whole time that",
+      "category": "conjunctional phrase",
+      "level": 1,
+      "example": "You may borrow my laptop as long as you return it by noon.",
+      "example_ko": "정오까지 돌려주기만 하면 내 노트북을 빌려도 좋다."
+    },
+    {
+      "id": 28,
+      "idiom": "as opposed to",
+      "meaning_ko": "~와는 대조적으로, ~이 아니라",
+      "meaning_en": "in contrast with or rather than",
+      "category": "prepositional phrase",
+      "level": 3,
+      "example": "We should focus on prevention as opposed to cure.",
+      "example_ko": "우리는 치료가 아니라 예방에 집중해야 한다."
+    },
+    {
+      "id": 29,
+      "idiom": "as soon as",
+      "meaning_ko": "~하자마자",
+      "meaning_en": "immediately at or after the moment something happens",
+      "category": "conjunctional phrase",
+      "level": 1,
+      "example": "Please call me as soon as you arrive at the station.",
+      "example_ko": "역에 도착하자마자 나에게 전화해 줘."
+    },
+    {
+      "id": 30,
+      "idiom": "as though",
+      "meaning_ko": "마치 ~인 것처럼",
+      "meaning_en": "in a way that gives the impression that something is true",
+      "category": "conjunctional phrase",
+      "level": 2,
+      "example": "She looked as though she had seen a ghost.",
+      "example_ko": "그녀는 마치 유령을 본 것처럼 보였다."
+    },
+    {
+      "id": 31,
+      "idiom": "as to",
+      "meaning_ko": "~에 관하여, ~에 대하여",
+      "meaning_en": "concerning or regarding a particular subject",
+      "category": "prepositional phrase",
+      "level": 2,
+      "example": "There is some doubt as to whether the plan will work.",
+      "example_ko": "그 계획이 효과가 있을지에 관해 약간의 의구심이 있다."
+    },
+    {
+      "id": 32,
+      "idiom": "as usual",
+      "meaning_ko": "평소처럼, 늘 그렇듯이",
+      "meaning_en": "in the way that happens most often",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "Despite the heavy traffic, he arrived on time as usual.",
+      "example_ko": "극심한 교통 체증에도 불구하고 그는 평소처럼 제시간에 도착했다."
+    },
+    {
+      "id": 33,
+      "idiom": "as well",
+      "meaning_ko": "또한, 역시",
+      "meaning_en": "in addition; too",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "They sell books and stationery as well.",
+      "example_ko": "그들은 책뿐만 아니라 문구류도 판매한다."
+    },
+    {
+      "id": 34,
+      "idiom": "as well as",
+      "meaning_ko": "~뿐만 아니라",
+      "meaning_en": "in addition to someone or something else",
+      "category": "prepositional phrase",
+      "level": 1,
+      "example": "She is talented in music as well as in mathematics.",
+      "example_ko": "그녀는 수학뿐만 아니라 음악에도 재능이 있다."
+    },
+    {
+      "id": 35,
+      "idiom": "aside from",
+      "meaning_ko": "~을 제외하고, ~뿐만 아니라",
+      "meaning_en": "except for or apart from",
+      "category": "prepositional phrase",
+      "level": 2,
+      "example": "Aside from the cost, the venue is ideal for the event.",
+      "example_ko": "비용을 제외하면 그 장소는 행사에 이상적이다."
+    },
+    {
+      "id": 36,
+      "idiom": "ask for",
+      "meaning_ko": "~을 요청하다, 요구하다",
+      "meaning_en": "to request that someone give or do something",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Do not hesitate to ask for help when you need it.",
+      "example_ko": "도움이 필요할 때 주저하지 말고 요청하라."
+    },
+    {
+      "id": 37,
+      "idiom": "associate A with B",
+      "meaning_ko": "A를 B와 연관 짓다",
+      "meaning_en": "to connect someone or something in one's mind with something else",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "People often associate autumn with falling leaves.",
+      "example_ko": "사람들은 흔히 가을을 떨어지는 낙엽과 연관 짓는다."
+    },
+    {
+      "id": 38,
+      "idiom": "at a loss",
+      "meaning_ko": "어쩔 줄 몰라, 당황하여, 손해를 보고",
+      "meaning_en": "uncertain what to do or say; selling for less than cost",
+      "category": "prepositional phrase",
+      "level": 2,
+      "example": "I was completely at a loss for words.",
+      "example_ko": "나는 너무 당황해서 할 말을 완전히 잃었다."
+    },
+    {
+      "id": 39,
+      "idiom": "at all costs",
+      "meaning_ko": "무슨 수를 써서라도, 기필코",
+      "meaning_en": "regardless of the price, effort, or danger involved",
+      "category": "adverbial phrase",
+      "level": 2,
+      "example": "We must avoid a further escalation at all costs.",
+      "example_ko": "우리는 무슨 수를 써서라도 사태의 추가 악화를 막아야 한다."
+    },
+    {
+      "id": 40,
+      "idiom": "at any rate",
+      "meaning_ko": "어쨌든, 좌우간",
+      "meaning_en": "whatever happens or may have happened; anyway",
+      "category": "adverbial phrase",
+      "level": 2,
+      "example": "At any rate, we need to make a decision by Friday.",
+      "example_ko": "어쨌든 우리는 금요일까지 결정을 내려야 한다."
+    },
+    {
+      "id": 41,
+      "idiom": "at best",
+      "meaning_ko": "기껏해야, 잘해야",
+      "meaning_en": "even under the most favorable circumstances",
+      "category": "adverbial phrase",
+      "level": 2,
+      "example": "His explanation was at best only partially true.",
+      "example_ko": "그의 설명은 기껏해야 부분적으로만 사실이었다."
+    },
+    {
+      "id": 42,
+      "idiom": "at ease",
+      "meaning_ko": "마음이 편한, 안심하고",
+      "meaning_en": "free from worry, awkwardness, or tension",
+      "category": "prepositional phrase",
+      "level": 2,
+      "example": "Her warm smile immediately put the guests at ease.",
+      "example_ko": "그녀의 따뜻한 미소는 손님들의 마음을 즉시 편하게 해주었다."
+    },
+    {
+      "id": 43,
+      "idiom": "at first hand",
+      "meaning_ko": "직접, 몸소",
+      "meaning_en": "from the original source or personal experience",
+      "category": "adverbial phrase",
+      "level": 3,
+      "example": "Journalists went to the region to observe the situation at first hand.",
+      "example_ko": "언론인들은 상황을 직접 관찰하기 위해 그 지역으로 갔다."
+    },
+    {
+      "id": 44,
+      "idiom": "at first sight",
+      "meaning_ko": "첫눈에, 얼핏 보기에",
+      "meaning_en": "on the first occasion of seeing someone or something",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "At first sight, the problem appeared quite simple.",
+      "example_ko": "얼핏 보기에 그 문제는 꽤 간단해 보였다."
+    },
+    {
+      "id": 45,
+      "idiom": "at hand",
+      "meaning_ko": "가까이 있는, 임박한",
+      "meaning_en": "near in time or position; ready for use",
+      "category": "prepositional phrase",
+      "level": 2,
+      "example": "With final exams at hand, the library is packed.",
+      "example_ko": "기말고사가 임박하면서 도서관이 꽉 찼다."
+    },
+    {
+      "id": 46,
+      "idiom": "at large",
+      "meaning_ko": "일반적으로, 전체로서, 도주 중인",
+      "meaning_en": "as a whole; free and not yet captured",
+      "category": "prepositional phrase",
+      "level": 3,
+      "example": "The issue affects society at large.",
+      "example_ko": "그 문제는 사회 전반에 영향을 미친다."
+    },
+    {
+      "id": 47,
+      "idiom": "at last",
+      "meaning_ko": "마침내, 드디어",
+      "meaning_en": "after a long period of time or effort",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "After years of research, they at last found a cure.",
+      "example_ko": "수년간의 연구 끝에 그들은 마침내 치료법을 찾아냈다."
+    },
+    {
+      "id": 48,
+      "idiom": "at least",
+      "meaning_ko": "적어도, 최소한",
+      "meaning_en": "not less than; at the minimum",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "It will take at least two hours to finish the report.",
+      "example_ko": "보고서를 끝내는 데 최소한 두 시간은 걸릴 것이다."
+    },
+    {
+      "id": 49,
+      "idiom": "at length",
+      "meaning_ko": "마침내, 상세히, 오랫동안",
+      "meaning_en": "in great detail or for a long time; finally",
+      "category": "adverbial phrase",
+      "level": 3,
+      "example": "The professor explained the theory at length.",
+      "example_ko": "교수님은 그 이론을 상세히 설명하셨다."
+    },
+    {
+      "id": 50,
+      "idiom": "at most",
+      "meaning_ko": "기껏해야, 많아야",
+      "meaning_en": "not more than; at the maximum",
+      "category": "adverbial phrase",
+      "level": 2,
+      "example": "The repair will cost fifty dollars at most.",
+      "example_ko": "수리비는 많아야 50달러가 들 것이다."
+    },
+    {
+      "id": 51,
+      "idiom": "at once",
+      "meaning_ko": "즉시, 동시에",
+      "meaning_en": "immediately; at the same time",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "You must leave the building at once.",
+      "example_ko": "당신은 즉시 건물에서 나가야 한다."
+    },
+    {
+      "id": 52,
+      "idiom": "at present",
+      "meaning_ko": "현재는, 지금",
+      "meaning_en": "at the current time; now",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "At present, no further information is available.",
+      "example_ko": "현재로서는 더 이상의 정보를 이용할 수 없다."
+    },
+    {
+      "id": 53,
+      "idiom": "at random",
+      "meaning_ko": "무작위로, 임의로",
+      "meaning_en": "without a definite plan, purpose, or pattern",
+      "category": "adverbial phrase",
+      "level": 2,
+      "example": "Participants were selected at random from the database.",
+      "example_ko": "참가자들은 데이터베이스에서 무작위로 선발되었다."
+    },
+    {
+      "id": 54,
+      "idiom": "at stake",
+      "meaning_ko": "위태로운, 성패가 걸린",
+      "meaning_en": "at risk to be won or lost depending on the outcome",
+      "category": "prepositional phrase",
+      "level": 3,
+      "example": "Thousands of jobs are at stake in this negotiation.",
+      "example_ko": "이번 협상에 수천 개의 일자리가 걸려 있다."
+    },
+    {
+      "id": 55,
+      "idiom": "at the expense of",
+      "meaning_ko": "~을 희생하여, ~의 비용으로",
+      "meaning_en": "with loss or damage to something else",
+      "category": "prepositional phrase",
+      "level": 3,
+      "example": "Economic growth should not come at the expense of the environment.",
+      "example_ko": "경제 성장이 환경을 희생시키면서 이루어져서는 안 된다."
+    },
+    {
+      "id": 56,
+      "idiom": "at the mercy of",
+      "meaning_ko": "~의 처분에 맡겨진, ~에 좌우되는",
+      "meaning_en": "completely in the power of someone or something",
+      "category": "prepositional phrase",
+      "level": 3,
+      "example": "Early sailors were often at the mercy of the weather.",
+      "example_ko": "초기 선원들은 종종 날씨의 처분에 맡겨지곤 했다."
+    },
+    {
+      "id": 57,
+      "idiom": "at the same time",
+      "meaning_ko": "동시에, 그렇지만",
+      "meaning_en": "simultaneously; nevertheless",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "The task is challenging, yet rewarding at the same time.",
+      "example_ko": "그 일은 힘들지만 동시에 보람도 있다."
+    },
+    {
+      "id": 58,
+      "idiom": "at times",
+      "meaning_ko": "때때로, 가끔",
+      "meaning_en": "occasionally; from time to time",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "Even the best athletes feel nervous at times.",
+      "example_ko": "최고의 운동선수들조차 때때로 긴장감을 느낀다."
+    },
+    {
+      "id": 59,
+      "idiom": "attach importance to",
+      "meaning_ko": "~을 중요시하다",
+      "meaning_en": "to believe that something is important or valuable",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Modern society attaches great importance to innovation.",
+      "example_ko": "현대 사회는 혁신을 매우 중요시한다."
+    },
+    {
+      "id": 60,
+      "idiom": "attend to",
+      "meaning_ko": "~을 돌보다, 처리하다, 주의를 기울이다",
+      "meaning_en": "to deal with, take care of, or pay attention to something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "I have some urgent business to attend to.",
+      "example_ko": "나는 처리해야 할 급한 용무가 좀 있다."
+    },
+    {
+      "id": 61,
+      "idiom": "attribute A to B",
+      "meaning_ko": "A를 B의 탓으로 돌리다, A의 원인을 B로 보다",
+      "meaning_en": "to regard something as being caused by someone or something",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Historians attribute the fall of the empire to internal corruption.",
+      "example_ko": "역사가들은 그 제국의 멸망 원인을 내부 부패로 본다."
+    },
+    {
+      "id": 62,
+      "idiom": "avail oneself of",
+      "meaning_ko": "~을 이용하다",
+      "meaning_en": "to make use of an opportunity or resource",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Students should avail themselves of the free tutoring service.",
+      "example_ko": "학생들은 무료 튜터링 서비스를 이용해야 한다."
+    },
+    {
+      "id": 63,
+      "idiom": "back and forth",
+      "meaning_ko": "앞뒤로, 왔다 갔다",
+      "meaning_en": "moving first in one direction and then in the opposite direction",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "The ferry travels back and forth between the two islands.",
+      "example_ko": "그 페리는 두 섬 사이를 왕복한다."
+    },
+    {
+      "id": 64,
+      "idiom": "back up",
+      "meaning_ko": "지지하다, 후원하다, 백업하다",
+      "meaning_en": "to support someone or something, or make a copy of data",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Make sure to back up your arguments with solid evidence.",
+      "example_ko": "확실한 증거로 당신의 주장을 뒷받침하도록 하라."
+    },
+    {
+      "id": 65,
+      "idiom": "be about to",
+      "meaning_ko": "막 ~하려고 하다",
+      "meaning_en": "to be on the point of doing something very soon",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "The plane was just about to take off when the storm hit.",
+      "example_ko": "폭풍이 몰아쳤을 때 비행기는 막 이륙하려던 참이었다."
+    },
+    {
+      "id": 66,
+      "idiom": "be absorbed in",
+      "meaning_ko": "~에 몰두하다, 열중하다",
+      "meaning_en": "to have one's attention completely held by something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "She was so absorbed in her book that she missed her stop.",
+      "example_ko": "그녀는 책에 너무 몰두한 나머지 내릴 정류장을 지나쳤다."
+    },
+    {
+      "id": 67,
+      "idiom": "be accustomed to",
+      "meaning_ko": "~에 익숙하다",
+      "meaning_en": "to be familiar with something so that it seems normal",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "He is accustomed to working under tight deadlines.",
+      "example_ko": "그는 촉박한 마감 기한 속에서 일하는 것에 익숙하다."
+    },
+    {
+      "id": 68,
+      "idiom": "be acquainted with",
+      "meaning_ko": "~을 잘 알고 있다, ~와 안면이 있다",
+      "meaning_en": "to have knowledge or personal experience of someone or something",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Are you acquainted with the works of this author?",
+      "example_ko": "당신은 이 작가의 작품들을 잘 알고 있습니까?"
+    },
+    {
+      "id": 69,
+      "idiom": "be addicted to",
+      "meaning_ko": "~에 중독되다, 빠지다",
+      "meaning_en": "to be unable to stop taking or doing something harmful or habit-forming",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Many teenagers are addicted to social media.",
+      "example_ko": "많은 십 대들이 소셜 미디어에 중독되어 있다."
+    },
+    {
+      "id": 70,
+      "idiom": "be anxious about",
+      "meaning_ko": "~에 대해 걱정하다, 불안해하다",
+      "meaning_en": "to feel worried or nervous about something",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Parents are naturally anxious about their children's safety.",
+      "example_ko": "부모들은 자녀의 안전에 대해 당연히 걱정한다."
+    },
+    {
+      "id": 71,
+      "idiom": "be anxious to",
+      "meaning_ko": "간절히 ~하고 싶어 하다",
+      "meaning_en": "to want very much to do something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The company is anxious to expand into overseas markets.",
+      "example_ko": "그 회사는 해외 시장으로 확장하기를 간절히 원한다."
+    },
+    {
+      "id": 72,
+      "idiom": "be apt to",
+      "meaning_ko": "~하는 경향이 있다, ~하기 쉽다",
+      "meaning_en": "to have a natural tendency to do something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "People are apt to make mistakes when they are tired.",
+      "example_ko": "사람들은 피곤할 때 실수를 저지르기 쉽다."
+    },
+    {
+      "id": 73,
+      "idiom": "be ashamed of",
+      "meaning_ko": "~을 부끄러워하다",
+      "meaning_en": "to feel embarrassed or guilty because of something",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "You have nothing to be ashamed of.",
+      "example_ko": "당신은 부끄러워할 것이 전혀 없다."
+    },
+    {
+      "id": 74,
+      "idiom": "be associated with",
+      "meaning_ko": "~와 관련되다, 연상되다",
+      "meaning_en": "to be connected with something in thought or reality",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "High stress levels are often associated with poor sleep.",
+      "example_ko": "높은 스트레스 수치는 종종 수면 부족과 관련이 있다."
+    },
+    {
+      "id": 75,
+      "idiom": "be aware of",
+      "meaning_ko": "~을 알고 있다, 인식하다",
+      "meaning_en": "to have knowledge or realization of a situation or fact",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Drivers must be aware of changing road conditions.",
+      "example_ko": "운전자들은 변화하는 도로 상황을 인식하고 있어야 한다."
+    },
+    {
+      "id": 76,
+      "idiom": "be based on",
+      "meaning_ko": "~에 근거하다, 기초하다",
+      "meaning_en": "to use particular ideas or facts as a starting point",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "The movie is based on a true historical event.",
+      "example_ko": "그 영화는 실제 역사적 사건에 근거하고 있다."
+    },
+    {
+      "id": 77,
+      "idiom": "be bound to",
+      "meaning_ko": "반드시 ~하다, ~할 의무가 있다",
+      "meaning_en": "to be certain or extremely likely to happen",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "If you keep practicing, you are bound to improve.",
+      "example_ko": "계속 연습한다면 당신은 반드시 실력이 향상될 것이다."
+    },
+    {
+      "id": 78,
+      "idiom": "be capable of",
+      "meaning_ko": "~할 능력이 있다",
+      "meaning_en": "to have the ability, skill, or quality needed to do something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The new software is capable of processing vast amounts of data.",
+      "example_ko": "새 소프트웨어는 방대한 양의 데이터를 처리할 능력이 있다."
+    },
+    {
+      "id": 79,
+      "idiom": "be cautious of",
+      "meaning_ko": "~을 조심하다, 경계하다",
+      "meaning_en": "to be careful to avoid potential danger or problems",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Consumers should be cautious of misleading advertisements.",
+      "example_ko": "소비자들은 오해를 불러일으키는 광고를 경계해야 한다."
+    },
+    {
+      "id": 80,
+      "idiom": "be characterized by",
+      "meaning_ko": "~을 특징으로 하다",
+      "meaning_en": "to have a particular quality or feature as a typical trait",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "The region is characterized by its mild climate.",
+      "example_ko": "그 지역은 온화한 기후를 특징으로 한다."
+    },
+    {
+      "id": 81,
+      "idiom": "be committed to",
+      "meaning_ko": "~에 헌신하다, 전념하다",
+      "meaning_en": "to be dedicated to a cause, activity, or relationship",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "The organization is committed to protecting endangered species.",
+      "example_ko": "그 단체는 멸종 위기종을 보호하는 데 헌신하고 있다."
+    },
+    {
+      "id": 82,
+      "idiom": "be comparable to",
+      "meaning_ko": "~에 필적하다, 비교할 만하다",
+      "meaning_en": "to be similar enough in quality or size to be compared",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "The speed of the new processor is comparable to a supercomputer.",
+      "example_ko": "새 프로세서의 속도는 슈퍼컴퓨터에 필적한다."
+    },
+    {
+      "id": 83,
+      "idiom": "be compatible with",
+      "meaning_ko": "~와 호환되다, 양립할 수 있다",
+      "meaning_en": "able to exist, work, or be used together without conflict",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "This application is not compatible with older operating systems.",
+      "example_ko": "이 애플리케이션은 구형 운영 체제와 호환되지 않는다."
+    },
+    {
+      "id": 84,
+      "idiom": "be composed of",
+      "meaning_ko": "~로 구성되다",
+      "meaning_en": "to be formed from various parts or elements",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Water is composed of hydrogen and oxygen.",
+      "example_ko": "물은 수소와 산소로 구성되어 있다."
+    },
+    {
+      "id": 85,
+      "idiom": "be concerned about",
+      "meaning_ko": "~에 대해 걱정하다",
+      "meaning_en": "to feel worried or anxious about something",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Scientists are deeply concerned about global warming.",
+      "example_ko": "과학자들은 지구 온난화에 대해 깊이 우려하고 있다."
+    },
+    {
+      "id": 86,
+      "idiom": "be concerned with",
+      "meaning_ko": "~와 관계가 있다, ~에 관심을 갖다",
+      "meaning_en": "to be about a particular subject or involved in something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "This chapter is primarily concerned with economic theory.",
+      "example_ko": "이 장은 주로 경제 이론을 다루고 있다."
+    },
+    {
+      "id": 87,
+      "idiom": "be confident of",
+      "meaning_ko": "~을 확신하다",
+      "meaning_en": "to feel sure about one's ability or a positive outcome",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "The team is confident of winning the championship.",
+      "example_ko": "그 팀은 선수권 대회 우승을 확신하고 있다."
+    },
+    {
+      "id": 88,
+      "idiom": "be confined to",
+      "meaning_ko": "~에 국한되다, 갇히다",
+      "meaning_en": "to be restricted within certain limits or a particular place",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "The outbreak was confined to a single province.",
+      "example_ko": "그 발병은 단일 지역에만 국한되었다."
+    },
+    {
+      "id": 89,
+      "idiom": "be conscious of",
+      "meaning_ko": "~을 의식하다, 자각하다",
+      "meaning_en": "to notice or realize that something exists or is happening",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "She became acutely conscious of everyone staring at her.",
+      "example_ko": "그녀는 모든 사람이 자신을 쳐다보고 있다는 것을 예민하게 의식했다."
+    },
+    {
+      "id": 90,
+      "idiom": "be consistent with",
+      "meaning_ko": "~와 일치하다, 모순되지 않다",
+      "meaning_en": "to be in agreement with other facts or standards",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "The witness's statement is consistent with the physical evidence.",
+      "example_ko": "목격자의 진술은 물리적 증거와 일치한다."
+    },
+    {
+      "id": 91,
+      "idiom": "be content with",
+      "meaning_ko": "~에 만족하다",
+      "meaning_en": "to be happy and satisfied with what one has",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "He seemed content with the modest salary.",
+      "example_ko": "그는 소박한 급여에 만족하는 것처럼 보였다."
+    },
+    {
+      "id": 92,
+      "idiom": "be contrary to",
+      "meaning_ko": "~와는 반대로",
+      "meaning_en": "opposite to or in conflict with something",
+      "category": "adjective phrase",
+      "level": 3,
+      "example": "Contrary to popular belief, bats are not blind.",
+      "example_ko": "대중의 믿음과는 반대로, 박쥐는 눈이 멀지 않았다."
+    },
+    {
+      "id": 93,
+      "idiom": "be convinced of",
+      "meaning_ko": "~을 확신하다",
+      "meaning_en": "to be completely certain that something is true",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "I am convinced of his innocence.",
+      "example_ko": "나는 그의 결백을 확신한다."
+    },
+    {
+      "id": 94,
+      "idiom": "be derived from",
+      "meaning_ko": "~에서 유래하다, 파생되다",
+      "meaning_en": "to come from or be developed from an original source",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Many English words are derived from Latin.",
+      "example_ko": "많은 영어 단어들이 라틴어에서 유래했다."
+    },
+    {
+      "id": 95,
+      "idiom": "be devoted to",
+      "meaning_ko": "~에 헌신하다, 몰두하다",
+      "meaning_en": "to give a lot of time, effort, or love to something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "She has been devoted to medical research for decades.",
+      "example_ko": "그녀는 수십 년간 의학 연구에 헌신해 왔다."
+    },
+    {
+      "id": 96,
+      "idiom": "be diagnosed with",
+      "meaning_ko": "~라는 진단을 받다",
+      "meaning_en": "to be identified as having a particular illness or condition",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "He was diagnosed with a rare genetic disorder.",
+      "example_ko": "그는 희귀 유전 질환이라는 진단을 받았다."
+    },
+    {
+      "id": 97,
+      "idiom": "be disappointed with",
+      "meaning_ko": "~에 실망하다",
+      "meaning_en": "to feel sad or displeased because something was not as good as expected",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Critics were disappointed with the director's latest film.",
+      "example_ko": "비평가들은 그 감독의 최신 영화에 실망했다."
+    },
+    {
+      "id": 98,
+      "idiom": "be distinct from",
+      "meaning_ko": "~와 구별되다, 다르다",
+      "meaning_en": "to be clearly different and separate from something else",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "This dialect is quite distinct from the standard language.",
+      "example_ko": "이 방언은 표준어와 꽤 구별된다."
+    },
+    {
+      "id": 99,
+      "idiom": "be distinguished for",
+      "meaning_ko": "~로 유명하다, 뛰어나다",
+      "meaning_en": "to be famous and respected for a particular quality or achievement",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "The university is distinguished for its engineering program.",
+      "example_ko": "그 대학은 공학 프로그램으로 유명하다."
+    },
+    {
+      "id": 100,
+      "idiom": "be due to",
+      "meaning_ko": "~ 때문이다, ~할 예정이다",
+      "meaning_en": "caused by something; expected to happen at a certain time",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "The flight delay was due to severe fog.",
+      "example_ko": "항공편 지연은 짙은 안개 때문이었다."
+    },
+    {
+      "id": 101,
+      "idiom": "be eager to",
+      "meaning_ko": "간절히 ~하고 싶어 하다",
+      "meaning_en": "to want to do or have something very much",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Students were eager to hear the results of the competition.",
+      "example_ko": "학생들은 대회 결과를 간절히 듣고 싶어 했다."
+    },
+    {
+      "id": 102,
+      "idiom": "be eligible for",
+      "meaning_ko": "~할 자격이 있다",
+      "meaning_en": "to have the right to do or obtain something according to rules",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Full-time employees are eligible for health insurance.",
+      "example_ko": "정규직 직원은 건강 보험 혜택을 받을 자격이 있다."
+    },
+    {
+      "id": 103,
+      "idiom": "be engaged in",
+      "meaning_ko": "~에 종사하다, 몰두하다",
+      "meaning_en": "to be actively involved in an activity or work",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The two countries are currently engaged in trade talks.",
+      "example_ko": "두 나라는 현재 무역 협상에 참여하고 있다."
+    },
+    {
+      "id": 104,
+      "idiom": "be entitled to",
+      "meaning_ko": "~할 권리·자격이 있다",
+      "meaning_en": "to have a legal right or just claim to receive or do something",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Every citizen is entitled to equal protection under the law.",
+      "example_ko": "모든 시민은 법 아래 평등한 보호를 받을 권리가 있다."
+    },
+    {
+      "id": 105,
+      "idiom": "be envious of",
+      "meaning_ko": "~을 부러워하다",
+      "meaning_en": "to feel jealous of someone else's possessions, qualities, or luck",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "He was secretly envious of his friend's success.",
+      "example_ko": "그는 친구의 성공을 은근히 부러워했다."
+    },
+    {
+      "id": 106,
+      "idiom": "be equipped with",
+      "meaning_ko": "~을 갖추고 있다",
+      "meaning_en": "to be supplied with the necessary tools, skills, or features",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "All classrooms are equipped with interactive whiteboards.",
+      "example_ko": "모든 교실에는 전자 칠판이 갖추어져 있다."
+    },
+    {
+      "id": 107,
+      "idiom": "be equivalent to",
+      "meaning_ko": "~와 동등하다, ~에 해당하다",
+      "meaning_en": "to have the same value, amount, meaning, or importance",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "One mile is roughly equivalent to 1.6 kilometers.",
+      "example_ko": "1마일은 대략 1.6킬로미터에 해당한다."
+    },
+    {
+      "id": 108,
+      "idiom": "be essential to",
+      "meaning_ko": "~에 필수적이다",
+      "meaning_en": "to be completely necessary and extremely important for something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Clean water is essential to human survival.",
+      "example_ko": "깨끗한 물은 인간의 생존에 필수적이다."
+    },
+    {
+      "id": 109,
+      "idiom": "be exposed to",
+      "meaning_ko": "~에 노출되다",
+      "meaning_en": "to be left unprotected from something or given experience of it",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Children should not be exposed to violent content.",
+      "example_ko": "아이들은 폭력적인 콘텐츠에 노출되어서는 안 된다."
+    },
+    {
+      "id": 110,
+      "idiom": "be familiar with",
+      "meaning_ko": "~에 익숙하다, 잘 알다",
+      "meaning_en": "to have a good knowledge or understanding of something",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Are you familiar with the new accounting software?",
+      "example_ko": "새로운 회계 소프트웨어에 익숙하신가요?"
+    },
+    {
+      "id": 111,
+      "idiom": "be fed up with",
+      "meaning_ko": "~에 진절머리가 나다",
+      "meaning_en": "to be annoyed, bored, or unhappy with something that has continued too long",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Residents are fed up with the constant noise from construction.",
+      "example_ko": "주민들은 공사로 인한 끊임없는 소음에 진절머리가 났다."
+    },
+    {
+      "id": 112,
+      "idiom": "be fond of",
+      "meaning_ko": "~을 좋아하다",
+      "meaning_en": "to have a liking or affection for someone or something",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "My grandfather is very fond of classical music.",
+      "example_ko": "할아버지는 클래식 음악을 매우 좋아하신다."
+    },
+    {
+      "id": 113,
+      "idiom": "be forced to",
+      "meaning_ko": "어쩔 수 없이 ~하다",
+      "meaning_en": "to be made to do something against one's will due to circumstances",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "The company was forced to lay off workers due to declining sales.",
+      "example_ko": "그 회사는 매출 감소로 인해 어쩔 수 없이 직원들을 해고해야 했다."
+    },
+    {
+      "id": 114,
+      "idiom": "be free from",
+      "meaning_ko": "~이 없는, ~에서 벗어나다",
+      "meaning_en": "not containing or affected by something undesirable",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The product is completely free from artificial preservatives.",
+      "example_ko": "그 제품은 인공 보존료가 전혀 들어 있지 않다."
+    },
+    {
+      "id": 115,
+      "idiom": "be guilty of",
+      "meaning_ko": "~에 대해 유죄이다, 죄책감을 느끼다",
+      "meaning_en": "having committed a crime or done something wrong",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The jury found the defendant guilty of fraud.",
+      "example_ko": "배심원단은 피고인에게 사기죄로 유죄 평결을 내렸다."
+    },
+    {
+      "id": 116,
+      "idiom": "be inclined to",
+      "meaning_ko": "~하는 경향이 있다, ~하고 싶다",
+      "meaning_en": "to tend to think or behave in a particular way",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "I am inclined to agree with your assessment.",
+      "example_ko": "나는 당신의 평가에 동의하는 쪽으로 마음이 기운다."
+    },
+    {
+      "id": 117,
+      "idiom": "be indispensable to",
+      "meaning_ko": "~에 없어서는 안 될, 필수적인",
+      "meaning_en": "so important and necessary that it is impossible to manage without",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Smartphones have become indispensable to modern life.",
+      "example_ko": "스마트폰은 현대 생활에 없어서는 안 될 필수품이 되었다."
+    },
+    {
+      "id": 118,
+      "idiom": "be indifferent to",
+      "meaning_ko": "~에 무관심하다",
+      "meaning_en": "having no interest, concern, or sympathy toward something",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "We cannot afford to be indifferent to climate change.",
+      "example_ko": "우리는 기후 변화에 무관심할 여유가 없다."
+    },
+    {
+      "id": 119,
+      "idiom": "be inferior to",
+      "meaning_ko": "~보다 열등하다",
+      "meaning_en": "lower in rank, status, or quality than something else",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "This fabric is inferior to pure silk in quality.",
+      "example_ko": "이 직물은 품질 면에서 순수 실크보다 떨어진다."
+    },
+    {
+      "id": 120,
+      "idiom": "be inherent in",
+      "meaning_ko": "~에 내재되어 있다",
+      "meaning_en": "existing as a natural or basic part of something",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Risk is inherent in any financial investment.",
+      "example_ko": "위험은 어떠한 금융 투자에도 내재되어 있다."
+    },
+    {
+      "id": 121,
+      "idiom": "be innocent of",
+      "meaning_ko": "~에 대해 결백하다, 무죄이다",
+      "meaning_en": "not guilty of a crime or wrongdoing",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "She proved that she was innocent of the charges.",
+      "example_ko": "그녀는 자신이 그 혐의에 대해 결백함을 증명했다."
+    },
+    {
+      "id": 122,
+      "idiom": "be intent on",
+      "meaning_ko": "~에 열중하다, ~하려고 작정하다",
+      "meaning_en": "to be determined to do or achieve something",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "The runner was intent on breaking the world record.",
+      "example_ko": "그 주자는 세계 신기록을 깨려고 단단히 작정했다."
+    },
+    {
+      "id": 123,
+      "idiom": "be involved in",
+      "meaning_ko": "~에 관여하다, 연루되다",
+      "meaning_en": "to take part in an activity or be connected with a situation",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Several local charities are involved in the relief effort.",
+      "example_ko": "여러 지역 자선 단체들이 구호 활동에 참여하고 있다."
+    },
+    {
+      "id": 124,
+      "idiom": "be jealous of",
+      "meaning_ko": "~을 질투하다",
+      "meaning_en": "feeling resentful because someone has something one wants",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "He felt jealous of his colleague's promotion.",
+      "example_ko": "그는 동료의 승진을 질투했다."
+    },
+    {
+      "id": 125,
+      "idiom": "be keen on",
+      "meaning_ko": "~을 매우 좋아하다, 열심이다",
+      "meaning_en": "very interested in or enthusiastic about something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "She is very keen on learning foreign languages.",
+      "example_ko": "그녀는 외국어를 배우는 데 매우 열심이다."
+    },
+    {
+      "id": 126,
+      "idiom": "be known as",
+      "meaning_ko": "~로서 알려져 있다",
+      "meaning_en": "to be publicly recognized by a particular name, title, or role",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Venice is known as the City of Canals.",
+      "example_ko": "베니스는 운하의 도시로 알려져 있다."
+    },
+    {
+      "id": 127,
+      "idiom": "be known for",
+      "meaning_ko": "~로 유명하다",
+      "meaning_en": "to be famous because of a particular quality or achievement",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Switzerland is known for its precision watches.",
+      "example_ko": "스위스는 정밀 시계로 유명하다."
+    },
+    {
+      "id": 128,
+      "idiom": "be known to",
+      "meaning_ko": "~에게 알려져 있다",
+      "meaning_en": "to be familiar to a particular group of people",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "His generosity is well known to everyone in the town.",
+      "example_ko": "그의 관대함은 마을의 모든 사람에게 잘 알려져 있다."
+    },
+    {
+      "id": 129,
+      "idiom": "be liable for",
+      "meaning_ko": "~에 대해 법적 책임이 있다",
+      "meaning_en": "legally responsible for paying the cost of something",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Parents may be held liable for damages caused by their children.",
+      "example_ko": "부모는 자녀가 입힌 손해에 대해 법적 책임을 질 수 있다."
+    },
+    {
+      "id": 130,
+      "idiom": "be liable to",
+      "meaning_ko": "~하기 쉽다, ~할 가능성이 있다",
+      "meaning_en": "likely to do or experience something undesirable",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Wooden houses are liable to catch fire easily.",
+      "example_ko": "목조 주택은 불이 붙기 쉽다."
+    },
+    {
+      "id": 131,
+      "idiom": "be likely to",
+      "meaning_ko": "~할 것 같다, ~할 가능성이 높다",
+      "meaning_en": "probable or expected to happen",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Prices are likely to rise during the holiday season.",
+      "example_ko": "휴가철에는 물가가 오를 가능성이 높다."
+    },
+    {
+      "id": 132,
+      "idiom": "be made of",
+      "meaning_ko": "~로 만들어지다 (물리적 변화)",
+      "meaning_en": "constructed or formed from a particular material",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "This table is made of solid oak.",
+      "example_ko": "이 탁자는 단단한 참나무로 만들어졌다."
+    },
+    {
+      "id": 133,
+      "idiom": "be made up of",
+      "meaning_ko": "~로 구성되다",
+      "meaning_en": "to consist of or be formed by various parts",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The committee is made up of ten members.",
+      "example_ko": "그 위원회는 10명의 위원으로 구성되어 있다."
+    },
+    {
+      "id": 134,
+      "idiom": "be obliged to",
+      "meaning_ko": "어쩔 수 없이 ~하다, ~에게 감사하다",
+      "meaning_en": "to be forced by law, duty, or circumstances to do something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "We were obliged to cancel the outdoor event because of rain.",
+      "example_ko": "우리는 비 때문에 어쩔 수 없이 야외 행사를 취소해야 했다."
+    },
+    {
+      "id": 135,
+      "idiom": "be obsessed with",
+      "meaning_ko": "~에 집착하다, 사로잡히다",
+      "meaning_en": "to think about someone or something constantly in an unhealthy way",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Modern culture is overly obsessed with physical appearance.",
+      "example_ko": "현대 문화는 외모에 지나치게 집착한다."
+    },
+    {
+      "id": 136,
+      "idiom": "be opposed to",
+      "meaning_ko": "~에 반대하다",
+      "meaning_en": "to disagree strongly with a plan, idea, or action",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Many residents are opposed to building a new highway.",
+      "example_ko": "많은 주민이 새 고속도로를 건설하는 것에 반대한다."
+    },
+    {
+      "id": 137,
+      "idiom": "be peculiar to",
+      "meaning_ko": "~에 고유하다, 특유하다",
+      "meaning_en": "belonging exclusively to a particular person, place, or thing",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "This species of bird is peculiar to the island.",
+      "example_ko": "이 새 종은 그 섬에만 서식하는 고유종이다."
+    },
+    {
+      "id": 138,
+      "idiom": "be pleased with",
+      "meaning_ko": "~에 만족하다, 기뻐하다",
+      "meaning_en": "happy or satisfied with something",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "The manager was pleased with the team's performance.",
+      "example_ko": "관리자는 팀의 성과에 만족했다."
+    },
+    {
+      "id": 139,
+      "idiom": "be possessed of",
+      "meaning_ko": "~을 소유하고 있다, 지니다",
+      "meaning_en": "to have a particular quality, ability, or feature",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "She is possessed of remarkable musical talent.",
+      "example_ko": "그녀는 뛰어난 음악적 재능을 지니고 있다."
+    },
+    {
+      "id": 140,
+      "idiom": "be prepared to",
+      "meaning_ko": "~할 준비가 되어 있다, 기꺼이 ~하다",
+      "meaning_en": "ready and willing to do something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "We are prepared to negotiate the terms of the contract.",
+      "example_ko": "우리는 계약 조건을 협상할 준비가 되어 있다."
+    },
+    {
+      "id": 141,
+      "idiom": "be prone to",
+      "meaning_ko": "~하기 쉽다, ~하는 경향이 있다",
+      "meaning_en": "likely to suffer from or do something undesirable",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "People who lack sleep are more prone to catching colds.",
+      "example_ko": "수면이 부족한 사람들은 감기에 걸리기 더 쉽다."
+    },
+    {
+      "id": 142,
+      "idiom": "be proportional to",
+      "meaning_ko": "~에 비례하다",
+      "meaning_en": "increasing or decreasing at the same rate as something else",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "The force applied is directly proportional to the acceleration.",
+      "example_ko": "가해진 힘은 가속도에 정비례한다."
+    },
+    {
+      "id": 143,
+      "idiom": "be qualified for",
+      "meaning_ko": "~할 자격이 있다",
+      "meaning_en": "having the necessary skills, training, or knowledge for a job",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "She is highly qualified for the managerial position.",
+      "example_ko": "그녀는 관리직에 매우 적합한 자격을 갖추고 있다."
+    },
+    {
+      "id": 144,
+      "idiom": "be related to",
+      "meaning_ko": "~와 관련이 있다",
+      "meaning_en": "connected with something else in some way",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Heart disease is closely related to diet and exercise.",
+      "example_ko": "심장병은 식단 및 운동과 밀접한 관련이 있다."
+    },
+    {
+      "id": 145,
+      "idiom": "be reluctant to",
+      "meaning_ko": "~하기를 꺼리다",
+      "meaning_en": "unwilling and hesitant to do something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Many consumers are reluctant to share personal data online.",
+      "example_ko": "많은 소비자가 온라인에서 개인 정보를 공유하기를 꺼린다."
+    },
+    {
+      "id": 146,
+      "idiom": "be renowned for",
+      "meaning_ko": "~로 유명하다, 명성이 높다",
+      "meaning_en": "famous and admired for a special skill, quality, or achievement",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "The chef is renowned for his innovative dishes.",
+      "example_ko": "그 요리사는 혁신적인 요리로 명성이 높다."
+    },
+    {
+      "id": 147,
+      "idiom": "be responsible for",
+      "meaning_ko": "~에 책임이 있다",
+      "meaning_en": "having the duty of dealing with something or being the cause of it",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Each department is responsible for its own budget.",
+      "example_ko": "각 부서는 자체 예산에 대한 책임이 있다."
+    },
+    {
+      "id": 148,
+      "idiom": "be restricted to",
+      "meaning_ko": "~에 제한되다, 한정되다",
+      "meaning_en": "limited to a particular group, place, or activity",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Access to the laboratory is restricted to authorized personnel.",
+      "example_ko": "실험실 출입은 허가된 인원으로 제한된다."
+    },
+    {
+      "id": 149,
+      "idiom": "be rooted in",
+      "meaning_ko": "~에 뿌리를 두고 있다",
+      "meaning_en": "having developed from or been strongly influenced by something",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "His distrust of authority is deeply rooted in his childhood.",
+      "example_ko": "권위에 대한 그의 불신은 어린 시절에 깊이 뿌리를 두고 있다."
+    },
+    {
+      "id": 150,
+      "idiom": "be satisfied with",
+      "meaning_ko": "~에 만족하다",
+      "meaning_en": "pleased because something has happened as desired",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Customers are generally satisfied with our after-sales service.",
+      "example_ko": "고객들은 대체로 우리의 애프터서비스에 만족한다."
+    },
+    {
+      "id": 151,
+      "idiom": "be scared of",
+      "meaning_ko": "~을 무서워하다",
+      "meaning_en": "feeling frightened or worried about something",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Many people are scared of speaking in public.",
+      "example_ko": "많은 사람이 대중 앞에서 말하는 것을 무서워한다."
+    },
+    {
+      "id": 152,
+      "idiom": "be sensitive to",
+      "meaning_ko": "~에 민감하다",
+      "meaning_en": "easily affected or damaged by something; understanding feelings",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Photographic film is extremely sensitive to light.",
+      "example_ko": "사진 필름은 빛에 극도로 민감하다."
+    },
+    {
+      "id": 153,
+      "idiom": "be short of",
+      "meaning_ko": "~이 부족하다",
+      "meaning_en": "not having enough of something",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "We are running short of time to complete the assignment.",
+      "example_ko": "우리는 과제를 마칠 시간이 부족해지고 있다."
+    },
+    {
+      "id": 154,
+      "idiom": "be similar to",
+      "meaning_ko": "~와 비슷하다",
+      "meaning_en": "almost the same as something else",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Your handwriting is remarkably similar to mine.",
+      "example_ko": "너의 필체는 내 필체와 놀라울 정도로 비슷하다."
+    },
+    {
+      "id": 155,
+      "idiom": "be skeptical of",
+      "meaning_ko": "~에 회의적이다, 의심하다",
+      "meaning_en": "having doubts that a claim or statement is true",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Scientists remain skeptical of unverified claims.",
+      "example_ko": "과학자들은 검증되지 않은 주장에 대해 여전히 회의적이다."
+    },
+    {
+      "id": 156,
+      "idiom": "be subject to",
+      "meaning_ko": "~을 받기 쉽다, ~의 지배를 받다, ~을 조건으로 하다",
+      "meaning_en": "likely to be affected by something; dependent on something",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Flight schedules are subject to change without prior notice.",
+      "example_ko": "항공편 일정은 사전 통보 없이 변경될 수 있다."
+    },
+    {
+      "id": 157,
+      "idiom": "be subordinate to",
+      "meaning_ko": "~에 종속되다, 부차적이다",
+      "meaning_en": "having less power, authority, or importance than something else",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Individual interests should be subordinate to public safety.",
+      "example_ko": "개인의 이익은 공공의 안전보다 부차적이어야 한다."
+    },
+    {
+      "id": 158,
+      "idiom": "be subsequent to",
+      "meaning_ko": "~의 뒤에 일어나는, ~에 이어서",
+      "meaning_en": "happening or coming after something else",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Events subsequent to the treaty reshaped the entire region.",
+      "example_ko": "조약 이후에 일어난 사건들이 그 지역 전체를 재편했다."
+    },
+    {
+      "id": 159,
+      "idiom": "be sufficient for",
+      "meaning_ko": "~에 충분하다",
+      "meaning_en": "enough for a particular purpose",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The evidence provided was not sufficient for a conviction.",
+      "example_ko": "제시된 증거는 유죄 판결을 내리기에 충분하지 않았다."
+    },
+    {
+      "id": 160,
+      "idiom": "be suitable for",
+      "meaning_ko": "~에 적합하다",
+      "meaning_en": "right or appropriate for a particular purpose or occasion",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "This book is not suitable for young children.",
+      "example_ko": "이 책은 어린아이들에게 적합하지 않다."
+    },
+    {
+      "id": 161,
+      "idiom": "be superior to",
+      "meaning_ko": "~보다 우수하다, 뛰어나다",
+      "meaning_en": "better in quality or higher in rank than something else",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Natural lighting is far superior to artificial light.",
+      "example_ko": "자연 채광은 인공조명보다 훨씬 우수하다."
+    },
+    {
+      "id": 162,
+      "idiom": "be supposed to",
+      "meaning_ko": "~하기로 되어 있다, ~해야 한다",
+      "meaning_en": "expected or required to do something according to rules or agreements",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "The train was supposed to arrive ten minutes ago.",
+      "example_ko": "그 기차는 10분 전에 도착하기로 되어 있었다."
+    },
+    {
+      "id": 163,
+      "idiom": "be sure of",
+      "meaning_ko": "~을 확신하다",
+      "meaning_en": "certain that something is true or will happen",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "You should be sure of your facts before making an accusation.",
+      "example_ko": "비난하기 전에 사실관계를 확신해야 한다."
+    },
+    {
+      "id": 164,
+      "idiom": "be susceptible to",
+      "meaning_ko": "~에 취약하다, 영향을 받기 쉽다",
+      "meaning_en": "easily influenced, harmed, or infected by something",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Elderly people are particularly susceptible to heatstroke.",
+      "example_ko": "노인들은 특히 열사병에 취약하다."
+    },
+    {
+      "id": 165,
+      "idiom": "be suspicious of",
+      "meaning_ko": "~을 의심하다",
+      "meaning_en": "feeling that someone cannot be trusted or something is wrong",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Shopkeepers are taught to be suspicious of large bills.",
+      "example_ko": "상점 주인들은 고액권을 의심하도록 교육받는다."
+    },
+    {
+      "id": 166,
+      "idiom": "be sympathetic to",
+      "meaning_ko": "~에 동정적이다, 공감하다",
+      "meaning_en": "showing understanding and support for someone's feelings or cause",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The public was largely sympathetic to the striking workers.",
+      "example_ko": "대중은 파업 중인 노동자들에게 대체로 공감했다."
+    },
+    {
+      "id": 167,
+      "idiom": "be tired of",
+      "meaning_ko": "~에 싫증이 나다, 지치다",
+      "meaning_en": "bored or annoyed with something that has happened too often",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "I am tired of hearing the same excuse over and over.",
+      "example_ko": "나는 똑같은 변명을 몇 번이고 듣는 것에 지쳤다."
+    },
+    {
+      "id": 168,
+      "idiom": "be typical of",
+      "meaning_ko": "~의 전형이다, ~답다",
+      "meaning_en": "showing the usual qualities or characteristics of a group or person",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Such generosity is typical of her character.",
+      "example_ko": "그러한 관대함은 그녀의 성격답다."
+    },
+    {
+      "id": 169,
+      "idiom": "be unaware of",
+      "meaning_ko": "~을 알지 못하다, 의식하지 못하다",
+      "meaning_en": "not knowing or realizing that something exists or is happening",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Many users are unaware of how their data is collected.",
+      "example_ko": "많은 사용자가 자신의 데이터가 어떻게 수집되는지 알지 못한다."
+    },
+    {
+      "id": 170,
+      "idiom": "be worthy of",
+      "meaning_ko": "~할 가치가 있다",
+      "meaning_en": "deserving respect, attention, or a particular action",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "This landmark is definitely worthy of a visit.",
+      "example_ko": "이 명소는 분명히 방문할 가치가 있다."
+    },
+    {
+      "id": 171,
+      "idiom": "bear in mind",
+      "meaning_ko": "명심하다, 기억하다",
+      "meaning_en": "to remember or consider a piece of information when making a decision",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Bear in mind that deadlines cannot be extended.",
+      "example_ko": "마감 기한은 연장될 수 없다는 점을 명심하라."
+    },
+    {
+      "id": 172,
+      "idiom": "bear out",
+      "meaning_ko": "입증하다, 뒷받침하다",
+      "meaning_en": "to show that someone is right or that something is true",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "Recent clinical trials bear out the effectiveness of the drug.",
+      "example_ko": "최근 임상 시험은 그 약물의 효과를 입증한다."
+    },
+    {
+      "id": 173,
+      "idiom": "beat around the bush",
+      "meaning_ko": "요점을 피하다, 말을 빙빙 돌리다",
+      "meaning_en": "to avoid talking about what is important",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Stop beating around the bush and tell me what happened.",
+      "example_ko": "말을 빙빙 돌리지 말고 무슨 일이 있었는지 말해 줘."
+    },
+    {
+      "id": 174,
+      "idiom": "because of",
+      "meaning_ko": "~ 때문에",
+      "meaning_en": "as a result of someone or something",
+      "category": "prepositional phrase",
+      "level": 1,
+      "example": "The game was postponed because of torrential rain.",
+      "example_ko": "폭우 때문에 경기가 연기되었다."
+    },
+    {
+      "id": 175,
+      "idiom": "become of",
+      "meaning_ko": "~이 되다 (주로 what과 함께 쓰여 안부를 물을 때)",
+      "meaning_en": "to happen to someone or something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Whatever became of your childhood friend?",
+      "example_ko": "너의 어린 시절 친구는 도대체 어떻게 되었니?"
+    },
+    {
+      "id": 176,
+      "idiom": "before long",
+      "meaning_ko": "머지않아, 곧",
+      "meaning_en": "soon; in a short time",
+      "category": "adverbial phrase",
+      "level": 1,
+      "example": "The clouds cleared and before long the sun came out.",
+      "example_ko": "구름이 걷히고 머지않아 해가 나왔다."
+    },
+    {
+      "id": 177,
+      "idiom": "behind the scenes",
+      "meaning_ko": "배후에서, 무대 뒤에서",
+      "meaning_en": "secretly or out of public view",
+      "category": "prepositional phrase",
+      "level": 2,
+      "example": "Volunteers worked tirelessly behind the scenes to organize the festival.",
+      "example_ko": "자원봉사자들은 축제를 준비하기 위해 무대 뒤에서 묵묵히 일했다."
+    },
+    {
+      "id": 178,
+      "idiom": "belong to",
+      "meaning_ko": "~에 속하다, ~의 소유이다",
+      "meaning_en": "to be the property of someone or be a member of a group",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "This ancient artifact belongs to the national museum.",
+      "example_ko": "이 고대 유물은 국립 박물관 소유이다."
+    },
+    {
+      "id": 179,
+      "idiom": "benefit from",
+      "meaning_ko": "~로부터 이익을 얻다",
+      "meaning_en": "to get an advantage or good result from something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Students can greatly benefit from interactive learning methods.",
+      "example_ko": "학생들은 상호작용적인 학습 방식으로부터 큰 이익을 얻을 수 있다."
+    },
+    {
+      "id": 180,
+      "idiom": "beside the point",
+      "meaning_ko": "요점을 벗어난, 엉뚱한",
+      "meaning_en": "not relevant to the main subject being discussed",
+      "category": "prepositional phrase",
+      "level": 3,
+      "example": "Whether you like him or not is beside the point.",
+      "example_ko": "네가 그를 좋아하든 안 좋아하든 그것은 요점을 벗어난 문제다."
+    },
+    {
+      "id": 181,
+      "idiom": "between you and me",
+      "meaning_ko": "우리끼리 얘기인데, 비밀인데",
+      "meaning_en": "in confidence; not to be told to anyone else",
+      "category": "prepositional phrase",
+      "level": 1,
+      "example": "Between you and me, I think the plan is flawed.",
+      "example_ko": "우리끼리 얘기인데, 내 생각엔 그 계획에 결함이 있는 것 같아."
+    },
+    {
+      "id": 182,
+      "idiom": "beyond description",
+      "meaning_ko": "말로 표현할 수 없을 정도의",
+      "meaning_en": "too extreme or wonderful to be described in words",
+      "category": "prepositional phrase",
+      "level": 2,
+      "example": "The beauty of the sunset over the canyon was beyond description.",
+      "example_ko": "협곡 너머 일몰의 아름다움은 말로 표현할 수 없을 정도였다."
+    },
+    {
+      "id": 183,
+      "idiom": "beyond doubt",
+      "meaning_ko": "의심할 여지 없이",
+      "meaning_en": "certainly; without any question",
+      "category": "prepositional phrase",
+      "level": 2,
+      "example": "His dedication to the team is beyond doubt.",
+      "example_ko": "팀에 대한 그의 헌신은 의심할 여지가 없다."
+    },
+    {
+      "id": 184,
+      "idiom": "beyond one's reach",
+      "meaning_ko": "손이 닿지 않는, 능력 밖의",
+      "meaning_en": "too far away to touch or impossible to achieve",
+      "category": "prepositional phrase",
+      "level": 2,
+      "example": "Keep all medicines strictly beyond children's reach.",
+      "example_ko": "모든 의약품은 철저히 어린이의 손이 닿지 않는 곳에 보관하라."
+    },
+    {
+      "id": 185,
+      "idiom": "blame A on B",
+      "meaning_ko": "A를 B의 탓으로 돌리다",
+      "meaning_en": "to say or think that someone or something is responsible for a problem",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Don't blame your own mistakes on bad luck.",
+      "example_ko": "자신의 실수를 불운 탓으로 돌리지 마라."
+    },
+    {
+      "id": 186,
+      "idiom": "blow up",
+      "meaning_ko": "폭발하다, 확대하다, 화를 내다",
+      "meaning_en": "to explode, enlarge a photograph, or lose one's temper",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The bridge was blown up during the conflict.",
+      "example_ko": "그 다리는 분쟁 중에 폭파되었다."
+    },
+    {
+      "id": 187,
+      "idiom": "boast of",
+      "meaning_ko": "~을 자랑하다",
+      "meaning_en": "to talk with excessive pride about something one has or did",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The city boasts of having the cleanest public transit system.",
+      "example_ko": "그 도시는 가장 깨끗한 대중교통 시스템을 갖추고 있다고 자랑한다."
+    },
+    {
+      "id": 188,
+      "idiom": "border on",
+      "meaning_ko": "~에 인접하다, ~에 가깝다",
+      "meaning_en": "to be next to a place or come very close to an extreme state",
+      "category": "verb phrase",
+      "level": 3,
+      "example": "His confidence sometimes borders on arrogance.",
+      "example_ko": "그의 자신감은 때때로 오만함에 가깝다."
+    },
+    {
+      "id": 189,
+      "idiom": "born of",
+      "meaning_ko": "~에서 생겨난, 비롯된",
+      "meaning_en": "resulting from a particular emotion, experience, or situation",
+      "category": "adjective phrase",
+      "level": 3,
+      "example": "True wisdom is often born of painful experience.",
+      "example_ko": "진정한 지혜는 종종 고통스러운 경험에서 비롯된다."
+    },
+    {
+      "id": 190,
+      "idiom": "bound for",
+      "meaning_ko": "~행의, ~로 향하는",
+      "meaning_en": "traveling toward a particular destination",
+      "category": "adjective phrase",
+      "level": 2,
+      "example": "Passengers bound for London should proceed to Gate 12.",
+      "example_ko": "런던행 승객들은 12번 탑승구로 이동하시기 바랍니다."
+    },
+    {
+      "id": 191,
+      "idiom": "break away from",
+      "meaning_ko": "~에서 벗어나다, 탈퇴하다",
+      "meaning_en": "to escape from control or leave a group or tradition",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "It is hard to break away from long-established habits.",
+      "example_ko": "오래 굳어진 습관에서 벗어나기는 어렵다."
+    },
+    {
+      "id": 192,
+      "idiom": "break down",
+      "meaning_ko": "고장 나다, 분해하다, 무너지다",
+      "meaning_en": "to stop working; to divide into smaller parts; to lose control emotionally",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Our car broke down in the middle of the desert.",
+      "example_ko": "우리 차가 사막 한가운데서 고장 났다."
+    },
+    {
+      "id": 193,
+      "idiom": "break into",
+      "meaning_ko": "침입하다, 갑자기 ~하기 시작하다",
+      "meaning_en": "to enter a building by force; to suddenly start doing something",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Thieves broke into the gallery and stole three paintings.",
+      "example_ko": "도둑들이 미술관에 침입해 그림 세 점을 훔쳤다."
+    },
+    {
+      "id": 194,
+      "idiom": "break out",
+      "meaning_ko": "(전쟁·질병·화재 등이) 발발하다, 발생하다",
+      "meaning_en": "to start suddenly, especially something dangerous or unpleasant",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "A fire broke out in the warehouse late last night.",
+      "example_ko": "어젯밤 늦게 창고에서 화재가 발생했다."
+    },
+    {
+      "id": 195,
+      "idiom": "break the ice",
+      "meaning_ko": "어색한 분위기를 깨다",
+      "meaning_en": "to say or do something to relieve tension or get conversation started",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The host told a funny joke to break the ice.",
+      "example_ko": "주최자는 어색한 분위기를 깨기 위해 재미있는 농담을 했다."
+    },
+    {
+      "id": 196,
+      "idiom": "break through",
+      "meaning_ko": "돌파하다, 극복하다",
+      "meaning_en": "to force a way through a barrier or overcome a major obstacle",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "Scientists hope to break through current barriers in cancer research.",
+      "example_ko": "과학자들은 암 연구의 현행 장벽을 돌파하기를 희망한다."
+    },
+    {
+      "id": 197,
+      "idiom": "break up",
+      "meaning_ko": "해산하다, 결별하다, 부수다",
+      "meaning_en": "to separate into smaller pieces; to end a relationship or gathering",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Police arrived to break up the unruly crowd.",
+      "example_ko": "경찰이 난폭한 군중을 해산시키기 위해 도착했다."
+    },
+    {
+      "id": 198,
+      "idiom": "bring about",
+      "meaning_ko": "야기하다, 초래하다",
+      "meaning_en": "to cause something to happen",
+      "category": "verb phrase",
+      "level": 2,
+      "example": "The invention of the printing press brought about massive social change.",
+      "example_ko": "인쇄기의 발명은 거대한 사회 변화를 초래했다."
+    },
+    {
+      "id": 199,
+      "idiom": "bring back",
+      "meaning_ko": "되살리다, 돌려주다, 상기시키다",
+      "meaning_en": "to return something or cause someone to remember something",
+      "category": "verb phrase",
+      "level": 1,
+      "example": "Old photographs always bring back fond memories.",
+      "example_ko": "오래된 사진들은 항상 다정한 추억을 되살린다."
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// Memo Diary — Cloudflare Worker: static app (ASSETS) + /api/* on D1 (binding DB).
+// Pllay (memo diary) — Cloudflare Worker: static app (ASSETS) + /api/* on D1 (binding DB).
 //
 // GET    /api/config                 → { googleClientId, dev }
 // POST   /api/auth/login  { idToken } → verifies a Google ID token → { session, user }
@@ -17,6 +17,8 @@
 // PUT    /api/lists/:id  { name, mode: 'memo'|'journal', sort } → upsert
 // DELETE /api/lists/:id              → deletes the list and its notes
 // PUT    /api/settings   { settings } → stores the settings object
+// GET    /api/expressions        → { items, updated }  (the user's imported idioms; built-ins are /expressions.json)
+// PUT    /api/expressions { items } → replaces the imported list (key = idiom)
 //
 // Auth: "Authorization: Bearer <session>". Tables are created on first use (no migration step).
 
@@ -29,6 +31,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS notes_user ON notes (user, list_id, created)`,
   `CREATE INDEX IF NOT EXISTS lists_user ON lists (user, sort)`,
   `CREATE TABLE IF NOT EXISTS settings (user TEXT PRIMARY KEY, json TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS expressions (user TEXT PRIMARY KEY, json TEXT NOT NULL, updated INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS totp (user TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT, picture TEXT, secret TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 0, last_step INTEGER NOT NULL DEFAULT 0, fails INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0)`,
 ];
 let schemaReady = null;
@@ -76,8 +79,8 @@ export default {
         await env.DB.prepare(`INSERT INTO totp (user, email, name, picture, secret, enabled) VALUES (?, ?, ?, ?, ?, 0)
           ON CONFLICT(user) DO UPDATE SET email = excluded.email, name = excluded.name, picture = excluded.picture, secret = excluded.secret, enabled = 0, last_step = 0, fails = 0, locked_until = 0`)
           .bind(user, sess.email, sess.name || '', sess.picture || '', secret).run();
-        const label = encodeURIComponent('Memo Diary:' + sess.email);
-        return json({ secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=Memo%20Diary&algorithm=SHA1&digits=6&period=30` });
+        const label = encodeURIComponent('Pllay:' + sess.email);
+        return json({ secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=Pllay&algorithm=SHA1&digits=6&period=30` });
       }
       if (pathname === '/api/totp/enable' && method === 'POST') {
         const { code } = await request.json();
@@ -99,6 +102,23 @@ export default {
         await env.DB.prepare('INSERT INTO settings (user, json) VALUES (?, ?) ON CONFLICT(user) DO UPDATE SET json = excluded.json')
           .bind(user, JSON.stringify(settings || {})).run();
         return json({ ok: true });
+      }
+
+      if (pathname === '/api/expressions' && method === 'GET') {
+        const row = await env.DB.prepare('SELECT json, updated FROM expressions WHERE user = ?').bind(user).first();
+        let items = [];
+        try { items = row ? JSON.parse(row.json) : []; } catch {}
+        return json({ items, updated: row ? row.updated : 0 });
+      }
+      if (pathname === '/api/expressions' && method === 'PUT') {
+        const { items } = await request.json();
+        const clean = cleanExpressions(items);
+        const text = JSON.stringify(clean);
+        if (text.length > 1_800_000) return json({ error: 'Too many expressions (max about 1.8 MB)' }, 413);
+        const now = Date.now();
+        await env.DB.prepare('INSERT INTO expressions (user, json, updated) VALUES (?, ?, ?) ON CONFLICT(user) DO UPDATE SET json = excluded.json, updated = excluded.updated')
+          .bind(user, text, now).run();
+        return json({ ok: true, count: clean.length, updated: now });
       }
 
       let m = pathname.match(/^\/api\/notes\/([\w-]{1,64})$/);
@@ -159,6 +179,20 @@ export default {
     }
   },
 };
+
+// Imported idioms: keep only the known fields, one entry per idiom (case-insensitive; later wins).
+const EXP_FIELDS = { idiom: 200, meaning_ko: 500, meaning_en: 500, category: 60, example: 600, example_ko: 600 };
+function cleanExpressions(items) {
+  const map = new Map();
+  for (const it of Array.isArray(items) ? items.slice(0, 10000) : []) {
+    if (!it || typeof it.idiom !== 'string' || !it.idiom.trim()) continue;
+    const o = {};
+    for (const [k, max] of Object.entries(EXP_FIELDS)) if (it[k] != null && it[k] !== '') o[k] = String(it[k]).trim().slice(0, max);
+    const lv = Number(it.level); if (lv >= 1 && lv <= 3) o.level = Math.round(lv);
+    map.set(o.idiom.toLowerCase().replace(/\s+/g, ' '), o);
+  }
+  return [...map.values()];
+}
 
 async function getData(env, user) {
   const [lists, notes, settings] = await env.DB.batch([

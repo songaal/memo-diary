@@ -1,0 +1,138 @@
+# idiom|meaning_ko|meaning_en|cat(v p a c j n i)|level|example|example_ko
+a great deal of|많은 양의|a large amount of|j|1|She spent a great deal of time on the project.|그녀는 그 프로젝트에 많은 시간을 썼다.
+a number of|많은, 다수의|several or many|j|1|A number of students missed the bus this morning.|오늘 아침 많은 학생들이 버스를 놓쳤다.
+a variety of|다양한|many different kinds of|j|1|The store sells a variety of fresh fruits.|그 가게는 다양한 신선한 과일을 판다.
+above all|무엇보다도|most importantly|a|1|Above all, stay calm in an emergency.|무엇보다도 비상시에는 침착함을 유지하라.
+abide by|(규칙 등을) 따르다, 준수하다|to accept and obey a rule or decision|v|3|Members must abide by the club's rules.|회원들은 클럽 규칙을 준수해야 한다.
+accuse A of B|A를 B의 혐의로 고발하다, 비난하다|to say that someone has done something wrong|v|2|They accused him of lying to the committee.|그들은 그가 위원회에 거짓말을 했다고 비난했다.
+all of a sudden|갑자기|suddenly and unexpectedly|a|1|All of a sudden, the lights went out.|갑자기 불이 꺼졌다.
+all the same|그래도, 어쨌든|in spite of this; nevertheless|a|2|It was raining, but we went out all the same.|비가 오고 있었지만 우리는 그래도 외출했다.
+and so on|기타 등등|and other similar things|a|1|We bought bread, milk, eggs, and so on.|우리는 빵, 우유, 달걀 등을 샀다.
+as of|~부로, ~현재|starting from or at a particular time|p|2|As of today, the store is open on Sundays.|오늘부로 그 가게는 일요일에도 문을 연다.
+as such|그 자체로, 그러한 자격으로|in itself; in that role|a|3|The job is not difficult as such, but it is tiring.|그 일 자체는 어렵지 않지만 피곤하다.
+ask after|~의 안부를 묻다|to ask how someone is|v|2|My mother asked after you yesterday.|어머니가 어제 네 안부를 물으셨어.
+at the moment|지금, 현재|now; at this time|a|1|I'm busy at the moment. Can I call you back?|지금 바빠서요. 다시 전화드려도 될까요?
+at first|처음에는|at the beginning|a|1|At first, I didn't like the city, but now I love it.|처음엔 그 도시가 싫었지만 지금은 아주 좋다.
+at the end of the day|결국, 따지고 보면|when everything has been considered|a|2|At the end of the day, it's your decision.|결국 그건 네가 결정할 일이다.
+at the latest|늦어도|no later than the time mentioned|a|1|Please send it by Friday at the latest.|늦어도 금요일까지는 보내 주세요.
+be about to|막 ~하려 하다|to be going to do something very soon|v|1|I was about to leave when you called.|네가 전화했을 때 나는 막 나가려던 참이었다.
+be made from|~로 만들어지다 (화학적 변화)|produced from a material that changes form|v|1|Paper is made from wood.|종이는 나무로 만들어진다.
+be in charge of|~을 맡고 있다, 책임지다|to be responsible for something|v|1|Who is in charge of the marketing team?|마케팅 팀은 누가 맡고 있나요?
+be used to|~에 익숙하다|to be familiar with something through experience|v|1|I'm used to getting up early.|나는 일찍 일어나는 데 익숙하다.
+be up to|~에게 달려 있다, ~을 꾸미다|to be someone's decision; to be doing something secretly|v|2|It's up to you where we eat tonight.|오늘 저녁 어디서 먹을지는 너한테 달렸어.
+be over|끝나다|to be finished|v|1|The meeting is over, so you can go home.|회의가 끝났으니 집에 가도 된다.
+be in trouble|곤경에 처하다|to be in a difficult or dangerous situation|v|1|If we miss the deadline, we'll be in trouble.|마감을 놓치면 우리는 곤경에 처할 것이다.
+be on the way|오는 중이다, 진행 중이다|to be traveling toward a place; about to happen|v|1|Don't worry, the taxi is on the way.|걱정 마, 택시가 오고 있어.
+be good at|~을 잘하다|to have skill in something|v|1|She is really good at solving puzzles.|그녀는 퍼즐을 정말 잘 푼다.
+be poor at|~을 잘 못하다|to lack skill in something|v|1|I'm poor at remembering names.|나는 이름을 잘 기억하지 못한다.
+be interested in|~에 관심이 있다|to want to know more about something|v|1|He is interested in ancient history.|그는 고대사에 관심이 있다.
+be full of|~로 가득 차다|containing a lot of something|v|1|The room was full of laughter.|그 방은 웃음소리로 가득했다.
+be filled with|~로 가득 차다|to be made full of something|v|1|Her eyes were filled with tears.|그녀의 눈은 눈물로 가득 찼다.
+be covered with|~로 덮여 있다|to have something all over the surface|v|1|The mountains were covered with snow.|산들은 눈으로 덮여 있었다.
+be crowded with|~로 붐비다|full of people or things|v|1|The beach was crowded with tourists.|해변은 관광객들로 붐볐다.
+be famous for|~로 유명하다|well known because of something|v|1|The town is famous for its cherry blossoms.|그 마을은 벚꽃으로 유명하다.
+be proud of|~을 자랑스러워하다|to feel pleased about an achievement|v|1|I'm so proud of you for finishing the race.|네가 경주를 완주해서 정말 자랑스러워.
+be afraid of|~을 두려워하다|to be frightened of something|v|1|Many children are afraid of the dark.|많은 아이들이 어둠을 무서워한다.
+be surprised at|~에 놀라다|to feel surprise because of something|v|1|We were surprised at how fast he learned.|우리는 그가 얼마나 빨리 배우는지에 놀랐다.
+be different from|~와 다르다|not the same as something|v|1|City life is very different from country life.|도시 생활은 시골 생활과 매우 다르다.
+be absent from|~에 결석하다|not present at a place|v|1|He was absent from school because of a cold.|그는 감기 때문에 학교에 결석했다.
+be late for|~에 늦다|to arrive after the expected time|v|1|Hurry up, or we'll be late for the movie.|서둘러, 안 그러면 영화에 늦을 거야.
+be ready for|~할 준비가 되다|prepared for something|v|1|Are you ready for the exam tomorrow?|내일 시험 준비됐니?
+be willing to|기꺼이 ~하다|happy or ready to do something|v|1|I'm willing to help if you need me.|필요하면 기꺼이 도울게.
+be busy with|~로 바쁘다|having a lot to do with something|v|1|She is busy with her homework.|그녀는 숙제로 바쁘다.
+be worried about|~을 걱정하다|anxious about something|v|1|I'm worried about the test results.|나는 시험 결과가 걱정된다.
+be excited about|~에 신이 나다|very happy and enthusiastic about something|v|1|The kids are excited about the trip.|아이들은 여행에 들떠 있다.
+be bored with|~에 지루해하다|tired and uninterested in something|v|1|He got bored with the game after an hour.|그는 한 시간 만에 그 게임에 싫증을 냈다.
+be married to|~와 결혼한 상태이다|to be the husband or wife of someone|v|1|She has been married to him for ten years.|그녀는 그와 결혼한 지 10년이 되었다.
+be popular with|~에게 인기가 있다|liked by many people in a group|v|1|This song is popular with teenagers.|이 노래는 십 대들에게 인기가 있다.
+be responsible to|~에게 책임을 지다, 보고하다|to have to report to someone in authority|v|3|The manager is responsible to the board.|그 관리자는 이사회에 책임을 진다.
+be at home in|~에 정통하다, 편안하다|comfortable or skilled in something|v|3|She is at home in both French and English.|그녀는 프랑스어와 영어 모두에 능통하다.
+be in favor of|~에 찬성하다|supporting an idea or plan|v|2|Most people are in favor of the new park.|대부분의 사람들이 새 공원에 찬성한다.
+be on good terms with|~와 사이가 좋다|having a friendly relationship with someone|v|2|I'm on good terms with my neighbors.|나는 이웃들과 사이가 좋다.
+be out of order|고장 나다|not working properly|v|1|The elevator is out of order again.|엘리베이터가 또 고장 났다.
+be at odds with|~와 상충하다, 사이가 나쁘다|in disagreement with someone or something|v|3|His words are at odds with his actions.|그의 말은 행동과 맞지 않는다.
+be cut out for|~에 적임이다, 적성에 맞다|naturally suited for a job or activity|v|3|I'm not cut out for working in an office.|나는 사무실 일이 적성에 맞지 않는다.
+be on the verge of|막 ~하려는 참이다, ~직전이다|very close to doing or experiencing something|v|3|The species is on the verge of extinction.|그 종은 멸종 직전에 있다.
+be in the habit of|~하는 습관이 있다|to do something regularly|v|2|He is in the habit of reading before bed.|그는 자기 전에 책을 읽는 습관이 있다.
+be on a diet|다이어트 중이다|eating less to lose weight|v|1|No cake for me, thanks. I'm on a diet.|난 케이크 괜찮아. 다이어트 중이거든.
+be sick of|~에 질리다|bored or annoyed with something|v|1|I'm sick of eating instant noodles.|라면 먹는 것에 질렸다.
+be at a standstill|정체되다, 멈춰 서다|not moving or progressing|v|3|Traffic was at a standstill for an hour.|교통이 한 시간 동안 꼼짝도 하지 않았다.
+bear with|참다, 너그럽게 봐주다|to be patient with someone|v|2|Please bear with me for a moment.|잠시만 양해해 주세요.
+beat oneself up|자책하다|to blame oneself too much|v|2|Don't beat yourself up over one mistake.|실수 하나로 너무 자책하지 마.
+because of|~때문에|as a result of|p|1|The game was canceled because of rain.|비 때문에 경기가 취소됐다.
+before long|머지않아|soon|a|1|Before long, she was speaking fluent Spanish.|머지않아 그녀는 스페인어를 유창하게 했다.
+believe in|~의 존재를 믿다, ~을 신뢰하다|to be sure something exists or is good|v|1|I believe in hard work and honesty.|나는 노력과 정직의 가치를 믿는다.
+better off|형편이 더 나은|in a better situation|j|2|You'd be better off taking the train.|기차를 타는 게 너한테 더 나을 거야.
+beyond question|의심할 여지 없이|certainly true|p|2|Her talent is beyond question.|그녀의 재능은 의심할 여지가 없다.
+bit by bit|조금씩|gradually; little by little|a|1|Bit by bit, the snow began to melt.|조금씩 눈이 녹기 시작했다.
+blow off steam|울분을 풀다, 스트레스를 발산하다|to release strong feelings through activity|v|2|I go running to blow off steam after work.|퇴근 후 스트레스를 풀려고 달리기를 한다.
+both A and B|A와 B 둘 다|not only one but also the other|c|1|She speaks both Korean and Japanese.|그녀는 한국어와 일본어를 둘 다 한다.
+break a leg|행운을 빌어 (공연 전)|good luck (said before a performance)|i|2|Break a leg at your audition tonight!|오늘 밤 오디션 잘 봐!
+break one's promise|약속을 어기다|to fail to do what one promised|v|1|He never breaks his promises.|그는 절대 약속을 어기지 않는다.
+break the news|(나쁜) 소식을 전하다|to tell someone important, often bad, news|v|2|I didn't know how to break the news to her.|그녀에게 그 소식을 어떻게 전해야 할지 몰랐다.
+bring in|들여오다, 도입하다, 벌어들이다|to introduce something new; to earn money|v|2|The company brought in new safety rules.|회사는 새 안전 규칙을 도입했다.
+bring out|드러내다, 출시하다|to make a quality obvious; to release a product|v|2|The crisis brought out the best in people.|위기는 사람들의 가장 좋은 면을 끌어냈다.
+bring up|(아이를) 기르다, (화제를) 꺼내다|to raise a child; to mention a subject|v|1|She was brought up by her grandparents.|그녀는 조부모님 손에 자랐다.
+bring to light|밝혀내다, 폭로하다|to make something known|v|3|The investigation brought new facts to light.|조사로 새로운 사실들이 밝혀졌다.
+brush up on|(실력을) 다시 다듬다|to improve a skill one used to have|v|2|I need to brush up on my French before the trip.|여행 전에 프랑스어를 다시 공부해야 한다.
+build up|쌓아 올리다, 강화하다|to increase or develop gradually|v|2|Regular exercise builds up your strength.|규칙적인 운동은 체력을 키워 준다.
+burn out|녹초가 되다, 다 타 버리다|to become exhausted from too much work|v|2|If you work every weekend, you'll burn out.|주말마다 일하면 번아웃이 올 거야.
+burst into|갑자기 ~하기 시작하다|to suddenly start doing something|v|2|She burst into tears when she heard the news.|그녀는 소식을 듣고 울음을 터뜨렸다.
+by accident|우연히|by chance; not on purpose|a|1|I met my old teacher by accident.|나는 우연히 옛 선생님을 만났다.
+by all means|물론이죠, 반드시|certainly; of course|a|2|"Can I borrow this?" "By all means."|"이거 빌려도 돼?" "물론이지."
+by and large|대체로|on the whole; generally|a|3|By and large, the plan was successful.|대체로 그 계획은 성공적이었다.
+by chance|우연히|accidentally; without planning|a|1|We found the café by chance.|우리는 우연히 그 카페를 발견했다.
+by far|단연코, 훨씬|by a great amount|a|2|This is by far the best pizza in town.|이건 단연코 이 동네 최고의 피자다.
+by heart|암기하여|from memory|a|1|She learned the poem by heart.|그녀는 그 시를 외웠다.
+by means of|~에 의하여, ~을 써서|by using something|p|3|They crossed the river by means of a rope bridge.|그들은 밧줄 다리를 이용해 강을 건넜다.
+by mistake|실수로|accidentally; in error|a|1|I took your umbrella by mistake.|실수로 네 우산을 가져갔어.
+by no means|결코 ~이 아닌|not at all|a|2|The task is by no means easy.|그 일은 결코 쉽지 않다.
+by oneself|혼자서|alone; without help|a|1|He fixed the bike by himself.|그는 혼자서 자전거를 고쳤다.
+by the way|그런데|used to introduce a new topic|a|1|By the way, did you call your mom?|그런데 엄마한테 전화했어?
+by virtue of|~덕분에, ~에 의해|because of|p|3|She got the job by virtue of her experience.|그녀는 경력 덕분에 그 일자리를 얻었다.
+by way of|~을 거쳐, ~으로서|through a place; as a form of|p|3|We flew to Paris by way of Dubai.|우리는 두바이를 경유해 파리로 날아갔다.
+call for|요구하다, 필요로 하다|to need or demand something|v|2|This situation calls for quick action.|이 상황은 신속한 조치를 필요로 한다.
+call in sick|병가를 내다|to phone work to say you are ill|v|2|She called in sick this morning.|그녀는 오늘 아침 병가를 냈다.
+call it a day|오늘은 그만하다|to stop working for the day|i|1|It's late. Let's call it a day.|늦었다. 오늘은 여기까지 하자.
+call off|취소하다|to cancel an event|v|1|The match was called off due to snow.|눈 때문에 경기가 취소됐다.
+call on|방문하다, 요청하다|to visit briefly; to ask someone to do something|v|2|The teacher called on me to answer.|선생님은 나에게 대답하라고 하셨다.
+calm down|진정하다|to become quiet and relaxed|v|1|Calm down and tell me what happened.|진정하고 무슨 일인지 말해 봐.
+care about|~에 관심을 갖다, 신경 쓰다|to think something is important|v|1|He doesn't care about what others think.|그는 다른 사람들 생각을 신경 쓰지 않는다.
+care for|돌보다, 좋아하다|to look after; to like|v|2|She cares for her sick father.|그녀는 아픈 아버지를 돌본다.
+carry on|계속하다|to continue doing something|v|1|Carry on with your work. I'll wait.|하던 일 계속해. 기다릴게.
+carry out|수행하다, 실행하다|to do a task or plan|v|2|The scientists carried out a series of tests.|과학자들은 일련의 실험을 수행했다.
+catch on|유행하다, 이해하다|to become popular; to understand|v|2|The new dance quickly caught on.|그 새 춤은 금방 유행했다.
+catch up with|따라잡다|to reach the same level as someone|v|1|Go ahead. I'll catch up with you later.|먼저 가. 나중에 따라갈게.
+change one's mind|마음을 바꾸다|to decide differently|v|1|I was going to stay, but I changed my mind.|머물려고 했지만 마음을 바꿨다.
+cheer up|기운을 내다|to become happier|v|1|Cheer up! It's not the end of the world.|기운 내! 세상이 끝난 것도 아니잖아.
+check in|투숙 수속을 하다, 탑승 수속을 하다|to register at a hotel or airport|v|1|We checked in at the hotel around noon.|우리는 정오쯤 호텔에 체크인했다.
+check out|확인하다, 퇴실하다|to look at something; to leave a hotel|v|1|Check out this new app.|이 새 앱 한번 봐 봐.
+chip in|(돈을) 조금씩 내다, 거들다|to contribute money or help|v|2|We all chipped in to buy her a gift.|우리 모두 돈을 보태 그녀에게 선물을 샀다.
+clean up|청소하다|to make a place clean and tidy|v|1|Let's clean up the kitchen after dinner.|저녁 먹고 부엌을 치우자.
+clear up|(날씨가) 개다, 해결하다|to become sunny; to explain or solve|v|2|I hope the weather clears up by noon.|정오까지 날씨가 갰으면 좋겠다.
+close down|폐업하다, 폐쇄하다|to stop operating permanently|v|2|The old cinema closed down last year.|그 오래된 극장은 작년에 문을 닫았다.
+come about|일어나다, 생기다|to happen|v|3|How did this problem come about?|이 문제가 어떻게 생긴 거야?
+come across|우연히 마주치다, (인상을) 주다|to find by chance; to seem|v|2|I came across an old photo in the drawer.|서랍에서 우연히 오래된 사진을 발견했다.
+come along|함께 가다, 진척되다|to go with someone; to make progress|v|1|How is your project coming along?|프로젝트는 잘 진행되고 있어?
+come by|들르다, 얻다|to visit briefly; to obtain|v|2|Good jobs are hard to come by these days.|요즘은 좋은 일자리를 구하기 어렵다.
+come down with|(병에) 걸리다|to become ill with something|v|2|I think I'm coming down with a cold.|감기에 걸리려는 것 같아.
+come into effect|시행되다|to start to apply officially|v|3|The new law comes into effect next month.|새 법은 다음 달부터 시행된다.
+come out|나오다, 출시되다, 밝혀지다|to appear; to be published; to become known|v|1|Her new album comes out next week.|그녀의 새 앨범이 다음 주에 나온다.
+come to|(합계가) ~이 되다, 의식을 되찾다|to total; to become conscious again|v|2|The bill came to fifty dollars.|계산서는 50달러가 나왔다.
+come to an end|끝나다|to finish|v|1|All good things must come to an end.|모든 좋은 일에는 끝이 있다.
+come true|실현되다|to happen as hoped|v|1|Her dream of becoming a pilot came true.|조종사가 되겠다는 그녀의 꿈이 이루어졌다.
+come up with|생각해 내다|to think of an idea or plan|v|1|She came up with a great idea for the party.|그녀가 파티를 위한 멋진 아이디어를 냈다.
+compare A with B|A를 B와 비교하다|to examine how things are similar or different|v|1|Don't compare yourself with others.|너 자신을 다른 사람과 비교하지 마.
+compensate for|보상하다, 상쇄하다|to make up for a loss or problem|v|3|Nothing can compensate for lost time.|잃어버린 시간은 어떤 것으로도 보상할 수 없다.
+complain about|~에 대해 불평하다|to say you are unhappy about something|v|1|He always complains about the food.|그는 항상 음식에 대해 불평한다.
+comply with|(규칙 등을) 따르다|to obey a rule or request|v|3|All products must comply with safety standards.|모든 제품은 안전 기준을 따라야 한다.
+concentrate on|~에 집중하다|to give all your attention to something|v|1|I can't concentrate on my work with this noise.|이 소음 때문에 일에 집중할 수가 없다.
+consist of|~로 구성되다|to be made of parts|v|2|The team consists of five engineers.|그 팀은 다섯 명의 엔지니어로 구성되어 있다.
+contribute to|~에 기여하다, ~의 원인이 되다|to help cause or achieve something|v|2|Stress can contribute to health problems.|스트레스는 건강 문제의 원인이 될 수 있다.
+cope with|대처하다, 감당하다|to deal successfully with a difficult situation|v|2|How do you cope with stress at work?|직장에서 스트레스에 어떻게 대처하니?
+count on|~에 의지하다, 기대하다|to depend on someone|v|1|You can always count on me.|넌 언제든 나를 믿어도 돼.
+cross one's mind|문득 떠오르다|to come into someone's thoughts|v|2|It never crossed my mind that she might be lying.|그녀가 거짓말을 할 수도 있다는 생각은 전혀 못 했다.
+cut back on|줄이다|to reduce the amount of something|v|2|I'm trying to cut back on sugar.|설탕을 줄이려고 노력 중이다.
+cut down on|줄이다|to use or do less of something|v|1|You should cut down on coffee.|커피를 좀 줄이는 게 좋겠어.
+cut in|끼어들다, 말을 자르다|to interrupt someone speaking|v|2|Sorry to cut in, but we're out of time.|끼어들어서 미안하지만 시간이 다 됐어요.
+cut off|잘라 내다, 끊다, 차단하다|to stop a supply; to isolate|v|2|The storm cut off power to the village.|폭풍으로 마을에 전기가 끊겼다.
