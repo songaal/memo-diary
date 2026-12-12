@@ -1,22 +1,23 @@
 // Pllay for Mac — Electron shell around the web app (https://memo-diary.kappy.app).
 // Same account and data as the web; adds a Mac window/menu, Google sign-in through the browser (pllay:// handoff),
-// and can run the terminal-AI server (server.py → Devin or Claude) while the app is open.
+// and runs the terminal AI (devin -p / claude -p) directly — the browser needs server.py for that, the app does not.
 const { app, BrowserWindow, Menu, shell, ipcMain, nativeTheme, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const http = require('http');
 const crypto = require('crypto');
-const { spawn, execFile } = require('child_process');
+const { execFile } = require('child_process');
 
 const APP_URL = (process.env.PLLAY_URL || 'https://memo-diary.kappy.app').replace(/\/+$/, '');
 const ORIGIN = new URL(APP_URL).origin;
 const PROTOCOL = 'pllay';
-const AI_PORT = 8765;
 
 // ---------- config (userData/config.json) ----------
 const CONFIG_FILE = () => path.join(app.getPath('userData'), 'config.json');
-let config = { bounds: null, maximized: false, ai: { run: false, engine: 'devin' } };
-function loadConfig() { try { config = { ...config, ...JSON.parse(fs.readFileSync(CONFIG_FILE(), 'utf8')) }; } catch {} }
+let config = { bounds: null, maximized: false, ai: { engine: 'claude' } };
+function loadConfig() {
+  try { config = { ...config, ...JSON.parse(fs.readFileSync(CONFIG_FILE(), 'utf8')) }; } catch {}
+  if (!config.ai || !['devin', 'claude'].includes(config.ai.engine)) config.ai = { engine: 'claude' };
+}
 function saveConfig() { try { fs.writeFileSync(CONFIG_FILE(), JSON.stringify(config, null, 2)); } catch {} }
 
 // ---------- single instance + pllay:// links ----------
@@ -89,20 +90,21 @@ function createWindow() {
   if (queuedUrl) { const u = queuedUrl; queuedUrl = null; win.webContents.once('did-finish-load', () => handleUrl(u)); }
 }
 
-// ---------- terminal AI server (server.py) ----------
-const serverPy = () => (app.isPackaged ? path.join(process.resourcesPath, 'server.py') : path.join(__dirname, '..', 'server.py'));
-const logFile = () => path.join(app.getPath('userData'), 'server.log');
-let aiProc = null, aiNote = 'Off', shellEnv = null;
+// ---------- terminal AI: run devin / claude directly (no server.py in the app) ----------
+// The web app calls window.pllayDesktop.ai({ body, engine, model }) with a Gemini-style request body;
+// we flatten it into one prompt, run `devin -p` or `claude -p` and hand back the text (same as server.py does).
+const ENGINES = {
+  devin: { label: 'Devin', exe: 'devin', args: ['-p'] },
+  claude: { label: 'Claude', exe: 'claude', args: ['-p', '--output-format', 'text'] },
+};
+const DEFAULT_MODEL = { claude: 'haiku', devin: '' }; // when no model is set in Settings → AI
+const MODEL_OK = /^[\w.:/@[\]-]{1,80}$/;
+const AI_TIMEOUT = 180000;
+const logFile = () => path.join(app.getPath('userData'), 'ai.log');
+let shellEnv = null, aiBusy = 0, aiLast = '';
 
-function health() {
-  return new Promise((resolve) => {
-    const req = http.get({ host: '127.0.0.1', port: AI_PORT, path: '/health', timeout: 800 }, (res) => {
-      let d = ''; res.on('data', (c) => { d += c; }); res.on('end', () => { try { resolve(JSON.parse(d)); } catch { resolve(null); } });
-    });
-    req.on('error', () => resolve(null)); req.on('timeout', () => { req.destroy(); resolve(null); });
-  });
-}
-// Apps opened from Finder get a bare PATH, so read the login shell's environment once (finds devin / claude / python3).
+function aiLog(line) { try { fs.appendFileSync(logFile(), `${new Date().toISOString().slice(11, 19)} ${line}\n`); } catch {} }
+// Apps opened from Finder get a bare PATH, so read the login shell's environment once (finds devin / claude).
 function loginEnv() {
   if (shellEnv || process.platform === 'win32') return Promise.resolve(shellEnv || process.env);
   const sh = process.env.SHELL || '/bin/zsh', mark = '__PLLAY_ENV__';
@@ -111,32 +113,95 @@ function loginEnv() {
       const env = { ...process.env };
       const part = String(out || '').split(mark)[1];
       if (part) for (const line of part.split('\n')) { const i = line.indexOf('='); if (i > 0) env[line.slice(0, i)] = line.slice(i + 1); }
-      env.PATH = [env.PATH, '/opt/homebrew/bin', '/usr/local/bin', path.join(app.getPath('home'), '.local/bin')].filter(Boolean).join(':');
+      env.PATH = [env.PATH, process.env.PATH, '/opt/homebrew/bin', '/usr/local/bin', path.join(app.getPath('home'), '.local/bin')].filter(Boolean).join(path.delimiter);
       shellEnv = env; resolve(env);
     });
   });
 }
-async function startServer() {
-  if (aiProc) return;
-  const h = await health();
-  if (h) { aiNote = `Already running (${h.engine || 'server.py'}) — not started by Pllay`; buildMenu(); return; }
+function findExe(name, env) {
+  for (const dir of String(env.PATH || '').split(path.delimiter)) {
+    if (!dir) continue;
+    const f = path.join(dir, name);
+    try { fs.accessSync(f, fs.constants.X_OK); if (fs.statSync(f).isFile()) return f; } catch {}
+  }
+  return null;
+}
+async function installed() {
   const env = await loginEnv();
-  const py = process.platform === 'win32' ? 'python' : 'python3';
-  const log = fs.createWriteStream(logFile(), { flags: 'w' });
-  log.write(`$ ${py} server.py --engine ${config.ai.engine}\n`);
-  aiProc = spawn(py, [serverPy(), '--engine', config.ai.engine, '--port', String(AI_PORT), '--exit-with', String(process.pid)], { env, stdio: ['ignore', 'pipe', 'pipe'] });
-  aiNote = `Running · ${config.ai.engine === 'claude' ? 'Claude' : 'Devin'}`;
-  aiProc.stdout.pipe(log); aiProc.stderr.pipe(log);
-  aiProc.on('error', (e) => { log.write('\n' + e.message + '\n'); aiNote = 'Could not start: ' + e.message; });
-  aiProc.on('exit', (code) => { aiProc = null; if (config.ai.run && code) aiNote = `Stopped (exit ${code}) — see the server log`; buildMenu(); });
-  buildMenu();
+  return Object.fromEntries(Object.entries(ENGINES).map(([k, e]) => [k, !!findExe(e.exe, env)]));
 }
-function stopServer() { if (aiProc) { aiProc.removeAllListeners('exit'); aiProc.kill(); aiProc = null; } aiNote = 'Off'; }
-function setAi(patch) {
-  config.ai = { ...config.ai, ...patch }; saveConfig();
-  stopServer();
-  if (config.ai.run) startServer(); else buildMenu();
+
+const ANSI = /\x1b\[[0-9;?]*[ -/]*[@-~]/g;
+function flattenPrompt(req) { // Gemini generateContent body → one plain-text prompt (port of server.py)
+  const out = [], text = (parts) => (parts || []).map((p) => (p && p.text) || '').join('\n').trim();
+  const si = req.systemInstruction || req.system_instruction;
+  if (si && text(si.parts)) out.push('[Instructions]\n' + text(si.parts));
+  const contents = req.contents || [];
+  for (const c of contents) { const t = text(c.parts); if (t) out.push(contents.length > 1 ? `[${c.role || 'user'}]\n${t}` : t); }
+  const gc = req.generationConfig || req.generation_config || {};
+  const schema = gc.responseSchema || gc.responseJsonSchema;
+  if (gc.responseMimeType === 'application/json' || schema) {
+    let rule = 'Reply with ONLY one JSON object: no markdown fences, no extra text, do not run tools or edit files.';
+    if (schema) rule += '\nThe JSON must follow this schema:\n' + JSON.stringify(schema);
+    out.push(rule);
+  }
+  return out.join('\n\n');
 }
+function extractJson(raw) { // the JSON object inside CLI output (fences, logs or prose around it)
+  let t = raw.replace(ANSI, '').trim();
+  const m = t.match(/```(?:json)?\s*(\{[\s\S]*\})\s*```/); if (m) t = m[1];
+  for (let start = t.indexOf('{'); start !== -1; start = t.indexOf('{', start + 1)) {
+    let depth = 0, inStr = false, esc = false;
+    for (let i = start; i < t.length; i++) {
+      const ch = t[i];
+      if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; }
+      else if (ch === '"') inStr = true;
+      else if (ch === '{') depth++;
+      else if (ch === '}' && --depth === 0) { const cand = t.slice(start, i + 1); try { JSON.parse(cand); return cand; } catch { break; } }
+    }
+  }
+  return t;
+}
+function engineFor(req) {
+  let engine = req.engine && req.engine !== 'auto' ? req.engine : config.ai.engine;
+  if (!ENGINES[engine]) throw new Error(`Unknown engine "${engine}" (use devin or claude)`);
+  const model = (req.engine && req.engine !== 'auto' && req.model) || DEFAULT_MODEL[engine] || ''; // empty = haiku for Claude
+  if (model && !MODEL_OK.test(model)) throw new Error('Invalid model name');
+  return { engine, model, label: ENGINES[engine].label + (model ? ' · ' + model : '') };
+}
+async function runAi(req) {
+  const { engine, model, label } = engineFor(req);
+  const prompt = flattenPrompt(req.body || {});
+  if (!prompt) throw new Error('Empty prompt');
+  const env = await loginEnv(), e = ENGINES[engine], exe = findExe(e.exe, env);
+  if (!exe) throw new Error(`${e.label} is not installed on this Mac ('${e.exe}' not found in your shell PATH)`);
+  const args = [...e.args, ...(model ? ['--model', model] : []), prompt];
+  const cwd = fs.mkdtempSync(path.join(app.getPath('temp'), 'pllay-ai-')); // keep the CLI away from real files
+  const t0 = Date.now(); aiBusy++; aiLast = label; buildMenu();
+  aiLog(`→ ${label}  ${prompt.length} chars`);
+  try {
+    const out = await new Promise((resolve, reject) => {
+      execFile(exe, args, { cwd, env, timeout: AI_TIMEOUT, maxBuffer: 20 * 1024 * 1024, encoding: 'utf8' }, (err, stdout, stderr) => {
+        if (err && err.killed) return reject(new Error(`${label} took longer than ${AI_TIMEOUT / 1000}s`));
+        if (err && !String(stdout).trim()) return reject(new Error(String(stderr || err.message).trim().slice(-800)));
+        resolve(String(stdout).replace(ANSI, '').trim());
+      });
+    });
+    const gc = (req.body && req.body.generationConfig) || {};
+    const text = gc.responseMimeType === 'application/json' || gc.responseSchema ? extractJson(out) : out;
+    aiLog(`← ${text.length} chars in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+    return { text, label };
+  } catch (err) { aiLog('✗ ' + err.message); throw err; }
+  finally { aiBusy--; buildMenu(); fs.rm(cwd, { recursive: true, force: true }, () => {}); }
+}
+const fromApp = (e) => { try { return new URL(e.senderFrame.url).origin === ORIGIN; } catch { return false; } };
+ipcMain.handle('pllay:ai', (e, req) => { if (!fromApp(e)) throw new Error('Not allowed'); return runAi(req || {}); });
+ipcMain.handle('pllay:ai-info', async (e) => {
+  if (!fromApp(e)) throw new Error('Not allowed');
+  const d = config.ai.engine;
+  return { installed: await installed(), default: { engine: d, model: DEFAULT_MODEL[d] || '' }, engine: ENGINES[d].label + (DEFAULT_MODEL[d] ? ' · ' + DEFAULT_MODEL[d] : '') };
+});
+function setDefaultEngine(engine) { config.ai = { ...config.ai, engine }; saveConfig(); buildMenu(); if (win) win.webContents.send('pllay:ai-changed'); }
 
 // ---------- menu ----------
 function runInPage(js) { if (win) win.webContents.executeJavaScript(js).catch(() => {}); }
@@ -157,15 +222,14 @@ function buildMenu() {
       { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' },
     ] },
     { label: 'Terminal AI', submenu: [
-      { label: aiNote, enabled: false },
+      { label: aiBusy ? `Running ${aiLast}…` : aiLast ? `Last used: ${aiLast}` : 'Runs devin / claude directly — no server.py', enabled: false },
       { type: 'separator' },
-      { label: 'Run server.py while Pllay is open', type: 'checkbox', checked: !!config.ai.run, click: (i) => setAi({ run: i.checked }) },
-      { label: 'Default engine', enabled: false },
-      { label: '   Devin', type: 'radio', checked: config.ai.engine !== 'claude', click: () => setAi({ engine: 'devin' }) },
-      { label: '   Claude Code', type: 'radio', checked: config.ai.engine === 'claude', click: () => setAi({ engine: 'claude' }) },
+      { label: 'App default engine', enabled: false },
+      { label: '   Claude Code · haiku', type: 'radio', checked: config.ai.engine === 'claude', click: () => setDefaultEngine('claude') },
+      { label: '   Devin', type: 'radio', checked: config.ai.engine === 'devin', click: () => setDefaultEngine('devin') },
       { type: 'separator' },
-      { label: 'Show Server Log', click: () => shell.openPath(logFile()) },
-      { label: 'Engine & model per request: Settings → AI', enabled: false },
+      { label: 'Show AI Log', click: () => { if (!fs.existsSync(logFile())) aiLog('(log started)'); shell.openPath(logFile()); } },
+      { label: 'Pick engine & model: Settings → AI', enabled: false },
     ] },
     { role: 'windowMenu' },
     { role: 'help', submenu: [{ label: 'Open Pllay in Browser', click: () => shell.openExternal(APP_URL) }] },
@@ -178,9 +242,7 @@ app.whenReady().then(() => {
   loadConfig();
   buildMenu();
   createWindow();
-  if (config.ai.run) startServer();
   app.on('activate', () => { if (!win) createWindow(); });
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { saveConfig(); stopServer(); });
-for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, () => { stopServer(); app.quit(); });
+app.on('before-quit', () => { saveConfig(); });

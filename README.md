@@ -50,4 +50,4 @@ node dev/server.mjs          # http://localhost:8787, SQLite stand-in for D1, "�
 
 ## Mac app
 
-`desktop/` wraps the web app in an Electron Mac app: same account and data, Google sign-in through the browser, and a menu that runs `server.py` (Devin / Claude) while the app is open. Build the .dmg from GitHub Actions (*Desktop (macOS)* → Run workflow), or on a Mac with `cd desktop && npm install && npm run dist`. See [desktop/README.md](desktop/README.md).
+`desktop/` wraps the web app in an Electron Mac app: same account and data, Google sign-in through the browser, and it runs `claude -p` / `devin -p` itself, so the app needs no `server.py`. Build the .dmg from GitHub Actions (*Desktop (macOS)* → Run workflow), or on a Mac with `cd desktop && npm install && npm run dist`. See [desktop/README.md](desktop/README.md).

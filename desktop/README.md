@@ -5,7 +5,11 @@ The Mac app opens the same web app (https://memo-diary.kappy.app), so notes, set
 What the app adds:
 - A real Mac window and menu bar: ⌘N new note, ⌘, Settings, the Edit menu (copy/paste), zoom, full screen. Window size and position are remembered.
 - **Google sign-in through your browser.** Google blocks its sign-in popup inside apps, so *Sign in with Google in your browser* opens your default browser. After you sign in there, click **Open Pllay app** and the app signs in with a one-time code (`pllay://auth`, valid once for 2 minutes). Authy sign-in also works directly in the app.
-- **Terminal AI menu.** *Run server.py while Pllay is open* starts the bundled `server.py` with Devin or Claude Code and stops it when the app quits. The app reads your login shell's PATH, so `devin`, `claude` and `python3` are found as in Terminal. Log: Terminal AI → Show Server Log. If you already run `server.py` yourself, the app leaves it alone. The engine and model for each request are still chosen in Settings → AI.
+- **Terminal AI without server.py.** The app runs `claude -p` / `devin -p` itself: no python, no port, no `--allow-origin`. It reads your login shell's PATH, so the same `claude` / `devin` as in Terminal are found.
+  - Settings → AI → Terminal AI: **App default** / Devin / Claude, plus a model. With an empty model, Claude uses **haiku**.
+  - Menu bar **Terminal AI**: what *App default* means (Claude Code · haiku or Devin), what ran last, and **Show AI Log**.
+  - Each run goes in an empty temp folder, with no shell in between; only `devin` and `claude` can be run.
+  - The browser and the iPhone still need `server.py` (a web page can't run commands); the app doesn't.
 - An offline screen with *Try again* when the server can't be reached.
 
 ## Install
@@ -29,8 +33,8 @@ What the app adds:
 
 ## Files
 ```
-main.js           window, menu, pllay:// handling, server.py runner (userData/config.json, server.log)
-preload.js        window.pllayDesktop → { openLogin, onAuth, retry } for the web app
+main.js           window, menu, pllay:// handling, terminal AI runner (`pllay:ai` IPC; userData/config.json, ai.log)
+preload.js        window.pllayDesktop → { openLogin, onAuth, retry, ai, aiInfo, onAiChanged } for the web app
 offline.html      shown when the site can't be loaded
 build/icon.png    1024px app icon (electron-builder makes the .icns)
 scripts/adhoc-sign.js  ad-hoc codesign after packing (Apple Silicon needs a signature)

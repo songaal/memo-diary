@@ -6,4 +6,7 @@ contextBridge.exposeInMainWorld('pllayDesktop', {
   openLogin: () => ipcRenderer.invoke('pllay:open-login'),        // Google sign-in in the default browser
   onAuth: (cb) => ipcRenderer.on('pllay:auth', (_e, code) => cb(code)), // one-time code back from pllay://auth
   retry: () => ipcRenderer.invoke('pllay:retry'),                 // offline page → reload the app
+  ai: (req) => ipcRenderer.invoke('pllay:ai', req),               // { body (Gemini request), engine, model } → { text, label }
+  aiInfo: () => ipcRenderer.invoke('pllay:ai-info'),              // { installed: {devin, claude}, default, engine }
+  onAiChanged: (cb) => ipcRenderer.on('pllay:ai-changed', () => cb()),
 });
