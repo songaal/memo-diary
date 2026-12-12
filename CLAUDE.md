@@ -5,7 +5,7 @@ App name shown to users is **Pllay** (renamed from Memo Diary in v1.5.0). Repo, 
 Version is `VERSION` / `VERSION_DATE` at the top of the script in `public/index.html` (shown in Settings and the sidebar footer).
 Patch = fix/tweak, minor = new feature. Update the date (YYYY/MM/DD) each time.
 
-**Current: v1.9.1 — 2026/12/12**
+**Current: v1.9.2 — 2026/12/12**
 
 ## Code map
 ```
