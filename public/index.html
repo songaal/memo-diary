@@ -596,7 +596,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.9.0', VERSION_DATE = '2026/12/12';
+const VERSION = 'v1.9.1', VERSION_DATE = '2026/12/12';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -1925,7 +1925,7 @@ function openSettings() {
         : engine === 'claude' ? 'Claude Code model alias or full name — <b>sonnet</b>, <b>opus</b>, <b>haiku</b>. Empty = Claude Code default.'
         : 'Passed to Devin as <code>--model</code>. Empty = Devin default.';
       const m = read().localModel;
-      q('#stCmd').textContent = 'python3 server.py' + (auto ? '' : ' --engine ' + engine + (m ? ' --model ' + m : ''));
+      q('#stCmd').textContent = 'python3 server.py' + (auto ? '' : ' --engine ' + engine + (m ? ' --model ' + m : '')) + ' --allow-origin "*"';
       if (h.installed && !auto && h.installed[engine] === false) { const lm = q('#stLocalMsg'); lm.textContent = `⚠ ${LOCAL_ENGINES[engine]} is not installed on the server's computer.`; lm.style.color = 'var(--warn)'; }
     };
     q('#stEngine').onclick = (e) => { const b = e.target.closest('button[data-e]'); if (!b) return; engine = b.dataset.e; d.querySelectorAll('#stEngine button').forEach((x) => x.classList.toggle('on', x === b)); syncEngine(); change({ type: 'change' }); };
