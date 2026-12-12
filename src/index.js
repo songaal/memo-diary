@@ -18,7 +18,7 @@
 // DELETE /api/lists/:id              → deletes the list and its notes
 // PUT    /api/settings   { settings } → stores the settings object
 // GET    /api/expressions        → { items, updated }  (the user's imported idioms; built-ins are /expressions.json)
-// PUT    /api/expressions { items } → replaces the imported list (key = idiom)
+// PUT    /api/expressions { items } → replaces the imported list (key = idiom; optional more_example: [{example, example_ko}] = saved AI examples)
 //
 // Auth: "Authorization: Bearer <session>". Tables are created on first use (no migration step).
 
@@ -189,6 +189,11 @@ function cleanExpressions(items) {
     const o = {};
     for (const [k, max] of Object.entries(EXP_FIELDS)) if (it[k] != null && it[k] !== '') o[k] = String(it[k]).trim().slice(0, max);
     const lv = Number(it.level); if (lv >= 1 && lv <= 3) o.level = Math.round(lv);
+    if (Array.isArray(it.more_example)) { // optional: [{ example, example_ko }]
+      const m = it.more_example.filter((x) => x && typeof x.example === 'string' && x.example.trim()).slice(-30)
+        .map((x) => ({ example: x.example.trim().slice(0, 600), example_ko: String(x.example_ko || '').trim().slice(0, 600) }));
+      if (m.length) o.more_example = m;
+    }
     map.set(o.idiom.toLowerCase().replace(/\s+/g, ' '), o);
   }
   return [...map.values()];

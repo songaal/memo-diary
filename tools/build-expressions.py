@@ -7,7 +7,7 @@ Sources (in tools/expressions/):
           cat: v=verb phrase p=prepositional phrase a=adverbial phrase c=conjunctional phrase
                j=adjective phrase n=noun phrase i=idiom
 The idiom (lower-cased, trimmed) is the key; the first source wins (json files are read first).
-Output: compact rows [idiom, meaning_ko, meaning_en, category, level, example, example_ko].
+Output: compact rows [idiom, meaning_ko, meaning_en, category, level, example, example_ko, ([[more_example, ko], …] optional)].
 Usage: python3 tools/build-expressions.py
 """
 import json, pathlib, re, sys
@@ -27,7 +27,8 @@ def add(it, where):
     if k in seen: dups.append(f'{where}: {it["idiom"]}'); return
     seen.add(k)
     rows.append([it['idiom'].strip(), it.get('meaning_ko', ''), it.get('meaning_en', ''), it.get('category', ''),
-                 int(it.get('level') or 0), it.get('example', ''), it.get('example_ko', '')])
+                 int(it.get('level') or 0), it.get('example', ''), it.get('example_ko', '')]
+                + ([[[m.get('example', ''), m.get('example_ko', '')] for m in it['more_example'] if m.get('example')]] if it.get('more_example') else []))
 
 for f in sorted(SRC.glob('*.json')):
     for it in json.loads(f.read_text())['items']: add(it, f.name)
