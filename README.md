@@ -14,9 +14,15 @@ English memo & journal web app (formerly Memo Diary) — live in **memo-diary.ka
 ## AI: local server first, Gemini as fallback
 
 ```bash
-python3 server.py                 # http://127.0.0.1:8765 → runs `devin -p "<prompt>"`
-python3 server.py --cmd "devin -p" --port 8765 --timeout 180
+python3 server.py                                  # http://127.0.0.1:8765 → Devin (`devin -p "<prompt>"`)
+python3 server.py --engine claude                  # Claude Code (`claude -p "<prompt>"`)
+python3 server.py --engine claude --model sonnet   # pick a model (sonnet / opus / haiku …)
+python3 server.py --engine devin --model <name>
+python3 server.py --lock                           # ignore the engine/model chosen in the app
+python3 server.py --port 8765 --timeout 180
 ```
+
+One engine runs per request. Settings → AI → Terminal AI picks **Server default** (the `--engine`/`--model` above), **Devin** or **Claude**, plus a model; `/health` reports which CLIs are installed.
 
 `server.py` speaks the Gemini API format (`POST /v1beta/models/{model}:generateContent`, `GET /health`), so the app sends the same request to either.
 If the server is off or fails, the app calls Gemini directly with the key in **Settings**. Standard library only, Python 3.8+.

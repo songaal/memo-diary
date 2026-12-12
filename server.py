@@ -3,14 +3,21 @@
 
 Accepts the same request format as the Gemini API
     POST /v1beta/models/{model}:generateContent
-and answers it by running a command-line AI (default: `devin -p "<prompt>"`),
-returning a Gemini-style response. The web app tries this server first and
-falls back to the Gemini API when it is not running.
+and answers it by running a terminal AI CLI — Devin (`devin -p`) or Claude Code
+(`claude -p`) — returning a Gemini-style response. The web app tries this server
+first and falls back to the Gemini API when it is not running.
 
-    python3 server.py                       # http://127.0.0.1:8765
+    python3 server.py                              # Devin, http://127.0.0.1:8765
+    python3 server.py --engine claude              # Claude Code instead of Devin
+    python3 server.py --engine claude --model sonnet
+    python3 server.py --engine devin --model <name>
+    python3 server.py --lock                       # ignore the engine/model chosen in the app's Settings
     python3 server.py --port 9000
-    python3 server.py --cmd "devin -p"      # command; the prompt is appended as the last argument
-    python3 server.py --allow-origin "*"    # allow any web page (default: kappy.app + localhost)
+    python3 server.py --cmd "my-ai --print"        # any other CLI; the prompt is appended as the last argument
+    python3 server.py --allow-origin "*"           # allow any web page (default: kappy.app + localhost)
+
+Only one engine runs per request. The app's Settings can pick Devin or Claude
+(and a model) per request; "Server default" uses the --engine/--model given here.
 
 Only the Python standard library is used.
 """
@@ -19,6 +26,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,6 +34,12 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DEFAULT_ORIGINS = ["https://memo-diary.kappy.app", "https://memo-diary.songaal.workers.dev"]
+# terminal AI engines: base command (prompt appended last) and the flag that picks a model
+ENGINES = {
+    "devin": {"label": "Devin", "cmd": "devin -p", "model_flag": "--model"},
+    "claude": {"label": "Claude Code", "cmd": "claude -p --output-format text", "model_flag": "--model"},
+}
+MODEL_OK = re.compile(r"^[\w.:/@\[\]-]{1,80}$")
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 
 ARGS = None
@@ -98,8 +112,49 @@ def extract_json(text: str) -> str:
     return t
 
 
-def run_cli(prompt: str) -> str:
-    cmd = shlex.split(ARGS.cmd) + [prompt]
+def installed(exe: str) -> bool:
+    return shutil.which(exe) is not None or os.path.exists(exe)
+
+
+def engine_cmd(engine: str, model: str) -> list:
+    """Command line for one request (without the prompt)."""
+    if ARGS.cmd:  # custom command: engine/model choices do not apply
+        return shlex.split(ARGS.cmd)
+    e = ENGINES[engine]
+    cmd = shlex.split(ARGS.engine_cmd.get(engine) or e["cmd"])
+    if model:
+        cmd += [e["model_flag"], model]
+    return cmd
+
+
+def describe(engine: str, model: str) -> str:
+    if ARGS.cmd:
+        return ARGS.cmd
+    return ENGINES[engine]["label"] + (f" · {model}" if model else "")
+
+
+def pick(headers) -> tuple:
+    """Engine + model for a request: the app's choice (X-Memo-Engine / X-Memo-Model) unless --lock."""
+    engine, model = ARGS.engine, ARGS.model
+    if ARGS.lock or ARGS.cmd:
+        return engine, model
+    want = (headers.get("X-Memo-Engine") or "").strip().lower()
+    if want and want != "auto":
+        if want not in ENGINES:
+            raise ValueError(f"Unknown engine '{want}' (use devin or claude)")
+        if want != engine:
+            model = ""  # the startup model belongs to the startup engine
+        engine = want
+    m = (headers.get("X-Memo-Model") or "").strip()
+    if m:
+        if not MODEL_OK.match(m):
+            raise ValueError("Invalid model name: " + m[:80])
+        model = m
+    return engine, model
+
+
+def run_cli(prompt: str, engine: str, model: str) -> str:
+    cmd = engine_cmd(engine, model) + [prompt]
     with tempfile.TemporaryDirectory(prefix="memo-ai-") as cwd:  # keep the CLI away from real files
         p = subprocess.run(cmd, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True,
                            text=True, encoding="utf-8", errors="replace", timeout=ARGS.timeout)
@@ -109,7 +164,7 @@ def run_cli(prompt: str) -> str:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "MemoDiaryAI/1.0"
+    server_version = "PllayAI/1.1"
 
     def log_message(self, fmt, *a):
         pass
@@ -130,7 +185,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "content-type, x-goog-api-key, authorization")
+        self.send_header("Access-Control-Allow-Headers", "content-type, x-goog-api-key, authorization, x-memo-engine, x-memo-model")
         self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Access-Control-Max-Age", "600")
 
@@ -160,9 +215,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(403, "Origin not allowed: " + str(origin))
         path = self.path.split("?")[0]
         if path in ("/", "/health"):
-            return self.send_json(200, {"ok": True, "engine": ARGS.cmd}, origin)
+            return self.send_json(200, {
+                "ok": True, "engine": describe(ARGS.engine, ARGS.model),
+                "default": {"engine": ARGS.engine, "model": ARGS.model}, "locked": bool(ARGS.lock or ARGS.cmd),
+                "installed": {k: installed(shlex.split(ARGS.engine_cmd.get(k) or v["cmd"])[0]) for k, v in ENGINES.items()},
+            }, origin)
         if path == "/v1beta/models":
-            return self.send_json(200, {"models": [{"name": "models/local-cli", "displayName": ARGS.cmd,
+            return self.send_json(200, {"models": [{"name": "models/local-cli", "displayName": describe(ARGS.engine, ARGS.model),
                                                     "supportedGenerationMethods": ["generateContent"]}]}, origin)
         self.error(404, "Not found", origin)
 
@@ -180,16 +239,24 @@ class Handler(BaseHTTPRequestHandler):
         prompt = flatten_prompt(req)
         if not prompt:
             return self.error(400, "Empty prompt", origin)
+        try:
+            engine, model = pick(self.headers)
+        except ValueError as e:
+            return self.error(400, str(e), origin)
+        exe = engine_cmd(engine, model)[0]
+        if not installed(exe):
+            return self.error(500, f"{describe(engine, '')} is not installed on this computer ('{exe}' not on PATH)", origin)
+        name = describe(engine, model)
         gc = req.get("generationConfig") or {}
         want_json = gc.get("responseMimeType") == "application/json" or bool(gc.get("responseSchema"))
         t0 = time.time()
-        log(f"→ {m.group(1)}  {len(prompt)} chars")
+        log(f"→ {name}  {len(prompt)} chars")
         try:
-            text = run_cli(prompt)
+            text = run_cli(prompt, engine, model)
         except subprocess.TimeoutExpired:
-            return self.error(504, f"'{ARGS.cmd}' took longer than {ARGS.timeout}s", origin)
+            return self.error(504, f"{name} took longer than {ARGS.timeout}s", origin)
         except FileNotFoundError:
-            return self.error(500, f"Command not found: {shlex.split(ARGS.cmd)[0]}", origin)
+            return self.error(500, f"Command not found: {exe}", origin)
         except Exception as e:  # noqa: BLE001
             log("✗", e)
             return self.error(500, str(e), origin)
@@ -198,7 +265,7 @@ class Handler(BaseHTTPRequestHandler):
         log(f"← {len(text)} chars in {time.time() - t0:.1f}s")
         self.send_json(200, {
             "candidates": [{"content": {"role": "model", "parts": [{"text": text}]}, "finishReason": "STOP", "index": 0}],
-            "modelVersion": "local:" + ARGS.cmd,
+            "modelVersion": "local:" + name,
         }, origin)
 
 
@@ -207,18 +274,30 @@ def main():
     ap = argparse.ArgumentParser(description="Gemini-compatible local AI server for Memo Diary")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=int(os.environ.get("MEMO_AI_PORT", 8765)))
-    ap.add_argument("--cmd", default=os.environ.get("MEMO_AI_CMD", "devin -p"),
-                    help='command to run; the prompt is added as the last argument (default: "devin -p")')
+    ap.add_argument("--engine", choices=list(ENGINES), default=os.environ.get("MEMO_AI_ENGINE", "devin"),
+                    help="terminal AI to run: devin or claude (default: devin)")
+    ap.add_argument("--model", default=os.environ.get("MEMO_AI_MODEL", ""),
+                    help="model for the engine, e.g. sonnet / opus / haiku for claude (default: the CLI's own default)")
+    ap.add_argument("--lock", action="store_true", help="always use --engine/--model, ignore the app's choice")
+    ap.add_argument("--devin-cmd", default="", help='override the Devin command (default: "devin -p")')
+    ap.add_argument("--claude-cmd", default="", help='override the Claude command (default: "claude -p --output-format text")')
+    ap.add_argument("--cmd", default=os.environ.get("MEMO_AI_CMD", ""),
+                    help="any other command instead of an engine; the prompt is added as the last argument")
     ap.add_argument("--timeout", type=int, default=180, help="seconds to wait for the command")
     ap.add_argument("--allow-origin", action="append", default=[],
                     help="web origin allowed to call this server (repeatable, '*' for any)")
     ARGS = ap.parse_args()
     ARGS.allow_origin = ARGS.allow_origin or DEFAULT_ORIGINS
-    exe = shlex.split(ARGS.cmd)[0]
-    if not any(os.access(os.path.join(d, exe), os.X_OK) for d in os.environ.get("PATH", "").split(os.pathsep)) and not os.path.exists(exe):
+    ARGS.engine_cmd = {"devin": ARGS.devin_cmd, "claude": ARGS.claude_cmd}
+    if ARGS.model and not MODEL_OK.match(ARGS.model):
+        ap.error("invalid --model")
+    exe = engine_cmd(ARGS.engine, ARGS.model)[0]
+    if not installed(exe):
         print(f"warning: '{exe}' not found on PATH — requests will fail until it is installed", file=sys.stderr)
     srv = ThreadingHTTPServer((ARGS.host, ARGS.port), Handler)
-    log(f"Memo Diary AI server on http://{ARGS.host}:{ARGS.port}  (cmd: {ARGS.cmd})")
+    found = ", ".join(v["label"] for k, v in ENGINES.items() if installed(shlex.split(ARGS.engine_cmd.get(k) or v["cmd"])[0])) or "none"
+    log(f"Pllay AI server on http://{ARGS.host}:{ARGS.port}  (default: {describe(ARGS.engine, ARGS.model)}{', locked' if ARGS.lock or ARGS.cmd else ''})")
+    log("installed engines:", found)
     log("allowed origins:", ", ".join(ARGS.allow_origin), "+ localhost")
     try:
         srv.serve_forever()

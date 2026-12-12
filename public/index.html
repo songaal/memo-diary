@@ -202,6 +202,10 @@ body.resizing iframe{pointer-events:none}
 #pop .sep{width:1px;height:1.25rem;background:var(--line);margin:0 2px}
 #pop .ask{height:1.75rem;padding:0 0.5625rem;border-radius:0.4375rem;font-size:0.7812rem;font-weight:600;color:var(--accent);background:var(--accent-bg);display:inline-flex;align-items:center;gap:0.3125rem}
 #pop .ask kbd{background:none;border:0;padding:0;font-size:0.6875rem;opacity:.75}
+#pop.dock{gap:0.625rem;padding:0.5rem 0.75rem;border-radius:1.25rem;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pop.dock .dot{width:1.875rem;height:1.875rem}
+#pop.dock .ask{height:2.125rem;padding:0 0.75rem;font-size:0.875rem}
+#pop.dock .ask kbd{display:none}
 
 /* ---------- AI panel ---------- */
 .aihead{height:3.125rem;flex:none;display:flex;align-items:center;gap:0.25rem;padding:0 0.5rem 0 1rem;border-bottom:1px solid var(--line)}
@@ -275,6 +279,42 @@ body.resizing iframe{pointer-events:none}
 .exs li .k{display:block;color:var(--fg2);font-size:0.8125rem;margin-top:1px}
 .exs li b{color:var(--accent);font-weight:650}
 .exacts{display:flex;gap:0.25rem;margin-top:0.5rem;flex-wrap:wrap}
+/* quiz */
+#quizPane{flex:1;display:flex;flex-direction:column;min-height:0}
+.qzhead{display:flex;flex-wrap:wrap;align-items:center;padding:0.5rem 0.5rem 0 1rem}
+.qzhead b{flex:1;font-size:0.9375rem} .qzhead b span{color:var(--fg3);font-weight:500}
+.qzbar{flex-basis:100%;height:4px;border-radius:2px;background:var(--line2);margin:0.375rem 0.5rem 0 0;overflow:hidden}
+.qzbar i{display:block;height:100%;background:var(--accent);border-radius:2px;transition:width .35s}
+.qzbody{flex:1;overflow-y:auto;padding:0.875rem 0.875rem calc(1rem + var(--sab));-webkit-overflow-scrolling:touch}
+.qzq{background:var(--bg);border:1px solid var(--line);border-radius:0.875rem;padding:0.875rem 1rem;margin-bottom:0.875rem}
+.qzq small{display:block;font-size:0.7188rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--fg3);margin-bottom:0.375rem}
+.qzmean{font-size:1rem;font-weight:600;line-height:1.45}
+.qzex{margin-top:0.625rem;padding:0.5rem 0.625rem;background:var(--side);border-radius:0.5rem;font-size:0.875rem;line-height:1.6;color:var(--fg2)}
+.qzex .blank{display:inline-block;border-bottom:2px solid var(--accent);min-width:3rem;line-height:1.1}
+.qzopts{display:flex;flex-direction:column;gap:0.5rem}
+.qzopts button{text-align:left;padding:0.75rem 0.875rem;border:1.5px solid var(--line);border-radius:0.75rem;background:var(--bg);font-size:0.9375rem;font-weight:600;transition:border-color .15s,background .15s}
+.qzopts button:hover:not(:disabled){border-color:var(--accent)}
+.qzopts button.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad);opacity:.75}
+.qzopts button.yes{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);opacity:1}
+.qzopts button:disabled{cursor:default}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.qzfeed{min-height:1.5rem;margin-top:0.75rem;font-size:0.8438rem;color:var(--fg2);line-height:1.5}
+.qzfeed .ok{color:var(--ok);font-weight:700}
+.qzscore{display:flex;align-items:center;gap:1rem;padding:0.5rem 0.25rem 1rem}
+.ring{--p:0;width:4.5rem;height:4.5rem;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line2) 0);display:grid;place-items:center;flex:none}
+.ring span{width:3.625rem;height:3.625rem;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:1.375rem;font-weight:800}
+.ring small{font-size:0.75rem;color:var(--fg3);font-weight:600}
+.ring span{display:flex;align-items:baseline;justify-content:center;padding-top:1.1rem}
+.qzmsg{font-size:1.0625rem;font-weight:700}
+.qzmsg small{display:block;font-size:0.75rem;color:var(--fg3);font-weight:500;margin-top:2px}
+.qzres{list-style:none;margin:0 0 1rem;padding:0}
+.qzres li{display:flex;gap:0.625rem;align-items:flex-start;padding:0.5rem 0.75rem;border-radius:0.625rem;background:var(--bg);border:1px solid var(--line);margin-bottom:0.375rem}
+.qzres li i{font-style:normal;font-weight:800;width:1rem;flex:none}
+.qzres li.yes i{color:var(--ok)} .qzres li.no i{color:var(--bad)}
+.qzres li b{display:block;font-size:0.875rem} .qzres li small{font-size:0.7812rem;color:var(--fg2)}
+.qzacts{display:flex;flex-direction:column;gap:0.5rem}
+.qzacts .btn{height:2.5rem}
 .expempty{padding:2rem 0.5rem;text-align:center;color:var(--fg3);font-size:0.8438rem;line-height:1.7}
 
 /* ---------- dialogs, menus, toast ---------- */
@@ -308,7 +348,76 @@ body.resizing iframe{pointer-events:none}
 .menu button{display:block;width:100%;text-align:left;padding:0.5rem 0.625rem;border-radius:0.375rem;font-size:0.875rem}
 .menu button:hover{background:var(--hover)}
 .menu button.danger{color:var(--bad)}
+.menu button{display:flex;align-items:center;gap:0.5rem}
+.menu button:disabled{opacity:.4;cursor:default;background:none}
+.menu .mi{display:inline-flex;width:1.0625rem;height:1.0625rem;color:var(--fg3);flex:none}
+.menu button.danger .mi{color:var(--bad)}
+.menu .mi svg{width:100%;height:100%}
+.msep{height:1px;background:var(--line);margin:0.3125rem 0.25rem}
+.codebox{position:relative}
+.codebox pre{background:var(--code);border-radius:0.5rem;padding:0.75rem 2.75rem 0.75rem 0.75rem;font-size:0.75rem;line-height:1.5;overflow-x:auto;margin:0;font-family:var(--mono)}
+.codebox .cp{position:absolute;top:0.375rem;right:0.375rem;width:1.875rem;height:1.875rem;background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .menu .lab{font-size:0.7188rem;color:var(--fg3);padding:0.375rem 0.625rem 3px}
+/* ---------- settings (tabs + cards) ---------- */
+.dlg.stdlg{max-width:35rem;height:min(44rem,90vh)}
+.stdlg .dlgin{padding-top:0;background:var(--side)}
+.stdlg .dlghead.sthead{flex-wrap:wrap;top:0;margin:0 -1.25rem 1rem;padding:1rem 0.75rem 0 1.25rem;background:var(--bg);border-bottom:1px solid var(--line)}
+.sthead h3{font-size:1.25rem!important;font-weight:750;letter-spacing:-.01em}
+.stsaved{font-size:0.75rem;font-weight:600;color:var(--ok)}
+.sttabs{flex-basis:100%;display:flex;gap:0.25rem;margin-top:0.75rem}
+.sttabs button{position:relative;display:inline-flex;align-items:center;gap:0.4375rem;height:2.5rem;padding:0 0.875rem;font-size:0.875rem;font-weight:600;color:var(--fg3);border-radius:0.5rem 0.5rem 0 0}
+.sttabs button svg{width:1rem;height:1rem}
+.sttabs button:hover{color:var(--fg)}
+.sttabs button.on{color:var(--accent)}
+.sttabs button.on::after{content:"";position:absolute;left:0.625rem;right:0.625rem;bottom:-1px;height:2.5px;border-radius:2px;background:var(--accent)}
+.stcard{background:var(--bg);border:1px solid var(--line);border-radius:1rem;margin-bottom:0.875rem;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.stch{display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1rem}
+.sti{flex:none;width:2.125rem;height:2.125rem;border-radius:0.625rem;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.sti svg{width:1.125rem;height:1.125rem}
+.sti.c1{background:linear-gradient(135deg,#f59f00,#f76707)} .sti.c2{background:linear-gradient(135deg,#748ffc,#5c7cfa)}
+.sti.c3{background:linear-gradient(135deg,#20c997,#0ca678)} .sti.c4{background:linear-gradient(135deg,#4dabf7,#1c7ed6)} .sti.c5{background:linear-gradient(135deg,#da77f2,#ae3ec9)}
+.stct{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.stct b{font-size:0.9375rem;font-weight:650}
+.stct small{font-size:0.75rem;color:var(--fg3);line-height:1.4}
+.stct code,.sthelp code{font-family:var(--mono);font-size:0.92em;background:var(--code);border-radius:4px;padding:0 4px}
+.strow{display:flex;align-items:center;gap:0.5rem;padding:0.75rem 1rem;border-top:1px solid var(--line2)}
+.strow.col{flex-direction:column;align-items:stretch;gap:0.375rem}
+.strow>label{font-size:0.75rem;font-weight:650;color:var(--fg2)}
+.strow .grow{flex:1;font-size:0.875rem}
+.stcard input[type=text],.stcard input[type=password],.stcard input[type=url],.stcard select{width:100%;height:2.375rem;border:1px solid var(--line);border-radius:0.625rem;background:var(--side);padding:0 0.75rem;font-size:0.9375rem;outline:none;transition:border-color .15s,box-shadow .15s}
+.stcard select{flex:1;min-width:0;width:auto}
+.stcard select.mini{flex:none;width:auto;height:2rem;font-size:0.8125rem;padding:0 0.5rem}
+.stcard input:focus,.stcard select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);background:var(--bg)}
+.stcard input:disabled{opacity:.6}
+.stcard .num{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:0.625rem;background:var(--side);height:2.375rem;padding-right:0.625rem}
+.stcard .num input{width:3.5rem;height:100%;border:0;background:none;padding:0 0.25rem 0 0.75rem;font-size:0.9375rem;outline:none}
+.stcard .num i{font-style:normal;font-size:0.75rem;color:var(--fg3)}
+.inrow{display:flex;gap:0.375rem;align-items:center}
+.inrow input{flex:1;min-width:0}
+.sthelp{font-size:0.75rem;color:var(--fg3);line-height:1.5}
+.pills{display:flex;background:var(--side);border:1px solid var(--line);border-radius:0.75rem;padding:3px;gap:2px}
+.pills button{flex:1;height:2rem;border-radius:0.5625rem;font-size:0.8125rem;font-weight:600;color:var(--fg2);transition:background .15s,color .15s}
+.pills button.on{background:var(--bg);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cmd{display:flex;align-items:center;gap:0.25rem;background:#16161a;color:#e7e7ea;border-radius:0.625rem;padding:0.25rem 0.25rem 0.25rem 0.75rem}
+.cmd code{flex:1;min-width:0;font-family:var(--mono);font-size:0.8125rem;white-space:nowrap;overflow-x:auto}
+.cmd code::before{content:"$ ";color:#7c7c86}
+.cmd .ib{color:#b9b9c2;width:1.875rem;height:1.875rem} .cmd .ib:hover{background:#2a2a30;color:#fff}
+.ib.cp.ok{color:var(--ok)!important}
+.sw{position:relative;flex:none;width:2.75rem;height:1.625rem;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;border-radius:1rem;background:var(--line);transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:1.25rem;height:1.25rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.sw input:checked+i{background:var(--ok)}
+.sw input:checked+i::after{transform:translateX(1.125rem)}
+.dim{opacity:.5}
+.stnote{display:flex;align-items:center;justify-content:space-between;gap:0.5rem;font-size:0.75rem;color:var(--fg3);padding:0 0.25rem}
+.stver{text-align:center;font-size:0.75rem;color:var(--fg3);padding:0.25rem 0 0.5rem}
+#totpState{display:inline-flex;align-items:center;gap:0.375rem;white-space:nowrap}
+@media (max-width:500px){
+  .dlg.stdlg{height:calc(100dvh - var(--sat) - 3.5rem)}
+  .stdlg .dlghead.sthead{padding-top:0.25rem}
+  .sttabs button{flex:1;justify-content:center;padding:0 0.5rem}
+}
 #toast{position:fixed;left:50%;bottom:calc(1.75rem + var(--sab));transform:translateX(-50%);z-index:70;background:var(--fg);color:var(--bg);padding:0.5625rem 1rem;border-radius:0.625rem;font-size:0.8438rem;box-shadow:var(--shadow);max-width:90vw}
 @keyframes sheetup{from{transform:translateY(100%)}}
 #gate{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:var(--bg);z-index:80;padding:1.5rem;text-align:center}
@@ -441,18 +550,18 @@ body.resizing iframe{pointer-events:none}
     <div class="aihead" id="aiHead">
       <div class="ptabs" id="ptabs"><button data-pt="sug" class="on">Suggestions</button><button data-pt="exp">Expression</button></div>
       <span class="grow"></span>
-      <button class="ib hidden" id="expMenuBtn" title="Import / manage expressions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>
-      <button class="ib" id="aiClear" title="Clear all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+      <button class="ib" id="panelMenu" title="More"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
       <button class="ib mob" id="aiClose" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="aiBody"></div>
     <div id="expPane" class="hidden">
       <div class="exphead">
-        <input class="search" id="expSearch" type="search" placeholder="Search in English or 한글" autocomplete="off">
+        <input class="search" id="expSearch" type="search" placeholder="Search" autocomplete="off">
         <div class="explv" id="expLv"></div>
       </div>
       <div id="expList"></div>
     </div>
+    <div id="quizPane" class="hidden"></div>
     <input type="file" id="expFile" accept=".json,application/json" class="hidden">
     <div class="resizer" data-panel="ai" title="Drag to resize · double-click to reset"></div>
   </aside>
@@ -472,12 +581,14 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.6.0', VERSION_DATE = '2026/12/12';
+const VERSION = 'v1.7.0', VERSION_DATE = '2026/12/12';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
 const DEFAULT_LOCAL = 'http://127.0.0.1:8765';
-const SETTINGS0 = { geminiKey: '', model: DEFAULT_MODEL, localUrl: DEFAULT_LOCAL, useLocal: true, explainLang: 'English' };
+const SETTINGS0 = { geminiKey: '', model: DEFAULT_MODEL, localUrl: DEFAULT_LOCAL, useLocal: true, localEngine: 'auto', localModel: '', explainLang: 'English' };
+const LOCAL_ENGINES = { auto: 'Server default', devin: 'Devin', claude: 'Claude' };
+const LOCAL_MODELS = { claude: ['sonnet', 'opus', 'haiku'], devin: [] };
 // Fonts (per device). `g` = Google Fonts family spec, `href` = stylesheet URL.
 const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',Roboto,Helvetica,Arial,sans-serif";
 const FONTS = {
@@ -614,7 +725,7 @@ function choose(title, msg, buttons) { // buttons: [{label, value, primary}]
 function menu(anchor, items) {
   document.querySelectorAll('.menu').forEach((m) => m.remove());
   const m = document.createElement('div'); m.className = 'menu';
-  m.innerHTML = items.map((it, i) => it.label ? `<div class="lab">${esc(it.label)}</div>` : `<button data-i="${i}" class="${it.danger ? 'danger' : ''}">${esc(it.text)}</button>`).join('');
+  m.innerHTML = items.map((it, i) => it.sep ? '<div class="msep"></div>' : it.label ? `<div class="lab">${esc(it.label)}</div>` : `<button data-i="${i}" class="${it.danger ? 'danger' : ''}" ${it.disabled ? 'disabled' : ''}>${it.icon ? `<span class="mi">${it.icon}</span>` : ''}${esc(it.text)}</button>`).join('');
   document.body.appendChild(m);
   const r = anchor.getBoundingClientRect();
   const w = m.offsetWidth, h = m.offsetHeight;
@@ -1015,9 +1126,16 @@ function updatePop() {
   if (empty || !editor.isFocused || !editor.state.doc.textBetween(from, to, ' ').trim()) return pop.classList.add('hidden');
   const end = editor.view.coordsAtPos(to), start = editor.view.coordsAtPos(from);
   pop.classList.remove('hidden');
+  pop.classList.toggle('dock', isPhone());
   const w = pop.offsetWidth, h = pop.offsetHeight;
+  if (isPhone()) { // iOS puts its Cut/Copy/Paste callout right at the selection, so dock the bar above the keyboard instead
+    const vv = window.visualViewport, top = vv ? vv.offsetTop : 0, vh = vv ? vv.height : innerHeight;
+    const kb = innerHeight - vh > 120; // keyboard open
+    const sb = kb ? 0 : ($('.statusbar') ? $('.statusbar').offsetHeight : 0);
+    pop.style.left = Math.max(8, (innerWidth - w) / 2) + 'px'; pop.style.top = (top + vh - h - 8 - sb) + 'px';
+    return;
+  }
   let x = end.right - 8, y = end.bottom + 10;
-  if (isPhone()) y = end.bottom + 34; // stay clear of the native selection handles
   x = Math.max(8, Math.min(x, innerWidth - w - 8));
   if (y + h > innerHeight - 8) y = Math.max(8, start.top - h - 10);
   pop.style.left = x + 'px'; pop.style.top = y + 'px';
@@ -1028,13 +1146,13 @@ function setColor(c) {
   (c ? ch.setColor(c) : ch.unsetColor()).run();
 }
 
-// ---------- AI engines: local server (devin -p) first, then Gemini ----------
-const ENG = { local: null, busy: 0, lastError: '', lastUsed: '' };
+// ---------- AI engines: local server (server.py → Devin or Claude) first, then Gemini ----------
+const ENG = { local: null, busy: 0, lastError: '', lastUsed: '', health: null };
 let localState = { ok: null, at: 0 }; // kept for the settings test button
 async function checkLocal() {
   const s = S.settings;
   if (s.useLocal === false || !s.localUrl) { ENG.local = false; renderStatus(); return false; }
-  try { const r = await fetchT(s.localUrl.replace(/\/+$/, '') + '/health', {}, 1500); ENG.local = r.ok; }
+  try { const r = await fetchT(s.localUrl.replace(/\/+$/, '') + '/health', {}, 1500); ENG.local = r.ok; ENG.health = r.ok ? await r.json().catch(() => null) : null; }
   catch { ENG.local = false; }
   if (ENG.local && ENG.lastError && ENG.lastUsed !== 'local') ENG.lastError = ''; // switched engines: clear the stale warning
   renderStatus(); return ENG.local;
@@ -1049,10 +1167,21 @@ function engineNow() {
   if (s.useLocal !== false && ENG.local) return 'local';
   return s.geminiKey ? 'gemini' : 'none';
 }
+function localLabel() { // what the local server will run for this app's choice
+  const s = S.settings, h = ENG.health || {}, d = h.default || {};
+  const eng = (h.locked || !s.localEngine || s.localEngine === 'auto') ? d.engine : s.localEngine;
+  const model = (h.locked || !s.localEngine || s.localEngine === 'auto') ? d.model : (s.localModel || (eng === d.engine ? d.model : ''));
+  if (h.locked && h.engine) return h.engine;
+  return eng ? (eng === 'claude' ? 'Claude' : eng === 'devin' ? 'Devin' : eng) + (model ? ' · ' + model : '') : 'Local server';
+}
+function localHeaders() {
+  const s = S.settings, e = s.localEngine && s.localEngine !== 'auto' ? s.localEngine : '';
+  return e ? { 'x-memo-engine': e, ...(s.localModel ? { 'x-memo-model': s.localModel } : {}) } : {};
+}
 function renderStatus() {
   const s = S.settings, e = engineNow();
   let text, cls = e, tip;
-  if (e === 'local') { text = 'Local server'; tip = `Using the local server (${s.localUrl}). Gemini is the fallback.`; }
+  if (e === 'local') { text = 'Local · ' + localLabel(); tip = `Using the local server (${s.localUrl}) → ${localLabel()}. Gemini is the fallback.`; }
   else if (e === 'gemini') { text = 'Gemini · ' + (s.model || DEFAULT_MODEL); tip = s.useLocal !== false ? 'Local server not running — checking every 30 s and switching automatically when it starts.' : 'Using the Gemini API.'; }
   else { text = 'AI off — add a Gemini key'; tip = 'Local server not running and no Gemini API key. Open Settings.'; }
   if (s.useLocal !== false && e === 'gemini') text += ' · local off';
@@ -1066,9 +1195,9 @@ async function fetchT(url, opts, ms) {
   catch (e) { if (e.name === 'AbortError') throw new Error(`timed out after ${Math.round(ms / 1000)}s`); throw e; }
   finally { clearTimeout(t); }
 }
-async function postGemini(base, model, body, key, ms) {
+async function postGemini(base, model, body, key, ms, extra) {
   const r = await fetchT(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-    method: 'POST', headers: { 'content-type': 'application/json', ...(key ? { 'x-goog-api-key': key } : {}) }, body: JSON.stringify(body),
+    method: 'POST', headers: { 'content-type': 'application/json', ...(key ? { 'x-goog-api-key': key } : {}), ...(extra || {}) }, body: JSON.stringify(body),
   }, ms);
   let d = {}; try { d = await r.json(); } catch {}
   if (!r.ok) throw new Error(d.error?.message || 'HTTP ' + r.status);
@@ -1082,9 +1211,9 @@ async function aiGenerate(body) {
     let localErr = '';
     if (engineNow() === 'local') {
       try {
-        const data = await postGemini(s.localUrl.replace(/\/+$/, ''), model, body, '', 200000);
+        const data = await postGemini(s.localUrl.replace(/\/+$/, ''), model, body, '', 200000, localHeaders());
         ENG.lastError = ''; ENG.lastUsed = 'local';
-        return { data, engine: 'Local server' };
+        return { data, engine: 'Local · ' + localLabel() };
       } catch (e) { localErr = e.message; ENG.local = false; }
     }
     if (!s.geminiKey) {
@@ -1195,7 +1324,7 @@ function renderAi() {
   }
   body.innerHTML = AI.cards.map((c) => {
     let inner = '';
-    if (c.status === 'loading') inner = `<div class="loading"><span class="spin"></span>Thinking via ${engineNow() === 'local' ? 'local server' : 'Gemini'}…</div>`;
+    if (c.status === 'loading') inner = `<div class="loading"><span class="spin"></span>Thinking via ${engineNow() === 'local' ? localLabel() : 'Gemini'}…</div>`;
     else if (c.status === 'error') inner = `<div class="errbox">${esc(c.error)}</div><div style="margin-top:8px"><button class="btn sm" data-retry="${c.id}">Retry</button> <button class="btn sm" data-settings>Settings</button></div>`;
     else {
       const r = c.result || {}; const v = LABELS[r.verdict] ? r.verdict : 'awkward';
@@ -1244,9 +1373,7 @@ function setPanelTab(t) {
   panelTab = t === 'exp' ? 'exp' : 'sug';
   document.querySelectorAll('#ptabs button').forEach((b) => b.classList.toggle('on', b.dataset.pt === panelTab));
   $('#aiBody').classList.toggle('hidden', panelTab !== 'sug');
-  $('#aiClear').classList.toggle('hidden', panelTab !== 'sug');
-  $('#expPane').classList.toggle('hidden', panelTab !== 'exp');
-  $('#expMenuBtn').classList.toggle('hidden', panelTab !== 'exp');
+  showQuizPane();
   LS.set('panelTab', panelTab);
   if (panelTab === 'exp') loadExpressions();
 }
@@ -1317,12 +1444,20 @@ function hl(text, q) { // highlight the search term
   const i = String(text).toLowerCase().indexOf(q); if (i < 0) return t;
   return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
 }
-function boldIdiom(sentence, idiom) { // bold the idiom inside its example when its words appear together (first word may be inflected)
+function idiomMatch(sentence, idiom) { // where the idiom's words appear together in a sentence (first word may be inflected)
   const rx = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const words = idiom.replace(/\b(A|B|be|one's|oneself|someone's|someone|something|-ing)\b/g, ' ').trim().split(/\s+/).filter(Boolean);
-  if (!words.length) return esc(sentence);
+  if (!words.length) return null;
   const first = words[0].length > 3 ? rx(words[0].replace(/(e|y)$/, '')) + '\\w*' : rx(words[0]) + '(?:s|ed|ing)?';
-  const m = new RegExp('\\b' + [first, ...words.slice(1).map(rx)].join("(?:\\s+(?:\\w+'?\\w*\\s+){0,2}?|\\s+)") + '\\b', 'i').exec(sentence);
+  return new RegExp('\\b' + [first, ...words.slice(1).map(rx)].join("(?:\\s+(?:\\w+'?\\w*\\s+){0,2}?|\\s+)") + '\\b', 'i').exec(sentence);
+}
+function blankIdiom(sentence, idiom) {
+  const m = idiomMatch(sentence, idiom);
+  if (!m) return esc(sentence);
+  return esc(sentence.slice(0, m.index)) + '<span class="blank">' + '&nbsp;'.repeat(Math.min(14, Math.max(6, m[0].length))) + '</span>' + esc(sentence.slice(m.index + m[0].length));
+}
+function boldIdiom(sentence, idiom) {
+  const m = idiomMatch(sentence, idiom);
   if (!m) return esc(sentence);
   return esc(sentence.slice(0, m.index)) + '<b>' + esc(m[0]) + '</b>' + esc(sentence.slice(m.index + m[0].length));
 }
@@ -1409,28 +1544,109 @@ async function importExpressions(file) {
     toast(`Imported ${keys.size}: ${added} new, ${updated} updated`, 3500);
   } catch (e) { toast('Import failed: ' + e.message, 4000); }
 }
+const IMPORT_EXAMPLE = JSON.stringify({ items: [{ idiom: 'be known for', meaning_ko: '~로 유명하다', meaning_en: 'to be famous because of something', category: 'verb phrase', level: 1,
+  example: 'Switzerland is known for its watches.', example_ko: '스위스는 시계로 유명하다.', more_example: [{ example: 'The town is known for its seafood.', example_ko: '그 마을은 해산물로 유명하다.' }] }] }, null, 2);
+const MI = {
+  quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
+  imp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+  help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  fold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20l5-5 5 5M7 4l5 5 5-5"/></svg>',
+  unfold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+};
 function expMenu(anchor) {
   menu(anchor, [
-    { text: 'Import JSON file…', run: () => { $('#expFile').value = ''; $('#expFile').click(); } },
-    { text: 'File format help', run: () => dialog(`<h3>Import format</h3><p style="margin:0 0 10px;color:var(--fg2);font-size:0.875rem;line-height:1.6">A JSON file with an <b>items</b> array. Only <b>items</b> is read, <b>id</b> is ignored, and the <b>idiom</b> is the key — importing the same idiom again updates it.</p>
-      <pre style="background:var(--code);border-radius:8px;padding:10px;font-size:0.75rem;overflow-x:auto;margin:0">{ "items": [ {
-  "idiom": "be known for",
-  "meaning_ko": "~로 유명하다",
-  "meaning_en": "to be famous because of …",
-  "category": "verb phrase",
-  "level": 1,
-  "example": "Switzerland is known for …",
-  "example_ko": "스위스는 …로 유명하다.",
-  "more_example": [            ← optional
-    { "example": "…", "example_ko": "…" }
-  ]
-} ] }</pre><div class="acts"><button class="btn primary" data-a="ok">OK</button></div>`, (d, close) => { d.querySelector('[data-a=ok]').onclick = () => close(); }) },
-    ...(EXP.imported.some(expHasData) ? [{ text: `Remove imported (${EXP.imported.filter(expHasData).length})`, danger: true, run: async () => {
-      const n = EXP.imported.filter(expHasData).length;
-      if (!(await confirmDlg('Remove imported expressions', `Remove the ${n} imported expressions? Built-in ones and your saved AI examples stay.`, 'Remove'))) return;
-      try { await ensureSynced(); await saveImported(EXP.imported.filter((it) => it.more_example && it.more_example.length).map((it) => ({ idiom: it.idiom, more_example: it.more_example }))); toast('Removed'); } catch (e) { toast('Could not remove: ' + e.message); }
-    } }] : []),
+    { text: 'Quiz · 5 questions', icon: MI.quiz, run: () => loadExpressions().then(() => startQuiz()) },
+    { sep: true },
+    { text: 'Import JSON file…', icon: MI.imp, run: () => { $('#expFile').value = ''; $('#expFile').click(); } },
+    { text: 'Import format help', icon: MI.help, run: () => dialog(`<h3>Import format</h3><p style="margin:0 0 10px;color:var(--fg2);font-size:0.875rem;line-height:1.6">A JSON file with an <b>items</b> array. Only <b>items</b> is read, <b>id</b> is ignored, and the <b>idiom</b> is the key — importing the same idiom again updates it. <b>more_example</b> is optional.</p>
+      <div class="codebox"><button class="ib cp" data-a="copy" title="Copy JSON">${IC.copy}</button><pre>${esc(IMPORT_EXAMPLE)}</pre></div><div class="acts"><button class="btn primary" data-a="ok">OK</button></div>`, (d, close) => {
+        d.querySelector('[data-a=ok]').onclick = () => close();
+        d.querySelector('[data-a=copy]').onclick = (e) => copyText(IMPORT_EXAMPLE, e.currentTarget);
+      }) },
   ]);
+}
+function sugMenu(anchor) {
+  const n = AI.cards.length;
+  menu(anchor, [
+    { text: 'Collapse all', icon: MI.fold, disabled: !n, run: () => { AI.cards.forEach((c) => { c.min = true; }); saveCards(); renderAi(); } },
+    { text: 'Expand all', icon: MI.unfold, disabled: !n, run: () => { AI.cards.forEach((c) => { c.min = false; }); saveCards(); renderAi(); } },
+    { sep: true },
+    { text: 'Trash all suggestions', icon: MI.trash, danger: true, disabled: !n, run: () => { AI.cards = []; saveCards(); renderAi(); toast('Suggestions cleared'); } },
+  ]);
+}
+
+// ---------- Expression quiz (no AI) ----------
+// 5 random idioms (current level filter). Each question shows the English meaning + the example with the idiom blanked out;
+// the 4 choices are neighbours in the list order (index = id): id-2, id-1, id, id+1 — at the ends, the nearest ids that exist.
+const QZ = { on: false, qs: [], i: 0, lock: false, round: 0 };
+function quizChoices(idx) {
+  const n = EXP.all.length, picks = [];
+  const order = [-2, -1, 1, 2, 3, -3, 4, -4, 5, -5, 6, -6];
+  for (const d of order) { const j = idx + d; if (j >= 0 && j < n && picks.length < 3) picks.push(j); }
+  return [idx, ...picks].sort((a, b) => a - b).map((j) => EXP.all[j].k);
+}
+function startQuiz(keys) {
+  if (!keys) {
+    const lv = +EXP.lv, pool = EXP.all.filter((e) => e.meaning_en && (!lv || +e.level === lv));
+    if (pool.length < 5) return toast('Not enough expressions for a quiz');
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    keys = pool.slice(0, 5).map((e) => e.k);
+  }
+  const pos = new Map(EXP.all.map((e, i) => [e.k, i]));
+  QZ.qs = keys.filter((k) => pos.has(k)).map((k) => ({ k, choices: quizChoices(pos.get(k)), wrong: false, tried: [] }));
+  QZ.i = 0; QZ.on = true; QZ.lock = false; QZ.round++;
+  if (panelTab !== 'exp') setPanelTab('exp'); else showQuizPane();
+  renderQuiz();
+}
+function closeQuiz() { QZ.on = false; showQuizPane(); }
+function showQuizPane() {
+  const show = QZ.on && panelTab === 'exp';
+  $('#quizPane').classList.toggle('hidden', !show);
+  $('#expPane').classList.toggle('hidden', panelTab !== 'exp' || show);
+}
+const expByKey = (k) => EXP.all.find((e) => e.k === k);
+function renderQuiz() {
+  const el = $('#quizPane'), total = QZ.qs.length;
+  if (QZ.i >= total) { // results
+    const ok = QZ.qs.filter((q) => !q.wrong).length, wrong = total - ok;
+    el.innerHTML = `<div class="qzhead"><b>Quiz results</b><button class="ib" data-qz="close" title="Close quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="qzbody"><div class="qzscore"><div class="ring" style="--p:${Math.round(ok / total * 100)}"><span>${ok}<small>/${total}</small></span></div>
+        <div class="qzmsg">${ok === total ? 'Perfect! 🎉' : ok >= total - 1 ? 'Great job!' : ok >= total / 2 ? 'Nice — keep going!' : 'Keep practicing!'}<small>correct on the first try</small></div></div>
+      <ul class="qzres">${QZ.qs.map((q) => { const e = expByKey(q.k) || {}; return `<li class="${q.wrong ? 'no' : 'yes'}"><i>${q.wrong ? '✗' : '✓'}</i><span><b>${esc(e.idiom || q.k)}</b><small>${esc(e.meaning_ko || '')}</small></span></li>`; }).join('')}</ul>
+      <div class="qzacts">${wrong ? `<button class="btn primary" data-qz="retry">Retry wrong (${wrong})</button>` : ''}<button class="btn ${wrong ? '' : 'primary'}" data-qz="new">New quiz</button><button class="btn" data-qz="close">Back to list</button></div></div>`;
+    return;
+  }
+  const q = QZ.qs[QZ.i], e = expByKey(q.k) || {};
+  el.innerHTML = `<div class="qzhead"><b>Question ${QZ.i + 1} <span>/ ${total}</span></b><button class="ib" data-qz="close" title="Close quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="qzbar"><i style="width:${(QZ.i / total) * 100}%"></i></div></div>
+    <div class="qzbody">
+      <div class="qzq"><small>Which expression means…</small><div class="qzmean">${esc(e.meaning_en || '')}</div>${e.example ? `<div class="qzex">${blankIdiom(e.example, e.idiom)}</div>` : ''}</div>
+      <div class="qzopts">${q.choices.map((k) => { const c = expByKey(k) || {}; const no = q.tried.includes(k); return `<button data-qk="${esc(k)}" class="${no ? 'no' : ''}" ${no ? 'disabled' : ''}>${esc(c.idiom || k)}</button>`; }).join('')}</div>
+      <div class="qzfeed" id="qzFeed">${q.tried.length ? 'Not quite — try again.' : ''}</div>
+    </div>`;
+}
+function quizPick(btn) {
+  if (QZ.lock) return;
+  const q = QZ.qs[QZ.i], k = btn.dataset.qk;
+  if (k === q.k) {
+    QZ.lock = true; btn.classList.add('yes');
+    const e = expByKey(q.k) || {}, round = QZ.round;
+    $('#qzFeed').innerHTML = `<span class="ok">✓ ${esc(e.idiom)}</span> — ${esc(e.meaning_ko || '')}`;
+    $('#quizPane').querySelectorAll('.qzopts button').forEach((b) => { b.disabled = true; });
+    setTimeout(() => { if (round !== QZ.round || !QZ.on) return; QZ.i++; QZ.lock = false; renderQuiz(); }, 1100);
+  } else {
+    q.wrong = true; q.tried.push(k); btn.classList.add('no', 'shake'); btn.disabled = true;
+    $('#qzFeed').textContent = 'Not quite — try again.';
+  }
+}
+function onQuizClick(e) {
+  const o = e.target.closest('button[data-qk]'); if (o) return quizPick(o);
+  const a = e.target.closest('[data-qz]'); if (!a) return;
+  const act = a.dataset.qz;
+  if (act === 'close') closeQuiz();
+  else if (act === 'new') startQuiz();
+  else if (act === 'retry') startQuiz(QZ.qs.filter((q) => q.wrong).map((q) => q.k));
 }
 
 // ---------- journal coach (journal-mode tabs) ----------
@@ -1552,53 +1768,116 @@ function speak(text) {
 }
 
 // ---------- settings ----------
+// Tabs (Appearance · AI · Account) with grouped cards. Everything applies live; AI settings are saved to the account.
+const IC = {
+  look: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>',
+  ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  term: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18z"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+};
+async function copyText(text, btn) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  if (btn) { const old = btn.innerHTML; btn.innerHTML = IC.check; btn.classList.add('ok'); setTimeout(() => { btn.innerHTML = old; btn.classList.remove('ok'); }, 1200); }
+  else toast('Copied');
+}
 function openSettings() {
   const s = S.settings;
   const fontOpts = (sel) => Object.entries(FONTS).map(([id, f]) => `<option value="${id}" ${id === sel ? 'selected' : ''}>${esc(f.label)}</option>`).join('');
+  const tab0 = LS.get('stTab', 'ai');
+  const eng0 = LOCAL_ENGINES[s.localEngine] ? s.localEngine : 'auto';
+  const head = (ic, cls, title, sub, right = '') => `<div class="stch"><span class="sti ${cls}">${ic}</span><span class="stct"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right}</div>`;
   let flush = () => {};
-  dialog(`<div class="dlghead"><h3>Settings</h3><span id="stSaved" style="font-size:0.75rem;font-weight:500;color:var(--ok)"></span><button class="ib dlgx" data-a="no" title="Close (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <h4>Appearance · this device</h4>
-    <div class="field"><label>Editor font &amp; size</label><div class="row"><select id="lkEdFont">${fontOpts(LOOK.edFont)}</select><input type="number" id="lkEdSize" min="12" max="32" value="${LOOK.edSize}"> px</div>
-      <input type="text" id="lkEdCustom" class="${LOOK.edFont === 'custom' ? '' : 'hidden'}" style="margin-top:6px" placeholder="Installed font name, e.g. SF Pro Text" value="${esc(LOOK.edCustom)}"></div>
-    <div class="field"><label>Interface font &amp; size</label><div class="row"><select id="lkUiFont">${fontOpts(LOOK.uiFont)}</select><input type="number" id="lkUiSize" min="12" max="24" value="${LOOK.uiSize}"> px</div>
-      <input type="text" id="lkUiCustom" class="${LOOK.uiFont === 'custom' ? '' : 'hidden'}" style="margin-top:6px" placeholder="Installed font name" value="${esc(LOOK.uiCustom)}">
-      <div class="help">Changes preview right away. <button class="btn sm" id="lkReset" style="margin-left:4px">Reset</button></div></div>
-    <hr>
-    <h4>AI</h4>
-    <div class="field"><label>Gemini API key</label><div class="row"><input type="password" id="stKey" value="${esc(s.geminiKey)}" placeholder="AIza…" autocomplete="off"><button class="btn sm" id="stKeyShow">Show</button></div>
-      <div class="help">From Google AI Studio. Saved to your account, so it works on all your devices.</div></div>
-    <div class="field"><label>Model</label><input type="text" id="stModel" list="modelList" value="${esc(s.model)}"><datalist id="modelList">${MODELS.map((m) => `<option value="${m}">`).join('')}</datalist></div>
-    <div class="field"><label>Explanations in</label><div class="row"><select id="stLang"><option ${s.explainLang !== 'Korean' ? 'selected' : ''}>English</option><option ${s.explainLang === 'Korean' ? 'selected' : ''}>Korean</option></select></div></div>
-    <div class="field"><label class="check"><input type="checkbox" id="stUseLocal" ${s.useLocal !== false ? 'checked' : ''}> Prefer the local server (devin -p)</label>
-      <div class="help">When <code>python3 server.py</code> is running on this computer, requests go there; otherwise they go to Gemini. Checked every 30 s.</div></div>
-    <div class="field"><label>Local server URL</label><div class="row"><input type="url" id="stLocal" value="${esc(s.localUrl)}"><button class="btn sm" id="stTestLocal">Test</button></div><div class="help" id="stLocalMsg"></div></div>
-    <div class="field"><button class="btn sm" id="stTestGemini">Test Gemini key</button> <span class="help" id="stGemMsg"></span></div>
-    <hr>
-    <h4>Sign-in</h4>
-    <div class="field"><div class="row" style="justify-content:space-between"><span style="font-size:0.875rem">Authenticator app (Authy)</span><span id="totpState" class="help" style="margin:0">Checking…</span></div>
-      <div class="help">Sign in with your email + the 6-digit code from Authy (or any authenticator app) instead of Google.</div></div>
-    <hr>
-    <div class="field" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:160px;font-size:0.8125rem;color:var(--fg2)">${esc(S.user ? (S.user.email || S.user.name) : '')}<br><span style="color:var(--fg3)">Pllay ${VERSION} · ${VERSION_DATE}</span></span>
-      <button class="btn sm" id="stExport">Export</button><button class="btn sm danger" id="stLogout">Sign out</button></div>`, (d, close) => {
+  dialog(`<div class="dlghead sthead"><h3>Settings</h3><span id="stSaved" class="stsaved"></span><button class="ib dlgx" data-a="no" title="Close (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="sttabs" id="stTabs">${[['look', 'Appearance', IC.look], ['ai', 'AI', IC.ai], ['acct', 'Account', IC.user]].map(([k, l, i]) => `<button data-t="${k}" class="${k === tab0 ? 'on' : ''}">${i}<span>${l}</span></button>`).join('')}</div></div>
+
+    <section class="stpane" data-p="look">
+      <div class="stcard">${head(IC.look, 'c1', 'Editor', 'Font for your notes')}
+        <div class="strow"><select id="lkEdFont">${fontOpts(LOOK.edFont)}</select><span class="num"><input type="number" id="lkEdSize" min="12" max="32" value="${LOOK.edSize}"><i>px</i></span></div>
+        <div class="strow ${LOOK.edFont === 'custom' ? '' : 'hidden'}" id="lkEdCustomRow"><input type="text" id="lkEdCustom" placeholder="Installed font name, e.g. SF Pro Text" value="${esc(LOOK.edCustom)}"></div></div>
+      <div class="stcard">${head(IC.user, 'c2', 'Interface', 'Menus, lists and panels')}
+        <div class="strow"><select id="lkUiFont">${fontOpts(LOOK.uiFont)}</select><span class="num"><input type="number" id="lkUiSize" min="12" max="24" value="${LOOK.uiSize}"><i>px</i></span></div>
+        <div class="strow ${LOOK.uiFont === 'custom' ? '' : 'hidden'}" id="lkUiCustomRow"><input type="text" id="lkUiCustom" placeholder="Installed font name" value="${esc(LOOK.uiCustom)}"></div></div>
+      <div class="stnote"><span>Saved on this device only · previews right away</span><button class="btn sm" id="lkReset">Reset</button></div>
+    </section>
+
+    <section class="stpane" data-p="ai">
+      <div class="stcard">${head(IC.term, 'c3', 'Terminal AI', 'Local <code>server.py</code> · used first when running', `<label class="sw" title="Use the local server when it is running"><input type="checkbox" id="stUseLocal" ${s.useLocal !== false ? 'checked' : ''}><i></i></label>`)}
+        <div id="stLocalBody" class="${s.useLocal !== false ? '' : 'dim'}">
+        <div class="strow col"><label>Engine</label><div class="pills" id="stEngine">${Object.entries(LOCAL_ENGINES).map(([k, l]) => `<button data-e="${k}" class="${k === eng0 ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+        <div class="strow col"><label>Model</label><input type="text" id="stLocalModel" list="localModelList" value="${esc(s.localModel || '')}" autocomplete="off"><datalist id="localModelList"></datalist><div class="sthelp" id="stModelHelp"></div></div>
+        <div class="strow col"><label>Server URL</label><div class="inrow"><input type="url" id="stLocal" value="${esc(s.localUrl)}"><button class="btn sm" id="stTestLocal">Test</button></div><div class="sthelp" id="stLocalMsg"></div></div>
+        <div class="strow col"><label>Start the server on this computer</label><div class="cmd"><code id="stCmd"></code><button class="ib cp" id="stCmdCopy" title="Copy command">${IC.copy}</button></div></div>
+        </div></div>
+      <div class="stcard">${head(IC.cloud, 'c4', 'Gemini API', 'Fallback when the terminal AI is off')}
+        <div class="strow col"><label>API key</label><div class="inrow"><input type="password" id="stKey" value="${esc(s.geminiKey)}" placeholder="AIza…" autocomplete="off"><button class="btn sm" id="stKeyShow">Show</button><button class="btn sm" id="stTestGemini">Test</button></div>
+          <div class="sthelp" id="stGemMsg">From Google AI Studio. Saved to your account, so it works on all your devices.</div></div>
+        <div class="strow col"><label>Model</label><input type="text" id="stModel" list="modelList" value="${esc(s.model)}"><datalist id="modelList">${MODELS.map((m) => `<option value="${m}">`).join('')}</datalist></div></div>
+      <div class="stcard">${head(IC.globe, 'c5', 'Explanations', 'Language for notes and coach replies', `<select id="stLang" class="mini"><option ${s.explainLang !== 'Korean' ? 'selected' : ''}>English</option><option ${s.explainLang === 'Korean' ? 'selected' : ''}>Korean</option></select>`)}</div>
+    </section>
+
+    <section class="stpane" data-p="acct">
+      <div class="stcard">${head(IC.shield, 'c3', 'Authenticator app', 'Sign in with email + a 6-digit code (Authy) instead of Google', '<span id="totpState" class="sthelp">Checking…</span>')}</div>
+      <div class="stcard">${head(IC.user, 'c2', esc(S.user ? (S.user.name || S.user.email || 'Account') : 'Account'), esc(S.user && S.user.email || ''))}
+        <div class="strow"><span class="grow">Download all notes</span><button class="btn sm" id="stExport">Export</button></div>
+        <div class="strow"><span class="grow">Sign out of this device</span><button class="btn sm danger" id="stLogout">Sign out</button></div></div>
+      <div class="stver">Pllay ${VERSION} · ${VERSION_DATE}</div>
+    </section>`, (d, close) => {
     const q = (id) => d.querySelector(id);
+    d.classList.add('stdlg');
+    const showTab = (t) => { d.querySelectorAll('#stTabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); d.querySelectorAll('.stpane').forEach((p) => p.classList.toggle('hidden', p.dataset.p !== t)); LS.set('stTab', t); d.querySelector('.dlgin').scrollTop = 0; };
+    showTab(tab0);
+    q('#stTabs').onclick = (e) => { const b = e.target.closest('button[data-t]'); if (b) showTab(b.dataset.t); };
+    // appearance (this device)
     const readLook = () => ({ edFont: q('#lkEdFont').value, edSize: +q('#lkEdSize').value || 19, edCustom: q('#lkEdCustom').value.trim(),
       uiFont: q('#lkUiFont').value, uiSize: +q('#lkUiSize').value || 17, uiCustom: q('#lkUiCustom').value.trim() });
-    const preview = () => { const l = readLook(); q('#lkEdCustom').classList.toggle('hidden', l.edFont !== 'custom'); q('#lkUiCustom').classList.toggle('hidden', l.uiFont !== 'custom'); LOOK = l; LS.set('look', l); applyLook(l); };
+    const preview = () => { const l = readLook(); q('#lkEdCustomRow').classList.toggle('hidden', l.edFont !== 'custom'); q('#lkUiCustomRow').classList.toggle('hidden', l.uiFont !== 'custom'); LOOK = l; LS.set('look', l); applyLook(l); };
     ['#lkEdFont', '#lkEdSize', '#lkEdCustom', '#lkUiFont', '#lkUiSize', '#lkUiCustom'].forEach((id) => q(id).addEventListener('input', preview));
     q('#lkReset').onclick = () => { const l = LOOK0(); q('#lkEdFont').value = l.edFont; q('#lkEdSize').value = l.edSize; q('#lkUiFont').value = l.uiFont; q('#lkUiSize').value = l.uiSize; q('#lkEdCustom').value = ''; q('#lkUiCustom').value = ''; preview(); };
+    // AI
+    let engine = eng0;
     const read = () => ({ geminiKey: q('#stKey').value.trim(), model: q('#stModel').value.trim() || DEFAULT_MODEL,
-      localUrl: q('#stLocal').value.trim() || DEFAULT_LOCAL, useLocal: q('#stUseLocal').checked, explainLang: q('#stLang').value });
-    q('#stKeyShow').onclick = (e) => { const i = q('#stKey'); i.type = i.type === 'password' ? 'text' : 'password'; e.target.textContent = i.type === 'password' ? 'Show' : 'Hide'; };
-    q('#stTestLocal').onclick = async () => {
-      const m = q('#stLocalMsg'); m.textContent = 'Checking…'; m.style.color = '';
-      try { const r = await fetchT(read().localUrl.replace(/\/+$/, '') + '/health', {}, 2500); const j = await r.json(); m.textContent = r.ok ? '✓ Connected — ' + (j.engine || '') : '✗ ' + r.status; m.style.color = r.ok ? 'var(--ok)' : 'var(--bad)'; }
-      catch (e) { m.textContent = '✗ Not reachable — is server.py running?'; m.style.color = 'var(--bad)'; }
+      localUrl: q('#stLocal').value.trim() || DEFAULT_LOCAL, useLocal: q('#stUseLocal').checked, localEngine: engine,
+      localModel: engine === 'auto' ? '' : q('#stLocalModel').value.trim(), explainLang: q('#stLang').value });
+    const syncEngine = () => {
+      const mi = q('#stLocalModel'), auto = engine === 'auto', h = ENG.health || {};
+      mi.disabled = auto; if (auto) mi.value = '';
+      mi.placeholder = auto ? (h.default && h.default.model ? `server.py --model ${h.default.model}` : 'Set by server.py') : 'CLI default';
+      q('#localModelList').innerHTML = (LOCAL_MODELS[engine] || []).map((m) => `<option value="${m}">`).join('');
+      q('#stModelHelp').innerHTML = auto ? 'Uses the <code>--engine</code> / <code>--model</code> that <code>server.py</code> was started with.'
+        : engine === 'claude' ? 'Claude Code model alias or full name — <b>sonnet</b>, <b>opus</b>, <b>haiku</b>. Empty = Claude Code default.'
+        : 'Passed to Devin as <code>--model</code>. Empty = Devin default.';
+      const m = read().localModel;
+      q('#stCmd').textContent = 'python3 server.py' + (auto ? '' : ' --engine ' + engine + (m ? ' --model ' + m : ''));
+      if (h.installed && !auto && h.installed[engine] === false) { const lm = q('#stLocalMsg'); lm.textContent = `⚠ ${LOCAL_ENGINES[engine]} is not installed on the server's computer.`; lm.style.color = 'var(--warn)'; }
     };
+    q('#stEngine').onclick = (e) => { const b = e.target.closest('button[data-e]'); if (!b) return; engine = b.dataset.e; d.querySelectorAll('#stEngine button').forEach((x) => x.classList.toggle('on', x === b)); syncEngine(); change({ type: 'change' }); };
+    q('#stCmdCopy').onclick = (e) => copyText(q('#stCmd').textContent, e.currentTarget);
+    q('#stKeyShow').onclick = (e) => { const i = q('#stKey'); i.type = i.type === 'password' ? 'text' : 'password'; e.target.textContent = i.type === 'password' ? 'Show' : 'Hide'; };
+    const testLocal = async (quiet) => {
+      const m = q('#stLocalMsg'); if (!quiet) { m.textContent = 'Checking…'; m.style.color = ''; }
+      try {
+        const r = await fetchT(read().localUrl.replace(/\/+$/, '') + '/health', {}, 2500); const j = await r.json();
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        ENG.health = j;
+        const inst = j.installed ? Object.entries(j.installed).filter(([, v]) => v).map(([k]) => LOCAL_ENGINES[k] || k).join(', ') || 'none' : '';
+        m.innerHTML = `<span style="color:var(--ok)">● Connected</span> · default ${esc(j.engine || '')}${inst ? ` · installed: ${esc(inst)}` : ''}${j.locked ? ' · <b>locked</b> (app choice ignored)' : ''}`; m.style.color = '';
+        syncEngine();
+      } catch (e) { if (!quiet) { m.textContent = '✗ Not reachable — is server.py running?'; m.style.color = 'var(--bad)'; } else m.textContent = ''; }
+    };
+    q('#stTestLocal').onclick = () => testLocal(false);
     q('#stTestGemini').onclick = async () => {
       const m = q('#stGemMsg'); const v = read(); m.textContent = 'Checking…'; m.style.color = '';
-      try { await postGemini('https://generativelanguage.googleapis.com', v.model, { contents: [{ parts: [{ text: 'Reply with OK.' }] }] }, v.geminiKey, 20000); m.textContent = '✓ Works'; m.style.color = 'var(--ok)'; }
+      try { await postGemini('https://generativelanguage.googleapis.com', v.model, { contents: [{ parts: [{ text: 'Reply with OK.' }] }] }, v.geminiKey, 20000); m.textContent = '✓ Key works'; m.style.color = 'var(--ok)'; }
       catch (e) { m.textContent = '✗ ' + e.message; m.style.color = 'var(--bad)'; }
     };
+    syncEngine(); if (s.useLocal !== false) testLocal(true);
     renderTotpState(q('#totpState'));
     q('#stExport').onclick = exportAll;
     q('#stLogout').onclick = () => { close(null); signOut(); };
@@ -1613,10 +1892,12 @@ function openSettings() {
     const change = (e) => {
       const prev = S.settings;
       S.settings = { ...S.settings, ...read() }; ENG.lastError = '';
+      q('#stLocalBody').classList.toggle('dim', !S.settings.useLocal);
       if (prev.useLocal !== S.settings.useLocal || prev.localUrl !== S.settings.localUrl) pendingCheck = true;
+      if (e && e.target && e.target.id === 'stLocalModel') syncEngine();
       renderStatus(); clearTimeout(t); t = setTimeout(push, e && e.type === 'change' ? 0 : 700);
     };
-    ['#stKey', '#stModel', '#stLang', '#stUseLocal', '#stLocal'].forEach((id) => { q(id).addEventListener('input', change); q(id).addEventListener('change', change); });
+    ['#stKey', '#stModel', '#stLang', '#stUseLocal', '#stLocal', '#stLocalModel'].forEach((id) => { q(id).addEventListener('input', change); q(id).addEventListener('change', change); });
     flush = () => { if (t) { clearTimeout(t); push(); } };
     q('[data-a=no]').onclick = () => close(null);
   }).then(() => flush());
@@ -1766,10 +2047,10 @@ function bindUi() {
   $('#aiToggle').onclick = () => (AI.open ? closeAi() : openAi());
   $('#aiClose').onclick = closeAi;
   $('#aiScrim').onclick = closeAi;
-  $('#aiClear').onclick = () => { AI.cards = []; saveCards(); renderAi(); };
+  $('#panelMenu').onclick = (e) => (panelTab === 'exp' ? expMenu : sugMenu)(e.currentTarget);
+  $('#quizPane').addEventListener('click', onQuizClick);
   // Expression tab
   $('#ptabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-pt]'); if (b) setPanelTab(b.dataset.pt); });
-  $('#expMenuBtn').onclick = (e) => expMenu(e.currentTarget);
   $('#expFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) importExpressions(f); });
   let expT;
   $('#expSearch').addEventListener('input', (e) => { EXP.q = e.target.value; clearTimeout(expT); expT = setTimeout(() => { renderExp(); $('#expList').scrollTop = 0; }, 60); });
@@ -1865,6 +2146,7 @@ function bindUi() {
     if (e.target.closest('#popAsk')) requestSuggestion();
   });
   $('#scroll').addEventListener('scroll', () => updatePop(), { passive: true });
+  if (window.visualViewport) ['resize', 'scroll'].forEach((ev) => visualViewport.addEventListener(ev, () => { if (!$('#pop').classList.contains('hidden')) updatePop(); }, { passive: true }));
   addEventListener('resize', () => updatePop());
   MQ.addEventListener('change', () => { $('#app').classList.remove('m-note'); if (!isPhone() && S.note) {} updatePop(); });
 
