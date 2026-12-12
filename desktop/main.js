@@ -1,4 +1,4 @@
-// Pllay for Mac — Electron shell around the web app (https://memo-diary.kappy.app).
+// Pllay for Mac — Electron shell around the web app (https://memo.kappy.app).
 // Same account and data as the web; adds a Mac window/menu, Google sign-in through the browser (pllay:// handoff),
 // and runs the terminal AI (devin -p / claude -p) directly — the browser needs server.py for that, the app does not.
 const { app, BrowserWindow, Menu, shell, ipcMain, nativeTheme, dialog } = require('electron');
@@ -7,8 +7,8 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 
-// The web app — only memo-diary.kappy.app (PLLAY_URL overrides it for development).
-const APP_URL = (process.env.PLLAY_URL || 'https://memo-diary.kappy.app').replace(/\/+$/, '');
+// The web app — only memo.kappy.app (PLLAY_URL overrides it for development).
+const APP_URL = (process.env.PLLAY_URL || 'https://memo.kappy.app').replace(/\/+$/, '');
 const ORIGIN = new URL(APP_URL).origin;
 const PROTOCOL = 'pllay';
 

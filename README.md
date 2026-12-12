@@ -1,6 +1,6 @@
 # Pllay
 
-English memo & journal web app (formerly Memo Diary) — live in **memo-diary.kappy.app** (Cloudflare Worker + D1).
+English memo & journal web app (formerly Memo Diary) — live in **memo.kappy.app** (Cloudflare Worker + D1).
 
 - **Typora-style markdown editor**: type `# `, `- `, `**bold**`, `> `, ``` and it renders immediately. `Tab` / `Shift+Tab` nest list items or indent.
 - **Text color**: select text → black / red / blue / green dots appear at the bottom-right of the selection.
@@ -26,7 +26,7 @@ One engine runs per request. Settings → AI → Terminal AI picks **Server defa
 
 `server.py` speaks the Gemini API format (`POST /v1beta/models/{model}:generateContent`, `GET /health`), so the app sends the same request to either.
 If the server is off or fails, the app calls Gemini directly with the key in **Settings**. Standard library only, Python 3.8+.
-By default it only accepts requests from memo-diary.kappy.app, memo-diary.songaal.workers.dev and localhost (`--allow-origin` to add more).
+By default it only accepts requests from memo.kappy.app, memo-diary.songaal.workers.dev and localhost (`--allow-origin` to add more).
 Chrome may ask once to allow the site to access devices on your local network — allow it.
 
 ## Setup (once)
@@ -38,8 +38,8 @@ npx wrangler deploy                      # or connect the repo in Cloudflare Wor
 ```
 
 - Tables are created automatically on the first request.
-- Google sign-in uses Word Story's OAuth client: add `https://memo-diary.kappy.app` (and the workers.dev URL) to its **Authorized JavaScript origins**.
-- Custom domain: Workers → memo-diary → Settings → Domains & Routes → add `memo-diary.kappy.app`.
+- Google sign-in uses Word Story's OAuth client: add `https://memo.kappy.app` (and the workers.dev URL) to its **Authorized JavaScript origins**.
+- Custom domain: Workers → memo-diary → Settings → Domains & Routes → add `memo.kappy.app`.
 - Optional: set `ALLOWED_EMAILS` in `wrangler.jsonc` to limit who can sign in.
 
 ## Local development

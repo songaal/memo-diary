@@ -33,7 +33,7 @@ import tempfile
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-DEFAULT_ORIGINS = ["https://memo-diary.kappy.app", "https://memo-diary.songaal.workers.dev"]
+DEFAULT_ORIGINS = ["https://memo.kappy.app", "https://memo-diary.songaal.workers.dev"]
 # terminal AI engines: base command (prompt appended last) and the flag that picks a model
 ENGINES = {
     "devin": {"label": "Devin", "cmd": "devin -p", "model_flag": "--model"},

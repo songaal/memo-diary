@@ -1,11 +1,11 @@
 # Pllay (memo diary) — Project Rules
-App name shown to users is **Pllay** (renamed from Memo Diary in v1.5.0). Repo, Worker, D1 and domain names stay `memo-diary`.
+Live at **https://memo.kappy.app** (not memo-diary.kappy.app). App name shown to users is **Pllay** (renamed from Memo Diary in v1.5.0). Repo, Worker, D1 and domain names stay `memo-diary`.
 
 ## Versioning (every change)
 Version is `VERSION` / `VERSION_DATE` at the top of the script in `public/index.html` (shown in Settings and the sidebar footer).
 Patch = fix/tweak, minor = new feature. Update the date (YYYY/MM/DD) each time.
 
-**Current: v1.10.0 — 2026/12/12**
+**Current: v1.10.1 — 2026/12/12**
 
 ## Code map
 ```
@@ -16,7 +16,7 @@ src/index.js           Worker: /api/* on D1 (binding DB), sessions via Google si
 server.py              local Gemini-compatible AI server → Devin (`devin -p`) or Claude Code (`claude -p`); `--engine devin|claude --model X [--lock]`; the app may pick per request via headers X-Memo-Engine / X-Memo-Model (stdlib only)
 dev/server.mjs         local dev server (node:sqlite as D1, dev login)
 tools/editor-entry.js  source of the editor bundle (Tab keys, Mod-Enter, replaceText)
-desktop/               Mac app (Electron) loading memo-diary.kappy.app — see desktop/README.md; main.js (menu, pllay:// handoff, runs `claude -p` / `devin -p` itself via IPC `pllay:ai` — port of server.py's flatten_prompt/extract_json; login-shell PATH; empty model → haiku), preload.js (window.pllayDesktop: ai, aiInfo, onAiChanged, openLogin, onAuth), build via .github/workflows/desktop-mac.yml (macos runner → dmg/zip, ad-hoc signed)
+desktop/               Mac app (Electron) loading memo.kappy.app — see desktop/README.md; main.js (menu, pllay:// handoff, runs `claude -p` / `devin -p` itself via IPC `pllay:ai` — port of server.py's flatten_prompt/extract_json; login-shell PATH; empty model → haiku), preload.js (window.pllayDesktop: ai, aiInfo, onAiChanged, openLogin, onAuth), build via .github/workflows/desktop-mac.yml (macos runner → dmg/zip, ad-hoc signed)
 public/expressions.json  built-in idioms, compact rows [idiom, ko, en, category, level, example, example_ko, [[more_ex, ko]…]?]
 tools/build-expressions.py  builds it from tools/expressions/*.json (import format) + *.txt (idiom|ko|en|cat|level|ex|ex_ko)
 ```

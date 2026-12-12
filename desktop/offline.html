@@ -23,7 +23,7 @@
   const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   let host = ''; try { host = new URL(url).host; } catch {}
   const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
-  const hint = local ? `This app was started for the local dev server (${host}). Start it first with <b>node dev/server.mjs</b> in the repo, or run the app with <b>npm start</b> to use memo-diary.kappy.app.`
+  const hint = local ? `This app was started for the local dev server (${host}). Start it first with <b>node dev/server.mjs</b> in the repo, or run the app with <b>npm start</b> to use memo.kappy.app.`
     : /NAME_NOT_RESOLVED|INTERNET_DISCONNECTED|NETWORK_CHANGED/.test(desc) ? 'No internet connection, or the address could not be found.'
     : /CERT|SSL/.test(desc) ? 'A secure-connection (certificate) problem — a VPN or security software may be in the way.'
     : /CONNECTION_REFUSED|CONNECTION_RESET|TIMED_OUT|CONNECTION_CLOSED/.test(desc) ? `The server ${host} did not answer.` : '';

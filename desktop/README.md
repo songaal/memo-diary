@@ -1,6 +1,6 @@
 # Pllay for Mac (Electron)
 
-The Mac app opens the same web app (https://memo-diary.kappy.app), so notes, settings and expressions are shared with the browser and the phone. The web version keeps working as before.
+The Mac app opens the same web app (https://memo.kappy.app), so notes, settings and expressions are shared with the browser and the phone. The web version keeps working as before.
 
 What the app adds:
 - A real Mac window and menu bar: ⌘N new note, ⌘, Settings, the Edit menu (copy/paste), zoom, full screen. Window size and position are remembered.
@@ -10,7 +10,7 @@ What the app adds:
   - Menu bar **Terminal AI**: what *App default* means (Claude Code · haiku or Devin), what ran last, and **Show AI Log**.
   - Each run goes in an empty temp folder, with no shell in between; only `devin` and `claude` can be run.
   - The browser and the iPhone still need `server.py` (a web page can't run commands); the app doesn't.
-- It opens `memo-diary.kappy.app` only. Brief network errors are retried; if the Mac's DNS can't find the address it retries through secure DNS (DNS-over-HTTPS). If it still can't load, an offline screen shows the reason (error code + address) and a *Try again* button.
+- It opens `memo.kappy.app` only. Brief network errors are retried; if the Mac's DNS can't find the address it retries through secure DNS (DNS-over-HTTPS). If it still can't load, an offline screen shows the reason (error code + address) and a *Try again* button.
 
 ## Install
 1. Download `Pllay-<version>-arm64.dmg` (Apple Silicon) or `-x64.dmg` (Intel) from the GitHub Actions run or the release.
@@ -26,7 +26,7 @@ What the app adds:
   ```
   cd desktop
   npm install
-  npm start        # run against memo-diary.kappy.app
+  npm start        # run against memo.kappy.app
   npm run dev      # run against the local dev server (node dev/server.mjs → :8787)
   npm run dist     # → dist/Pllay-<version>-arm64.dmg / -x64.dmg (+ .zip)
   ```
