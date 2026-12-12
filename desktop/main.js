@@ -28,24 +28,31 @@ if (process.defaultApp && process.argv.length >= 2) app.setAsDefaultProtocolClie
 else app.setAsDefaultProtocolClient(PROTOCOL);
 
 let win = null;
-let pendingLogin = null; // { state, until } — set when we open the browser for Google sign-in
+// Google sign-in through the browser: every "Sign in with Google" click issues a state (valid 10 min); the browser
+// sends pllay://auth?code&state back. Any still-valid state is accepted (several tabs/clicks are fine), and a code
+// that already arrived (the link can fire twice) is ignored instead of being reported as an error.
+const loginStates = new Map(); // state → expires
+const usedCodes = new Set();
 let queuedUrl = null;
 
 function handleUrl(raw) {
   if (!win) { queuedUrl = raw; return; }
   let u; try { u = new URL(raw); } catch { return; }
   if (u.protocol !== PROTOCOL + ':') return;
-  if (u.hostname === 'auth') {
-    const code = u.searchParams.get('code'), state = u.searchParams.get('state');
-    if (!code || !pendingLogin || state !== pendingLogin.state || Date.now() > pendingLogin.until) {
-      dialog.showMessageBox(win, { type: 'warning', message: 'This sign-in link is not for this window or has expired.', detail: 'Click "Sign in with Google in your browser" in Pllay and try again.' });
-      return;
-    }
-    pendingLogin = null;
-    win.webContents.send('pllay:auth', code);
-  }
   if (win.isMinimized()) win.restore();
   win.show(); win.focus();
+  if (u.hostname !== 'auth') return;
+  const code = u.searchParams.get('code') || '', state = u.searchParams.get('state') || '';
+  if (!code || usedCodes.has(code)) return; // duplicate delivery of a link we already used
+  for (const [st, until] of loginStates) if (Date.now() > until) loginStates.delete(st);
+  if (!loginStates.has(state)) {
+    console.error(`[pllay] sign-in link refused: state ${loginStates.size ? 'does not match' : 'none pending'}`);
+    dialog.showMessageBox(win, { type: 'warning', message: 'This sign-in link is not for this window or has expired.',
+      detail: loginStates.size ? 'Use the browser tab that opened from your latest "Sign in with Google" click, or click it again.' : 'Click "Sign in with Google in your browser" in Pllay and try again.' });
+    return;
+  }
+  loginStates.clear(); usedCodes.add(code);
+  win.webContents.send('pllay:auth', code);
 }
 app.on('open-url', (e, url) => { e.preventDefault(); handleUrl(url); }); // macOS
 app.on('second-instance', (_e, argv) => { // Windows / Linux
@@ -54,8 +61,9 @@ app.on('second-instance', (_e, argv) => { // Windows / Linux
 });
 
 ipcMain.handle('pllay:open-login', () => {
-  pendingLogin = { state: crypto.randomBytes(24).toString('base64url'), until: Date.now() + 10 * 60 * 1000 };
-  shell.openExternal(`${APP_URL}/?desktop-login=${pendingLogin.state}`);
+  const state = crypto.randomBytes(24).toString('base64url');
+  loginStates.set(state, Date.now() + 10 * 60 * 1000);
+  shell.openExternal(`${APP_URL}/?desktop-login=${state}`);
 });
 ipcMain.handle('pllay:retry', () => loadApp());
 

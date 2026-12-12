@@ -596,7 +596,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.10.1', VERSION_DATE = '2026/12/12';
+const VERSION = 'v1.10.2', VERSION_DATE = '2026/12/12';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -838,8 +838,7 @@ async function desktopHandoff() { // browser side: give the Mac app a one-time c
     <div class="acts"><button class="btn" data-a="no">Close</button><a class="btn primary" data-a="ok" href="${esc(url)}" style="text-decoration:none">Open Pllay app</a></div>`, (d, close) => {
     d.querySelector('[data-a=no]').onclick = () => close();
     d.querySelector('[data-a=ok]').addEventListener('click', () => setTimeout(() => close(), 300));
-  });
-  location.href = url;
+  }); // only the button opens the app — opening it automatically as well sent the one-time link twice
 }
 async function doLogin(path, body) {
   try {

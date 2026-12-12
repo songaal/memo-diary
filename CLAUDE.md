@@ -5,7 +5,7 @@ Live at **https://memo.kappy.app** (not memo-diary.kappy.app). App name shown to
 Version is `VERSION` / `VERSION_DATE` at the top of the script in `public/index.html` (shown in Settings and the sidebar footer).
 Patch = fix/tweak, minor = new feature. Update the date (YYYY/MM/DD) each time.
 
-**Current: v1.10.1 — 2026/12/12**
+**Current: v1.10.2 — 2026/12/12**
 
 ## Code map
 ```
