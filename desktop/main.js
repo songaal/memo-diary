@@ -7,12 +7,9 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 
-// Addresses of the web app, tried in order (the custom domain may not be connected yet → workers.dev).
-// The one that loads is remembered in config.appUrl and tried first next time.
-const APP_URLS = (process.env.PLLAY_URL ? process.env.PLLAY_URL.split(',') : ['https://memo-diary.kappy.app', 'https://memo-diary.songaal.workers.dev'])
-  .map((u) => u.replace(/\/+$/, ''));
-const ORIGINS = new Set(APP_URLS.map((u) => new URL(u).origin));
-let APP_URL = APP_URLS[0], ORIGIN = new URL(APP_URL).origin;
+// The web app — only memo-diary.kappy.app (PLLAY_URL overrides it for development).
+const APP_URL = (process.env.PLLAY_URL || 'https://memo-diary.kappy.app').replace(/\/+$/, '');
+const ORIGIN = new URL(APP_URL).origin;
 const PROTOCOL = 'pllay';
 
 // ---------- config (userData/config.json) ----------
@@ -21,9 +18,8 @@ let config = { bounds: null, maximized: false, ai: { engine: 'claude' } };
 function loadConfig() {
   try { config = { ...config, ...JSON.parse(fs.readFileSync(CONFIG_FILE(), 'utf8')) }; } catch {}
   if (!config.ai || !['devin', 'claude'].includes(config.ai.engine)) config.ai = { engine: 'claude' };
-  if (config.appUrl && APP_URLS.includes(config.appUrl)) setAppUrl(config.appUrl);
+  delete config.appUrl; // 1.1.1 could remember workers.dev — no longer used
 }
-function setAppUrl(u) { APP_URL = u; ORIGIN = new URL(u).origin; }
 function saveConfig() { try { fs.writeFileSync(CONFIG_FILE(), JSON.stringify(config, null, 2)); } catch {} }
 
 // ---------- single instance + pllay:// links ----------
@@ -63,25 +59,34 @@ ipcMain.handle('pllay:open-login', () => {
 });
 ipcMain.handle('pllay:retry', () => loadApp());
 
-// Try the remembered address first, then the others; the first that loads is remembered. All fail → offline page.
-let loading = false;
+// Load the web app. Brief network errors are retried; if the Mac's DNS can't find the address (some DNS servers
+// don't know newer domains — Chrome often gets around that with secure DNS), retry once via DNS-over-HTTPS.
+// Still failing → offline page with the error.
+let loading = false, secureDns = false;
+const DNS_ERRORS = new Set(['ERR_NAME_NOT_RESOLVED', 'ERR_NAME_RESOLUTION_FAILED', 'ERR_DNS_TIMED_OUT']);
+function useSecureDns() {
+  if (secureDns) return false;
+  try {
+    app.configureHostResolver({ secureDnsMode: 'secure', secureDnsServers: ['https://cloudflare-dns.com/dns-query', 'https://dns.google/dns-query'] });
+    secureDns = true; console.error('[pllay] switched to secure DNS (DNS-over-HTTPS)'); return true;
+  } catch (e) { console.error('[pllay] secure DNS not available: ' + e.message); return false; }
+}
 async function loadApp() {
   if (!win || loading) return;
   loading = true;
-  const order = [APP_URL, ...APP_URLS.filter((u) => u !== APP_URL)];
   let last = null;
   try {
-    for (const u of order) {
-      try {
-        await win.loadURL(u);
-        setAppUrl(u); if (config.appUrl !== u) { config.appUrl = u; saveConfig(); }
-        return;
-      } catch (e) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try { await win.loadURL(APP_URL); return; }
+      catch (e) {
         if (e.code === 'ERR_ABORTED') return; // replaced by another navigation
-        last = { u, e }; console.error(`[pllay] could not load ${u}: ${e.errno} ${e.code}`);
+        last = e; console.error(`[pllay] could not load ${APP_URL}: ${e.errno} ${e.code}`);
+        if (DNS_ERRORS.has(e.code) && useSecureDns()) continue;
+        if (attempt >= 2 || !win) break;
+        await new Promise((r) => setTimeout(r, 1200));
       }
     }
-    await win.loadFile(path.join(__dirname, 'offline.html'), { query: { code: String(last.e.errno ?? ''), desc: String(last.e.code || last.e.message), url: last.u } }).catch(() => {});
+    await win.loadFile(path.join(__dirname, 'offline.html'), { query: { code: String(last.errno ?? ''), desc: String(last.code || last.message) + (secureDns ? ' · tried secure DNS' : ''), url: APP_URL } }).catch(() => {});
   } finally { loading = false; }
 }
 
@@ -103,7 +108,7 @@ function createWindow() {
   win.on('closed', () => { win = null; });
 
   // stay on the app's site; everything else opens in the default browser
-  const isApp = (url) => { try { return ORIGINS.has(new URL(url).origin); } catch { return false; } };
+  const isApp = (url) => { try { return new URL(url).origin === ORIGIN; } catch { return false; } };
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:|^mailto:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => {
     if (isApp(url) || url.startsWith('file:')) return;
@@ -222,7 +227,7 @@ async function runAi(req) {
   } catch (err) { aiLog('✗ ' + err.message); throw err; }
   finally { aiBusy--; buildMenu(); fs.rm(cwd, { recursive: true, force: true }, () => {}); }
 }
-const fromApp = (e) => { try { return ORIGINS.has(new URL(e.senderFrame.url).origin); } catch { return false; } };
+const fromApp = (e) => { try { return new URL(e.senderFrame.url).origin === ORIGIN; } catch { return false; } };
 ipcMain.handle('pllay:ai', (e, req) => { if (!fromApp(e)) throw new Error('Not allowed'); return runAi(req || {}); });
 ipcMain.handle('pllay:ai-info', async (e) => {
   if (!fromApp(e)) throw new Error('Not allowed');
