@@ -1,6 +1,9 @@
 # Pllay (memo diary) — Project Rules
 Live at **https://memo.kappy.app** (not memo-diary.kappy.app). App name shown to users is **Pllay** (renamed from Memo Diary in v1.5.0). Repo, Worker, D1 and domain names stay `memo-diary`.
 
+## Shipping
+After finishing and checking a change, commit and push `main` without asking (this deploys to production).
+
 ## Versioning (every change)
 Version is `VERSION` / `VERSION_DATE` at the top of the script in `public/index.html` (shown in Settings and the sidebar footer).
 Patch = fix/tweak, minor = new feature. Update the date (YYYY/MM/DD) each time.
