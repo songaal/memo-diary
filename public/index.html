@@ -706,7 +706,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.19.0', VERSION_DATE = '2026/12/13';
+const VERSION = 'v1.19.1', VERSION_DATE = '2026/12/14';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -1416,6 +1416,14 @@ function usedLabel(asked, model) {
   try { localStorage.setItem(SEEN_KEY, JSON.stringify({ ...seenModels(), [asked]: label })); } catch {}
   return label;
 }
+// Mac apps built before 1.3.1 don't return the model, but their log has it: "started · model X · session Y"
+async function modelFromLog(sid) {
+  if (!sid || !DESKTOP.aiLog) return '';
+  try {
+    const line = (await DESKTOP.aiLog(0)).lines.filter((l) => l.includes('started · model ') && l.includes('session ' + sid)).pop();
+    return line ? line.split('started · model ')[1].split(' ')[0] : '';
+  } catch { return ''; }
+}
 const localLabel = () => { const asked = askedLabel(); return seenModels()[asked] || asked; };
 function askedLabel() { // what the local server will run for this app's choice
   const s = S.settings, h = ENG.health || {}, d = h.default || {};
@@ -1497,7 +1505,7 @@ async function aiGenerate(body, { chat = false, resume = '', resumeKind = '' } =
         if (MACAI) {
           const r = await DESKTOP.ai({ body, engine: s.localEngine || 'auto', model: s.localModel || '', chat, resume: id });
           ENG.lastError = ''; ENG.lastUsed = 'local';
-          return { data: { candidates: [{ content: { role: 'model', parts: [{ text: r.text }] } }] }, engine: 'Mac · ' + usedLabel(asked, r.resolvedModel), sid: r.sessionId || '', sidKind: r.sessionEngine || '' };
+          return { data: { candidates: [{ content: { role: 'model', parts: [{ text: r.text }] } }] }, engine: 'Mac · ' + usedLabel(asked, r.resolvedModel || await modelFromLog(r.sessionId)), sid: r.sessionId || '', sidKind: r.sessionEngine || '' };
         }
         const session = (id || chat) && ENG.health && ENG.health.sessions ? { 'x-memo-session': id || 'new' } : {}; // older server.py rejects unknown headers
         const data = await postGemini(s.localUrl.replace(/\/+$/, ''), model, body, '', 400000, { ...localHeaders(), ...session });
