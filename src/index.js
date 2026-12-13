@@ -16,6 +16,8 @@
 // GET    /api/notes/:id              → { note } with body
 // PUT    /api/notes/:id  { listId, title, body, chat?, created } → upsert (chat = journal coach log)
 // DELETE /api/notes/:id
+// GET    /api/notes/:id/suggestions  → { suggestions }  (sentence-suggestion cards of that note, newest first)
+// PUT    /api/suggestions { upsert: [card], remove: [id] } → { skipped: [id] }  (skipped = note not saved yet; 20 kept per note)
 // PUT    /api/lists/:id  { name, mode: 'memo'|'journal', sort } → upsert
 // DELETE /api/lists/:id              → deletes the list and its notes
 // PUT    /api/settings   { settings } → stores the settings object
@@ -37,6 +39,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS expressions (user TEXT PRIMARY KEY, json TEXT NOT NULL, updated INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS handoff (code TEXT PRIMARY KEY, sub TEXT NOT NULL, email TEXT, name TEXT, picture TEXT, expires INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS totp (user TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT, picture TEXT, secret TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 0, last_step INTEGER NOT NULL DEFAULT 0, fails INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS suggestions (id TEXT PRIMARY KEY, user TEXT NOT NULL, note_id TEXT NOT NULL, json TEXT NOT NULL, ts INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS suggestions_note ON suggestions (user, note_id, ts)`,
 ];
 let schemaReady = null;
 function ensureSchema(env) {
@@ -137,7 +141,14 @@ export default {
         return json({ ok: true, count: clean.length, updated: now });
       }
 
-      let m = pathname.match(/^\/api\/notes\/([\w-]{1,64})$/);
+      if (pathname === '/api/suggestions' && method === 'PUT') return await putSuggestions(request, env, user);
+      let m = pathname.match(/^\/api\/notes\/([\w-]{1,64})\/suggestions$/);
+      if (m && method === 'GET') {
+        const { results } = await env.DB.prepare('SELECT json FROM suggestions WHERE user = ? AND note_id = ? ORDER BY ts DESC').bind(user, m[1]).all();
+        return json({ suggestions: results.map((r) => JSON.parse(r.json)) });
+      }
+
+      m = pathname.match(/^\/api\/notes\/([\w-]{1,64})$/);
       if (m) {
         const id = m[1];
         if (method === 'GET') {
@@ -163,7 +174,10 @@ export default {
           return json({ ok: true, updated: now });
         }
         if (method === 'DELETE') {
-          await env.DB.prepare('DELETE FROM notes WHERE id = ? AND user = ?').bind(id, user).run();
+          await env.DB.batch([
+            env.DB.prepare('DELETE FROM suggestions WHERE note_id = ? AND user = ?').bind(id, user),
+            env.DB.prepare('DELETE FROM notes WHERE id = ? AND user = ?').bind(id, user),
+          ]);
           return json({ ok: true });
         }
       }
@@ -183,6 +197,7 @@ export default {
         }
         if (method === 'DELETE') {
           await env.DB.batch([
+            env.DB.prepare('DELETE FROM suggestions WHERE user = ? AND note_id IN (SELECT id FROM notes WHERE list_id = ? AND user = ?)').bind(user, id, user),
             env.DB.prepare('DELETE FROM notes WHERE list_id = ? AND user = ?').bind(id, user),
             env.DB.prepare('DELETE FROM lists WHERE id = ? AND user = ?').bind(id, user),
           ]);
@@ -195,6 +210,33 @@ export default {
     }
   },
 };
+
+// ---------- sentence suggestions ----------
+const isId = (v) => typeof v === 'string' && /^[\w-]{1,64}$/.test(v);
+async function putSuggestions(request, env, user) {
+  const b = await request.json();
+  const remove = (Array.isArray(b.remove) ? b.remove : []).filter(isId).slice(0, 200);
+  const cards = (Array.isArray(b.upsert) ? b.upsert : []).filter((c) => c && isId(c.id) && isId(c.noteId)).slice(0, 50);
+  const stmts = remove.map((id) => env.DB.prepare('DELETE FROM suggestions WHERE id = ? AND user = ?').bind(id, user));
+  const skipped = [], touched = new Set();
+  for (const c of cards) {
+    const own = await env.DB.prepare('SELECT id FROM notes WHERE id = ? AND user = ?').bind(c.noteId, user).first();
+    if (!own) { skipped.push(c.id); continue; }
+    const text = JSON.stringify(c);
+    if (text.length > 30_000) continue;
+    touched.add(c.noteId);
+    stmts.push(env.DB.prepare(
+      'INSERT INTO suggestions (id, user, note_id, json, ts) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json WHERE suggestions.user = excluded.user'
+    ).bind(c.id, user, c.noteId, text, Number(c.ts) || Date.now()));
+  }
+  for (const noteId of touched) {
+    stmts.push(env.DB.prepare(
+      'DELETE FROM suggestions WHERE user = ? AND note_id = ? AND id NOT IN (SELECT id FROM suggestions WHERE user = ? AND note_id = ? ORDER BY ts DESC LIMIT 20)'
+    ).bind(user, noteId, user, noteId));
+  }
+  if (stmts.length) await env.DB.batch(stmts);
+  return json({ skipped });
+}
 
 // ---------- dictionary (Word tab) ----------
 // English: Word Story's GET /api/lookup (Merriam-Webster Learner's + Thesaurus, keys and cache live there),

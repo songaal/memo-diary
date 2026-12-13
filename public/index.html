@@ -626,7 +626,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.11.2', VERSION_DATE = '2026/12/13';
+const VERSION = 'v1.12.0', VERSION_DATE = '2026/12/13';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -945,7 +945,7 @@ function startApp() {
   setPanelTab(LS.get('panelTab', 'sug'));
   if (!DESKTOP) setTimeout(desktopHandoff, 300);
   if (!isPhone() && LS.get('aiOpen')) openAi(true);
-  renderAi();
+  migrateCards(); renderAi();
   bindUi();
   initResizers(); initCoachResizer(); alignTitle();
   addEventListener('resize', alignTitle);
@@ -1089,7 +1089,7 @@ async function openNote(id, { keepScroll = false, navigate = true } = {}) {
   if (id !== S.noteId) { await flushSave(); coach.open = false; }
   const meta = S.notes.find((n) => n.id === id); if (!meta) return showBlank();
   S.noteId = id; LS.set('noteId', id);
-  renderList(); renderAi();
+  renderList(); renderAi(); syncCards(id);
   if (navigate) showNoteScreen();
   $('#blank').classList.add('hidden'); $('#paper').classList.remove('hidden');
   let body = S.bodies[id];
@@ -1200,7 +1200,7 @@ async function flushSave() { if (S.dirty) await saveNow(); else if (S.saving) aw
 window.addEventListener('beforeunload', () => {
   if (S.dirty && S.note) api('/api/notes/' + S.note.id, { method: 'PUT', body: snapshot(), keepalive: true }).catch(() => {});
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); else { refreshData(); if (S.user) checkLocal(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); else { refreshData(); if (S.user) { checkLocal(); syncCards(S.noteId); } } });
 
 // ---------- title ----------
 function autosize() { const t = $('#title'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
@@ -1402,7 +1402,9 @@ async function requestSuggestion() {
     card.result = result; card.engine = engine; card.status = 'done';
   } catch (e) { card.status = 'error'; card.error = e.message; }
   card.ms = Date.now() - card.ts;
+  if (!AI.cards.includes(card)) return; // cleared or note deleted while waiting
   saveCards(); renderAi();
+  if (card.status === 'done') queueCard(card);
 }
 function setSheetFull(full) { $('#ai').classList.toggle('full', full); $('#app').classList.toggle('ai-full', full); }
 function openAi(silent) {
@@ -1422,7 +1424,60 @@ function saveCards() { // newest 20 per note, so writing in one note doesn't pus
   const count = {};
   LS.set('aiCards', AI.cards.filter((c) => c.status === 'done' && (count[c.noteId] = (count[c.noteId] || 0) + 1) <= 20).slice(0, 500));
 }
-function dropCards(noteId) { AI.cards = AI.cards.filter((c) => c.noteId !== noteId); saveCards(); renderAi(); }
+function dropCards(noteId) {
+  const ids = AI.cards.filter((c) => c.noteId === noteId).map((c) => c.id);
+  AI.cards = AI.cards.filter((c) => c.noteId !== noteId); saveCards(); renderAi(); queueRemove(ids);
+}
+// Suggestions are saved to the account. md:aiCards is this device's copy; md:sugQueue holds changes not sent yet.
+const SUGQ = { upsert: {}, remove: {}, ...(LS.get('sugQueue') || {}) };
+const removedCards = new Set(); // ids removed in this session, so a fetch already under way can't bring them back
+let sugFlushing = null;
+const saveQueue = () => LS.set('sugQueue', SUGQ);
+function queueCard(card) {
+  const { min, ...c } = card; // folded or open is per device
+  SUGQ.upsert[c.id] = c; saveQueue(); flushCards();
+}
+function queueRemove(ids) {
+  ids.forEach((id) => { delete SUGQ.upsert[id]; SUGQ.remove[id] = 1; removedCards.add(id); });
+  saveQueue(); flushCards();
+}
+function flushCards() {
+  if (sugFlushing) return sugFlushing;
+  const held = new Set(); // their note isn't on the server yet: send next time
+  sugFlushing = (async () => {
+    for (;;) {
+      const upsert = Object.values(SUGQ.upsert).filter((c) => !held.has(c.id)).slice(0, 50), remove = Object.keys(SUGQ.remove).slice(0, 200);
+      if (!upsert.length && !remove.length) return;
+      const { skipped = [] } = await api('/api/suggestions', { method: 'PUT', body: { upsert, remove } });
+      skipped.forEach((id) => held.add(id));
+      upsert.forEach((c) => { if (!held.has(c.id) && SUGQ.upsert[c.id] === c) delete SUGQ.upsert[c.id]; }); // unless changed meanwhile
+      remove.forEach((id) => { delete SUGQ.remove[id]; });
+      saveQueue();
+    }
+  })().catch(() => {}).finally(() => { sugFlushing = null; }); // offline: stays queued
+  return sugFlushing;
+}
+async function syncCards(noteId) {
+  if (!noteId) return;
+  await flushCards();
+  const since = Date.now(); let server;
+  try { server = (await api('/api/notes/' + noteId + '/suggestions')).suggestions; } catch { return; }
+  const local = new Map(AI.cards.filter((c) => c.noteId === noteId).map((c) => [c.id, c]));
+  const next = new Map(server.map((c) => [c.id, c]));
+  Object.values(SUGQ.upsert).forEach((c) => { if (c.noteId === noteId) next.set(c.id, c); });
+  local.forEach((c) => { if (c.status !== 'done' || c.ts >= since) next.set(c.id, c); });
+  const mine = [...next.values()].filter((c) => !removedCards.has(c.id) && !SUGQ.remove[c.id]).sort((a, b) => b.ts - a.ts)
+    .map((c, i) => { const old = local.get(c.id); if (old === c) return c; return old ? Object.assign(old, c) : { ...c, min: i > 0 }; });
+  AI.cards = [...mine, ...AI.cards.filter((c) => c.noteId !== noteId)];
+  saveCards();
+  if (S.noteId === noteId) renderAi();
+}
+function migrateCards() { // once: send what this device saved before suggestions lived on the server
+  if (LS.get('sugSynced')) return;
+  const ids = new Set(S.notes.map((n) => n.id));
+  AI.cards.filter((c) => c.status === 'done' && ids.has(c.noteId)).forEach(({ min, ...c }) => { SUGQ.upsert[c.id] = c; });
+  saveQueue(); LS.set('sugSynced', 1); flushCards();
+}
 const LABELS = { natural: 'Natural', awkward: 'Awkward', incorrect: 'Incorrect', korean: 'Korean → English' };
 function renderAi() {
   const body = $('#aiBody');
@@ -1463,7 +1518,7 @@ function applySuggestion(card, text) {
   }
   MemoEditor.replaceText(editor, from, to, text);
   card.from = from; card.to = from + text.length; card.original = text;
-  toast('Replaced'); renderAi();
+  toast('Replaced'); saveCards(); renderAi(); queueCard(card);
   if (isPhone()) closeAi();
 }
 function findText(needle) { // first match inside a single text block
