@@ -278,6 +278,17 @@ def devin_map() -> dict:
         return {}
 
 
+def exported_session(path: str):
+    """session_id from a `devin --export` file; the file is removed (it holds the conversation)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            sid = str(json.load(f).get("session_id") or "")
+        os.remove(path)
+    except (OSError, ValueError, AttributeError):
+        return None
+    return sid if SESSION_OK.match(sid) else None
+
+
 def devin_session(cwd: str, tag: str):
     """ID of the newest Devin session started in this folder (`devin ls` lists per folder), or None."""
     cmd = shlex.split(ENGINES["devin"]["cmd"])[:1] + ["ls", "--format", "json"]
@@ -311,10 +322,13 @@ def run_devin(prompt: str, model: str, resume: str, resume_prompt: str, tag: str
     name = uuid.uuid4().hex
     cwd = os.path.join(WORKDIR, "devin", name)
     os.makedirs(cwd)
-    code, out, err = stream(engine_cmd("devin", model) + [prompt], cwd, on_line, tag)
+    export = os.path.join(cwd, "export.json")  # print mode shows no session ID; the exported transcript has it
+    code, out, err = stream(base + ["--export", export] + engine_cmd("devin", model)[1:] + [prompt], cwd, on_line, tag)
+    if code != 0 and not out.strip() and "export" in err:  # a Devin version without --export
+        code, out, err = stream(engine_cmd("devin", model) + [prompt], cwd, on_line, tag)
     if code != 0 and not out.strip():
         raise RuntimeError((err or f"exit code {code}").strip()[-800:])
-    sid = devin_session(cwd, tag)
+    sid = exported_session(export) or devin_session(cwd, tag)
     if sid:
         note(tag, "Devin session", sid)
         with DEVIN_LOCK:

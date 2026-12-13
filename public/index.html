@@ -667,7 +667,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.15.0', VERSION_DATE = '2026/12/13';
+const VERSION = 'v1.16.0', VERSION_DATE = '2026/12/13';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -2127,7 +2127,7 @@ How to interview:
 - ready: true once there is enough for a rich entry (usually 5+ answers covering 2+ moments). When ready, you may say they can tap "Finish" anytime, but still ask one more optional question.
 Return JSON only.`;
 const ENTRY_SCHEMA = { type: 'OBJECT', properties: { title: { type: 'STRING' }, body: { type: 'STRING' } }, required: ['title', 'body'] };
-const ENTRY_SYSTEM = `Write the writer's English diary entry from the interview below (and any draft they already wrote).
+const ENTRY_SYSTEM = `Write the writer's English diary entry from the interview in this conversation (and any draft they already wrote).
 - First person, past tense, in the writer's own voice; natural, warm, specific English a little above their level but not fancy.
 - Use only facts from the conversation/draft — never invent events, names or feelings. Translate Korean answers into English.
 - Include each moment they shared, with concrete details, feelings and a short reflection at the end.
@@ -2183,20 +2183,34 @@ function setCoachOpen(open) {
   if (!isPhone()) setTimeout(() => $('#coachInput').focus(), 0);
   if (!S.note.chat.length && !coach.error) coachTurn(); // first question, asked only once the coach is opened
 }
+// The interview as AI contents. Consecutive same-role turns are merged, so the newest message (all a resumed session is sent)
+// holds every answer the session has not seen yet.
+function coachContents(note, draft) {
+  const contents = [{ role: 'user', parts: [{ text: `(Start the interview. The entry is for ${enDate(note.created)}.${draft ? ` They have already written this draft — build on it, don't re-ask what's covered: \"\"\"${draft}\"\"\"` : ''})` }] }];
+  for (const m of note.chat) {
+    if (m.role !== 'ai' && m.role !== 'me') continue;
+    const role = m.role === 'ai' ? 'model' : 'user', last = contents[contents.length - 1];
+    if (last.role === role) last.parts[0].text += '\n\n' + m.text; else contents.push({ role, parts: [{ text: m.text }] });
+  }
+  return contents;
+}
+const textMark = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return `${s.length}:${h}`; };
+const lastAi = (chat) => [...chat].reverse().find((m) => m.role === 'ai') || {}; // carries the session to continue
 async function coachTurn(answer) {
   if (!S.note || coach.busy) return;
   const note = S.note; const chat = note.chat;
   if (answer) { chat.push({ role: 'me', text: answer }); markDirty(); }
   coach.busy = true; coach.error = ''; renderCoach();
   const draft = plain(currentMarkdown()).slice(0, 2500);
-  const contents = [{ role: 'user', parts: [{ text: `(Start the interview. The entry is for ${enDate(note.created)}.${draft ? ` They have already written this draft — build on it, don't re-ask what's covered: """${draft}"""` : ''})` }] }];
-  for (const m of chat) contents.push({ role: m.role === 'ai' ? 'model' : 'user', parts: [{ text: m.text }] });
+  const contents = coachContents(note, draft), prev = lastAi(chat), mark = textMark(draft);
   if (contents.length > 1 && contents[contents.length - 1].role === 'model') contents.push({ role: 'user', parts: [{ text: '(Please continue with your next question.)' }] });
+  // a resumed session only gets the newest message, so tell it when the draft changed since its last turn
+  if (prev.sid && draft && prev.draftMark !== mark) contents[contents.length - 1].parts[0].text += `\n\n(Their draft now reads: """${draft}""")`;
   try {
-    const { result } = await aiJson(COACH_SYSTEM(), contents, COACH_SCHEMA, 0.85);
+    const { result, sid, sidKind } = await aiJson(COACH_SYSTEM(), contents, COACH_SCHEMA, 0.85, { chat: true, resume: prev.sid, resumeKind: prev.sidKind });
     const last = [...chat].reverse().find((m) => m.role === 'me');
     if (answer && last && result.tip && result.tip.trim()) last.tip = result.tip.trim();
-    chat.push({ role: 'ai', text: String(result.reply || '').trim() || '…', ko: result.ko || '', ready: !!result.ready });
+    chat.push({ role: 'ai', text: String(result.reply || '').trim() || '…', ko: result.ko || '', ready: !!result.ready, ...(sid ? { sid, sidKind, draftMark: mark } : {}) });
     if (S.note === note) markDirty();
   } catch (e) { coach.error = e.message; }
   coach.busy = false;
@@ -2217,10 +2231,15 @@ async function coachCompose() {
   const chat = note.chat.filter((m) => m.role === 'ai' || m.role === 'me');
   if (!chat.some((m) => m.role === 'me')) return toast('Answer a question first');
   const draft = currentMarkdown().trim();
-  const transcript = chat.map((m) => (m.role === 'ai' ? 'Coach: ' : 'Me: ') + m.text).join('\n');
   coach.busy = true; renderCoach(); toast('Writing your entry…', 20000);
   try {
-    const { result } = await aiJson(ENTRY_SYSTEM, [{ role: 'user', parts: [{ text: `Date: ${enDate(note.created)}\n\nInterview:\n${transcript}\n\n${draft ? `Their draft so far:\n"""${draft}"""` : '(no draft yet)'}` }] }], ENTRY_SCHEMA, 0.7);
+    const contents = coachContents(note, '');
+    const ask = `(The interview is over. Write the entry now.)\nDate: ${enDate(note.created)}\n\n${draft ? `Their draft so far:\n"""${draft}"""` : '(no draft yet)'}`;
+    const end = contents[contents.length - 1];
+    // continue the coach's session, unless it has not seen the last answer
+    const prev = end.role === 'model' ? lastAi(chat) : {};
+    if (end.role === 'model') contents.push({ role: 'user', parts: [{ text: ask }] }); else end.parts[0].text += '\n\n' + ask;
+    const { result } = await aiJson(ENTRY_SYSTEM, contents, ENTRY_SCHEMA, 0.7, { chat: !!prev.sid, resume: prev.sid, resumeKind: prev.sidKind });
     coach.busy = false; renderCoach(); $('#toast').classList.add('hidden');
     if (S.note !== note) return toast('You switched notes, so the entry was not inserted');
     const body = String(result.body || '').trim();

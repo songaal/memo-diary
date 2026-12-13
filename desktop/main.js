@@ -266,6 +266,13 @@ async function runClaude(exe, model, prompt, session, env, tag, label) { // sess
 const devinRoot = () => path.join(app.getPath('userData'), 'ai-workspace', 'devin');
 const devinMapFile = () => path.join(devinRoot(), 'sessions.json'); // session ID → folder name
 function devinMap() { try { return JSON.parse(fs.readFileSync(devinMapFile(), 'utf8')); } catch { return {}; } }
+function exportedSession(file) { // session_id from a `devin --export` file; removed, it holds the conversation
+  try {
+    const id = String(JSON.parse(fs.readFileSync(file, 'utf8')).session_id || '');
+    fs.rmSync(file, { force: true });
+    return SESSION_OK.test(id) ? id : null;
+  } catch { return null; }
+}
 async function devinSession(exe, cwd, env, tag, label) {
   try {
     const r = await stream(exe, ['ls', '--format', 'json'], { cwd, env }, () => {}, tag, label);
@@ -290,9 +297,11 @@ async function runDevin(exe, model, prompt, resume, resumePrompt, env, tag, labe
   }
   const name = crypto.randomUUID(), cwd = path.join(devinRoot(), name);
   fs.mkdirSync(cwd, { recursive: true });
-  const r = await stream(exe, [...ENGINES.devin.args, ...extra, prompt], { cwd, env }, onLine, tag, label);
+  const file = path.join(cwd, 'export.json'); // print mode shows no session ID; the exported transcript has it
+  let r = await stream(exe, ['--export', file, ...ENGINES.devin.args, ...extra, prompt], { cwd, env }, onLine, tag, label);
+  if (r.code !== 0 && !r.out.trim() && r.err.includes('export')) r = await stream(exe, [...ENGINES.devin.args, ...extra, prompt], { cwd, env }, onLine, tag, label); // no --export
   if (r.code !== 0 && !r.out.trim()) throw new Error((r.err || `exit code ${r.code}`).trim().slice(-800));
-  const sessionId = await devinSession(exe, cwd, env, tag, label);
+  const sessionId = exportedSession(file) || await devinSession(exe, cwd, env, tag, label);
   if (sessionId) {
     aiNote(`${tag} Devin session ${sessionId}`);
     fs.writeFileSync(devinMapFile(), JSON.stringify({ ...devinMap(), [sessionId]: name }));
