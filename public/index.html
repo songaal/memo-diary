@@ -160,6 +160,8 @@ body.resizing iframe{pointer-events:none}
 #coach.collapsed .vresizer{display:none}
 #coach.collapsed{height:auto}
 #coach.collapsed #coachMsgs,#coach.collapsed .coachin{display:none}
+#coach.mini{height:auto} /* just opened: only as tall as the coach's latest bubble */
+#coach.mini #coachMsgs{flex:none}
 .coachbar{display:flex;align-items:center;gap:0.375rem;padding:0.4375rem 0.625rem 0.4375rem 0.875rem;max-width:53.75rem;width:100%;margin:0 auto}
 .coachbar .ttl{display:flex;align-items:center;gap:0.4375rem;font-size:0.8438rem;font-weight:650;flex:1;min-width:0;text-align:left}
 .coachbar .ttl .chev{transition:transform .2s;color:var(--fg3)}
@@ -599,7 +601,7 @@ body.resizing iframe{pointer-events:none}
     <div id="wordPane" class="hidden">
       <div class="exphead">
         <form class="wdform" id="wdForm">
-          <input class="search" id="wdSearch" type="search" placeholder="English or 한국어" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="49">
+          <input class="search" id="wdSearch" type="search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="49">
           <button class="btn" type="submit">Search</button>
         </form>
       </div>
@@ -624,7 +626,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.11.0', VERSION_DATE = '2026/12/12';
+const VERSION = 'v1.11.1', VERSION_DATE = '2026/12/13';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -1057,7 +1059,7 @@ function renderList() {
   const items = notesInList();
   const journal = isJournalList(S.listId);
   if (!items.length) {
-    $('#list').innerHTML = `<div class="empty">${S.search ? 'No results' : journal ? 'No entries yet.<br>Tap + to start today\'s journal —<br>the AI coach will ask about your day.' : 'No notes yet.<br>Tap + to start.'}</div>`;
+    $('#list').innerHTML = `<div class="empty">${S.search ? 'No results' : journal ? 'No entries yet.<br>Tap + to start today\'s journal —<br>open the Journal coach when you want it.' : 'No notes yet.<br>Tap + to start.'}</div>`;
     return;
   }
   $('#list').innerHTML = items.map((n) => {
@@ -1084,7 +1086,7 @@ function showBlank() {
   renderList();
 }
 async function openNote(id, { keepScroll = false, navigate = true } = {}) {
-  if (id !== S.noteId) await flushSave();
+  if (id !== S.noteId) { await flushSave(); coach.open = false; }
   const meta = S.notes.find((n) => n.id === id); if (!meta) return showBlank();
   S.noteId = id; LS.set('noteId', id);
   renderList();
@@ -1118,7 +1120,7 @@ async function newNote() {
   saveNow(); // create right away so it exists on other devices
   if (isJournalList(n.listId)) {
     $('#title').value = new Date(now).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); autosize(); markDirty();
-    setCoachOpen(true); coachTurn(); // the coach opens with today's first question
+    if (!isPhone()) editor.commands.focus(); // the coach stays folded until it is opened
   } else $('#title').focus();
 }
 async function deleteNote() {
@@ -1804,7 +1806,7 @@ function onQuizClick(e) {
 }
 
 // ---------- journal coach (journal-mode tabs) ----------
-const coach = { busy: false, error: '' };
+const coach = { busy: false, error: '', open: false, tall: false }; // closed until the user opens it; minimal until dragged
 const COACH_SCHEMA = {
   type: 'OBJECT',
   properties: {
@@ -1841,7 +1843,8 @@ function renderCoach(scroll) {
   const on = !!(S.note && isJournalList(S.note.listId));
   box.classList.toggle('hidden', !on);
   if (!on) return;
-  box.classList.toggle('collapsed', !LS.get('coachOpen', true));
+  box.classList.toggle('collapsed', !coach.open);
+  box.classList.toggle('mini', coach.open && !coach.tall);
   const chat = S.note.chat || [];
   const answers = chat.filter((m) => m.role === 'me').length;
   const ready = chat.some((m) => m.role === 'ai' && m.ready);
@@ -1860,8 +1863,29 @@ function renderCoach(scroll) {
       + (coach.error ? `<div class="msg err"><div class="bub">${esc(coach.error)}</div><div class="acts"><button data-retry>Retry</button><button data-settings>Settings</button></div></div>` : '');
   }
   if (scroll !== false) msgs.scrollTop = msgs.scrollHeight;
+  fitCoach();
 }
-function setCoachOpen(open) { LS.set('coachOpen', open); renderCoach(); if (open && !isPhone()) setTimeout(() => $('#coachInput').focus(), 0); }
+// minimal size: the latest coach bubble (plus the 💡 fix just above it); earlier messages are a scroll away
+function fitCoach() {
+  const box = $('#coach'), msgs = $('#coachMsgs');
+  msgs.style.height = '';
+  if (!box.classList.contains('mini') || !msgs.scrollHeight) return;
+  const last = [...msgs.querySelectorAll('.msg.ai, .msg.err')].pop();
+  if (!last) return;
+  const prev = last.previousElementSibling;
+  const from = (prev && prev.querySelector('.tip')) || last;
+  const top = from.getBoundingClientRect().top - msgs.getBoundingClientRect().top + msgs.scrollTop - 6;
+  msgs.style.height = Math.ceil(Math.min(msgs.scrollHeight - top, $('#main').clientHeight * 0.45)) + 'px';
+  msgs.scrollTop = top;
+}
+// the user resized the dock: stop fitting it to the latest bubble
+function coachGrown() { coach.tall = true; $('#coach').classList.remove('mini'); $('#coachMsgs').style.height = ''; }
+function setCoachOpen(open) {
+  coach.open = open; coach.tall = false; renderCoach(true);
+  if (!open || !S.note) return;
+  if (!isPhone()) setTimeout(() => $('#coachInput').focus(), 0);
+  if (!S.note.chat.length && !coach.error) coachTurn(); // first question, asked only once the coach is opened
+}
 async function coachTurn(answer) {
   if (!S.note || coach.busy) return;
   const note = S.note; const chat = note.chat;
@@ -1879,8 +1903,8 @@ async function coachTurn(answer) {
     if (S.note === note) markDirty();
   } catch (e) { coach.error = e.message; }
   coach.busy = false;
-  if (S.note === note) renderCoach();
-  else { const pending = LS.get('pending:' + note.id) || {}; LS.set('pending:' + note.id, { ...pending, chat }); }
+  renderCoach(); // also clears the typing dots if another note is open now
+  if (S.note !== note) { const pending = LS.get('pending:' + note.id) || {}; LS.set('pending:' + note.id, { ...pending, chat }); }
 }
 function coachSend() {
   const inp = $('#coachInput'); const v = inp.value.trim();
@@ -2128,41 +2152,44 @@ function applyCoachHeight() {
 }
 function initCoachResizer() {
   applyCoachHeight();
-  const r = $('#coachResizer'), coach = $('#coach');
+  const r = $('#coachResizer'), dock = $('#coach');
   r.addEventListener('pointerdown', (e) => {
     e.preventDefault(); r.setPointerCapture(e.pointerId);
-    const y0 = e.clientY, h0 = coach.getBoundingClientRect().height;
+    const y0 = e.clientY, h0 = dock.getBoundingClientRect().height;
+    let moved = false;
     r.classList.add('drag'); document.body.classList.add('resizing'); document.body.style.cursor = 'row-resize';
     const move = (ev) => {
       const h = Math.round(Math.min($('#main').clientHeight - 140, Math.max(120, h0 - (ev.clientY - y0))));
       $('#main').style.setProperty('--coach-h', h + 'px');
+      if (!moved) { moved = true; coachGrown(); }
     };
     const up = () => {
       r.removeEventListener('pointermove', move); r.removeEventListener('pointerup', up); r.removeEventListener('pointercancel', up);
       r.classList.remove('drag'); document.body.classList.remove('resizing'); document.body.style.cursor = '';
-      LS.set('coachH', Math.round(coach.getBoundingClientRect().height));
+      if (moved) LS.set('coachH', Math.round(dock.getBoundingClientRect().height));
     };
     r.addEventListener('pointermove', move); r.addEventListener('pointerup', up); r.addEventListener('pointercancel', up);
   });
-  r.addEventListener('dblclick', () => { LS.del('coachH'); applyCoachHeight(); });
-  addEventListener('resize', applyCoachHeight);
+  r.addEventListener('dblclick', () => { LS.del('coachH'); applyCoachHeight(); coach.tall = false; renderCoach(true); });
+  addEventListener('resize', () => { applyCoachHeight(); fitCoach(); });
   // phone: same as the other sheets — drag the whole top (handle + title bar) to resize; down to fold it away,
   // and from the folded bar at the bottom, drag up to bring it back
   let h0 = 0;
-  dragZone(coach, {
+  dragZone(dock, {
     allow: (t) => !!t.closest('.cgrab, .coachbar'),
     start: () => {
-      h0 = coach.offsetHeight;
-      if (coach.classList.contains('collapsed')) { coach.classList.remove('collapsed'); }
-      coach.classList.add('dragging'); coach.style.height = h0 + 'px';
+      h0 = dock.offsetHeight;
+      dock.classList.remove('collapsed'); coachGrown();
+      dock.classList.add('dragging'); dock.style.height = h0 + 'px';
     },
-    move: (dy) => { coach.style.height = Math.round(Math.max(44, Math.min(coachMax(), h0 - dy))) + 'px'; },
+    move: (dy) => { dock.style.height = Math.round(Math.max(44, Math.min(coachMax(), h0 - dy))) + 'px'; },
     end: (dy, v) => {
-      let h = coach.offsetHeight; const max = coachMax();
-      coach.style.height = ''; coach.classList.remove('dragging');
-      if ((v > 0.6 && dy > 0) || h < 150) { LS.set('coachOpen', false); renderCoach(); return; }
+      let h = dock.offsetHeight; const max = coachMax();
+      dock.style.height = ''; dock.classList.remove('dragging');
+      if ((v > 0.6 && dy > 0) || h < 150) { setCoachOpen(false); return; }
       if ((v < -0.6 && dy < 0) || h > max * 0.85) h = max;
-      LS.set('coachH', Math.round(h)); applyCoachHeight(); LS.set('coachOpen', true); renderCoach(true);
+      LS.set('coachH', Math.round(h)); applyCoachHeight(); coach.open = true; renderCoach(true);
+      if (S.note && !S.note.chat.length && !coach.error) coachTurn();
     },
   });
 }
@@ -2308,7 +2335,7 @@ function bindUi() {
   });
 
   // coach
-  $('#coachToggle').onclick = () => setCoachOpen(!LS.get('coachOpen', true));
+  $('#coachToggle').onclick = () => setCoachOpen(!coach.open);
   $('#coachCompose').onclick = coachCompose;
   $('#coachSend').onclick = coachSend;
   $('#coachMore').onclick = (e) => menu(e.currentTarget, [
@@ -2318,14 +2345,14 @@ function bindUi() {
   const ci = $('#coachInput');
   ci.addEventListener('input', growInput);
   ci.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); coachSend(); } });
-  ci.addEventListener('focus', () => { if (!LS.get('coachOpen', true)) setCoachOpen(true); });
+  ci.addEventListener('focus', () => { if (!coach.open) setCoachOpen(true); });
   $('#coachMsgs').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'coachStart') { setCoachOpen(true); return coachTurn(); }
+    if (b.id === 'coachStart') return setCoachOpen(true);
     if (b.dataset.retry !== undefined) { coach.error = ''; const lastMe = S.note.chat[S.note.chat.length - 1]; if (lastMe && lastMe.role === 'me') { S.note.chat.pop(); return coachTurn(lastMe.text); } return coachTurn(); }
     if (b.dataset.settings !== undefined) return openSettings();
     const msg = b.closest('.msg'); const m = S.note.chat[+msg.dataset.i]; if (!m) return;
-    if (b.dataset.ko !== undefined) { msg.classList.toggle('showko'); b.textContent = msg.classList.contains('showko') ? 'Hide translation' : 'Translate'; }
+    if (b.dataset.ko !== undefined) { msg.classList.toggle('showko'); b.textContent = msg.classList.contains('showko') ? 'Hide translation' : 'Translate'; fitCoach(); }
     if (b.dataset.say !== undefined) speak(m.text);
   });
 
