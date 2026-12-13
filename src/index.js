@@ -120,7 +120,8 @@ export default {
       if (pathname === '/api/settings' && method === 'PUT') {
         const { settings } = await request.json();
         await env.DB.prepare('INSERT INTO settings (user, json) VALUES (?, ?) ON CONFLICT(user) DO UPDATE SET json = excluded.json')
-          .bind(user, JSON.stringify(settings || {})).run();
+          // Terminal AI settings belong to each device (older app versions may still send them)
+          .bind(user, JSON.stringify({ ...settings, useLocal: undefined, localUrl: undefined, localEngine: undefined, localModel: undefined })).run();
         return json({ ok: true });
       }
 

@@ -652,12 +652,14 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.13.0', VERSION_DATE = '2026/12/13';
+const VERSION = 'v1.13.1', VERSION_DATE = '2026/12/13';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
 const DEFAULT_LOCAL = 'http://127.0.0.1:8765';
 const SETTINGS0 = { geminiKey: '', model: DEFAULT_MODEL, localUrl: DEFAULT_LOCAL, useLocal: true, localEngine: 'auto', localModel: '', explainLang: 'English' };
+// Terminal AI differs from computer to computer, so these stay on this device (localStorage md:term), never on the server.
+const TERM_KEYS = ['useLocal', 'localUrl', 'localEngine', 'localModel'];
 const LOCAL_ENGINES = { auto: 'Server default', devin: 'Devin', claude: 'Claude' };
 const LOCAL_MODELS = { claude: ['sonnet', 'opus', 'haiku'], devin: [] };
 // Fonts (per device). `g` = Google Fonts family spec, `href` = stylesheet URL.
@@ -909,10 +911,16 @@ async function signOut(silent) {
 }
 
 // ---------- data ----------
+const pickTerm = (o) => Object.fromEntries(TERM_KEYS.filter((k) => o && o[k] !== undefined).map((k) => [k, o[k]]));
+const accountSettings = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !TERM_KEYS.includes(k)));
+function mergeSettings(server) { // account settings + this device's Terminal AI
+  if (!LS.get('term')) LS.set('term', pickTerm(server)); // once: keep what was set while these lived on the server
+  return { ...SETTINGS0, ...accountSettings(server), ...LS.get('term') };
+}
 async function loadData() {
   const [me, d] = await Promise.all([api('/api/me'), api('/api/data')]);
   S.user = me.user; S.lists = d.lists; S.notes = d.notes;
-  S.settings = { ...SETTINGS0, ...(d.settings || {}) };
+  S.settings = mergeSettings(d.settings);
   S.lastLoad = Date.now();
   if (!S.lists.length) {
     const ls = [{ id: uid(), name: 'Memo', mode: 'memo', sort: 0 }, { id: uid(), name: 'Journal', mode: 'journal', sort: 1 }];
@@ -945,7 +953,7 @@ async function refreshData() {
   try {
     const d = await api('/api/data');
     if (d.lists.length) S.lists = d.lists;
-    S.notes = d.notes; S.settings = { ...SETTINGS0, ...(d.settings || {}) };
+    S.notes = d.notes; S.settings = mergeSettings(d.settings);
     S.lastLoad = Date.now();
     const cur = S.notes.find((n) => n.id === S.noteId);
     if (S.note && cur && cur.updated > (S.note.updated || 0) && !S.dirty) { delete S.bodies[S.noteId]; delete S.chats[S.noteId]; await openNote(S.noteId, { keepScroll: true, navigate: false }); }
@@ -2143,7 +2151,7 @@ function speak(text) {
 }
 
 // ---------- settings ----------
-// Tabs (Appearance · AI · Account) with grouped cards. Everything applies live; AI settings are saved to the account.
+// Tabs (Appearance · AI · Account) with grouped cards. Everything applies live; AI settings are saved to the account, except Terminal AI (this device only).
 const IC = {
   look: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>',
   ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
@@ -2183,7 +2191,7 @@ function openSettings() {
     </section>
 
     <section class="stpane" data-p="ai">
-      <div class="stcard">${head(IC.term, 'c3', 'Terminal AI', MACAI ? 'Runs <code>claude</code> / <code>devin</code> directly in the Mac app · used first' : 'Local <code>server.py</code> · used first when running', `<label class="sw" title="Use the terminal AI first"><input type="checkbox" id="stUseLocal" ${s.useLocal !== false ? 'checked' : ''}><i></i></label>`)}
+      <div class="stcard">${head(IC.term, 'c3', 'Terminal AI', MACAI ? 'Runs <code>claude</code> / <code>devin</code> directly in the Mac app · used first · saved on this device only' : 'Local <code>server.py</code> · used first when running · saved on this device only', `<label class="sw" title="Use the terminal AI first"><input type="checkbox" id="stUseLocal" ${s.useLocal !== false ? 'checked' : ''}><i></i></label>`)}
         <div id="stLocalBody" class="${s.useLocal !== false ? '' : 'dim'}">
         <div class="strow col"><label>Engine</label><div class="pills" id="stEngine">${Object.entries(LOCAL_ENGINES).map(([k, l]) => `<button data-e="${k}" class="${k === eng0 ? 'on' : ''}">${k === 'auto' && MACAI ? 'App default' : l}</button>`).join('')}</div></div>
         <div class="strow col"><label>Model</label><input type="text" id="stLocalModel" list="localModelList" value="${esc(s.localModel || '')}" autocomplete="off"><datalist id="localModelList"></datalist><div class="sthelp" id="stModelHelp"></div></div>
@@ -2270,13 +2278,14 @@ function openSettings() {
     let t = null, pendingCheck = false;
     const push = async () => {
       t = null;
-      try { await api('/api/settings', { method: 'PUT', body: { settings: S.settings } }); const m = q('#stSaved'); if (m) { m.textContent = 'Saved ✓'; setTimeout(() => { m.textContent = ''; }, 1500); } }
+      try { await api('/api/settings', { method: 'PUT', body: { settings: accountSettings(S.settings) } }); const m = q('#stSaved'); if (m) { m.textContent = 'Saved ✓'; setTimeout(() => { m.textContent = ''; }, 1500); } }
       catch (e) { toast('Could not save settings: ' + e.message); }
       if (pendingCheck) { pendingCheck = false; checkLocal(); }
     };
     const change = (e) => {
       const prev = S.settings;
       S.settings = { ...S.settings, ...read() }; ENG.lastError = '';
+      LS.set('term', pickTerm(S.settings));
       q('#stLocalBody').classList.toggle('dim', !S.settings.useLocal);
       if (prev.useLocal !== S.settings.useLocal || prev.localUrl !== S.settings.localUrl) pendingCheck = true;
       if (e && e.target && e.target.id === 'stLocalModel') syncEngine();
