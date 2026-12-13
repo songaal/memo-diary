@@ -22,7 +22,7 @@ What the app adds:
 
 ## Build
 - **On GitHub:** Actions → *Desktop (macOS)* → **Run workflow**. Download the dmg/zip from the run's artifacts. Pushing a tag `desktop-v1.0.0` also attaches them to a release.
-- **On a Mac:**
+- **On a Mac:** run `./build_mac.sh` from the repository root (Apple Silicon), or step by step:
   ```
   cd desktop
   npm install
