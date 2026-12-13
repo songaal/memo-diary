@@ -10,7 +10,7 @@ permissions:
   contents: write
 jobs:
   mac:
-    runs-on: macos-latest
+    runs-on: macos-26 # the translate helper needs the macOS 26 SDK
     defaults:
       run:
         working-directory: desktop
@@ -22,6 +22,7 @@ jobs:
           cache: npm
           cache-dependency-path: desktop/package-lock.json
       - run: npm ci
+      - run: bash scripts/build-translate.sh
       - run: npx electron-builder --mac --arm64 --x64 --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'

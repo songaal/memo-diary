@@ -9,5 +9,6 @@ contextBridge.exposeInMainWorld('pllayDesktop', {
   ai: (req) => ipcRenderer.invoke('pllay:ai', req),               // { body (Gemini request), engine, model, resume } → { text, label, sessionId }
   aiLog: (since) => ipcRenderer.invoke('pllay:ai-log', since),    // { lines, next } for View Log
   aiInfo: () => ipcRenderer.invoke('pllay:ai-info'),              // { installed: {devin, claude}, default, engine }
+  translate: (req) => ipcRenderer.invoke('pllay:translate', req), // { text, source: en|ko, target } → { text } (Apple Translation)
   onAiChanged: (cb) => ipcRenderer.on('pllay:ai-changed', () => cb()),
 });

@@ -10,6 +10,7 @@ What the app adds:
   - Menu bar **Terminal AI**: what *App default* means (Claude Code · haiku or Devin), what ran last, and **Show AI Log**.
   - Each run goes in an empty temp folder, with no shell in between; only `devin` and `claude` can be run.
   - The browser and the iPhone still need `server.py` (a web page can't run commands); the app doesn't.
+- **Apple Translation** for the Translate tab and the selection menu (on the device, macOS 26+). Download English and Korean once in System Settings → General → Language & Region → Translation Languages. If it can't run, the app says why and uses Gemini.
 - It opens `memo.kappy.app` only. Brief network errors are retried; if the Mac's DNS can't find the address it retries through secure DNS (DNS-over-HTTPS). If it still can't load, an offline screen shows the reason (error code + address) and a *Try again* button.
 
 ## Install
@@ -34,7 +35,8 @@ What the app adds:
 ## Files
 ```
 main.js           window, menu, pllay:// handling, terminal AI runner (`pllay:ai` IPC; userData/config.json, ai.log)
-preload.js        window.pllayDesktop → { openLogin, onAuth, retry, ai, aiInfo, onAiChanged } for the web app
+preload.js        window.pllayDesktop → { openLogin, onAuth, retry, ai, aiInfo, translate, onAiChanged } for the web app
+translate/        Swift helper for Apple Translation (scripts/build-translate.sh → bin/; needs the macOS 26 SDK)
 offline.html      shown when the site can't be loaded
 build/icon.png    1024px app icon (electron-builder makes the .icns)
 scripts/adhoc-sign.js  ad-hoc codesign after packing (Apple Silicon needs a signature)

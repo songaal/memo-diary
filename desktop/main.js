@@ -362,6 +362,24 @@ ipcMain.handle('pllay:ai-info', async (e) => {
   const d = config.ai.engine;
   return { installed: await installed(), default: { engine: d, model: DEFAULT_MODEL[d] || '' }, engine: ENGINES[d].label + (DEFAULT_MODEL[d] ? ' · ' + DEFAULT_MODEL[d] : '') };
 });
+// ---------- translation: Apple's on-device Translation, through the small Swift helper (translate/main.swift) ----------
+function appleTranslate(req) {
+  const langs = ['en', 'ko'];
+  const text = String(req.text || '').slice(0, 5000);
+  if (!text.trim() || !langs.includes(req.source) || !langs.includes(req.target)) return Promise.reject(new Error('Bad translation request'));
+  const exe = path.join(app.isPackaged ? process.resourcesPath : __dirname, 'bin', 'pllay-translate');
+  if (!fs.existsSync(exe)) return Promise.reject(new Error('the helper was not built into this app (needs the macOS 26 SDK)'));
+  return new Promise((resolve, reject) => {
+    const child = execFile(exe, [], { timeout: 30000, maxBuffer: 1024 * 1024 }, (err, stdout) => {
+      let out = null; try { out = JSON.parse(stdout); } catch {}
+      if (out && typeof out.text === 'string') return resolve({ text: out.text });
+      reject(new Error((out && out.error) || (err && err.killed ? 'timed out' : (err && err.message) || 'no answer from the helper')));
+    });
+    child.stdin.on('error', () => {}); // the helper may exit before reading everything
+    child.stdin.end(JSON.stringify({ text, source: req.source, target: req.target }));
+  });
+}
+ipcMain.handle('pllay:translate', (e, req) => { if (!fromApp(e)) throw new Error('Not allowed'); return appleTranslate(req || {}); });
 function setDefaultEngine(engine) { config.ai = { ...config.ai, engine }; saveConfig(); buildMenu(); if (win) win.webContents.send('pllay:ai-changed'); }
 
 // ---------- menu ----------

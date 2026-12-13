@@ -5,6 +5,7 @@ English memo & journal web app (formerly Memo Diary) — live in **memo.kappy.ap
 - **Typora-style markdown editor**: type `# `, `- `, `**bold**`, `> `, ``` and it renders immediately. `Tab` / `Shift+Tab` nest list items or indent.
 - **Text color**: select text → black / red / blue / green dots appear at the bottom-right of the selection.
 - **Sentence suggestions**: select text → `⌘/Ctrl + Enter` (or ✨) → right panel shows natural/awkward/incorrect + Neutral · Casual · Formal rewrites with one-tap replace. Each note has its own list, saved to your account.
+- **Translate**: the Translate tab, or select text → Translate. Apple Translation in the Mac app (macOS 26+), Gemini elsewhere.
 - **Ask AI**: type a question under the Suggestions list, or select text → 💬 Ask. Answers come with examples, take follow-ups, and are saved with the note.
 - **Tabs** in the left list keep separate lists. Each tab is a **Memo** or **Journal** tab.
 - **Journal tabs**: the AI coach stays folded at the bottom until you open it, then interviews you about the day (most memorable thing first, then widens to other moments), gives a 💡 fix for your English answers, and **✨ 글 완성** writes the entry from the conversation.
