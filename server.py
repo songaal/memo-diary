@@ -279,15 +279,28 @@ def devin_map() -> dict:
         return {}
 
 
-def exported_session(path: str):
-    """session_id from a `devin --export` file; the file is removed (it holds the conversation)."""
+def read_export(path: str):
+    """(session_id, model) from a `devin --export` file (ATIF); the file is removed (it holds the conversation)."""
+    sid, model = "", ""
     try:
         with open(path, encoding="utf-8") as f:
-            sid = str(json.load(f).get("session_id") or "")
+            data = json.load(f)
         os.remove(path)
-    except (OSError, ValueError, AttributeError):
-        return None
-    return sid if SESSION_OK.match(sid) else None
+        sid = str(data.get("session_id") or "")
+        # the newest agent step says what answered; agent.model_name is the session's model
+        steps = [x.get("model_name") for x in data.get("steps") or [] if x.get("source") == "agent" and x.get("model_name")]
+        model = str(steps[-1] if steps else (data.get("agent") or {}).get("model_name") or "")
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+    return (sid if SESSION_OK.match(sid) else None), model
+
+
+def devin_export(before: list, after: list, export: str, cwd: str, on_line, tag: str):
+    """Runs devin with --export; again without it on a Devin version that doesn't have the flag."""
+    code, out, err = stream(before + ["--export", export] + after, cwd, on_line, tag)
+    if code != 0 and not out.strip() and "export" in err:
+        code, out, err = stream(before + after, cwd, on_line, tag)
+    return code, out, err
 
 
 def devin_session(cwd: str, tag: str):
@@ -316,20 +329,20 @@ def run_devin(prompt: str, model: str, resume: str, resume_prompt: str, tag: str
     cwd = os.path.join(WORKDIR, "devin", os.path.basename(name)) if name else ""
     if cwd and os.path.isdir(cwd):
         note(tag, "resuming Devin session", resume)
-        code, out, err = stream(base + ["-r", resume] + extra + ["-p", "--", resume_prompt], cwd, on_line, tag)
+        export = os.path.join(cwd, "export.json")
+        code, out, err = devin_export(base, ["-r", resume] + extra + ["-p", "--", resume_prompt], export, cwd, on_line, tag)
         if code == 0 and out.strip():
-            return ANSI.sub("", out).strip(), resume, ""
+            return ANSI.sub("", out).strip(), resume, read_export(export)[1]
         note(tag, f"could not resume ({(err or out).strip()[-300:] or code}); starting a new session with the whole conversation")
     name = uuid.uuid4().hex
     cwd = os.path.join(WORKDIR, "devin", name)
     os.makedirs(cwd)
     export = os.path.join(cwd, "export.json")  # print mode shows no session ID; the exported transcript has it
-    code, out, err = stream(base + ["--export", export] + engine_cmd("devin", model)[1:] + [prompt], cwd, on_line, tag)
-    if code != 0 and not out.strip() and "export" in err:  # a Devin version without --export
-        code, out, err = stream(engine_cmd("devin", model) + [prompt], cwd, on_line, tag)
+    code, out, err = devin_export(base, engine_cmd("devin", model)[1:] + [prompt], export, cwd, on_line, tag)
     if code != 0 and not out.strip():
         raise RuntimeError((err or f"exit code {code}").strip()[-800:])
-    sid = exported_session(export) or devin_session(cwd, tag)
+    sid, used = read_export(export)
+    sid = sid or devin_session(cwd, tag)
     if sid:
         note(tag, "Devin session", sid)
         with DEVIN_LOCK:
@@ -337,7 +350,7 @@ def run_devin(prompt: str, model: str, resume: str, resume_prompt: str, tag: str
             data[sid] = name
             with open(DEVIN_MAP, "w", encoding="utf-8") as f:
                 json.dump(data, f)
-    return ANSI.sub("", out).strip(), sid, ""
+    return ANSI.sub("", out).strip(), sid, used
 
 
 def run_cli(prompt: str, engine: str, model: str, chat: bool, resume: str, resume_prompt: str, tag: str):
@@ -355,11 +368,18 @@ def run_cli(prompt: str, engine: str, model: str, chat: bool, resume: str, resum
         sid = str(uuid.uuid4())
         note(tag, "new session", sid, "in", WORKDIR)
         return run_claude(prompt, model, ["--session-id", sid], tag)
+    used = ""
+    on_line = lambda line: note(tag, ANSI.sub("", line))
     with tempfile.TemporaryDirectory(prefix="memo-ai-") as cwd:  # keep the CLI away from real files
-        code, out, err = stream(engine_cmd(engine, model) + [prompt], cwd, lambda line: note(tag, ANSI.sub("", line)), tag)
+        if engine == "devin" and not custom:  # one-off request: the export only tells which model answered
+            export = os.path.join(cwd, "export.json")
+            code, out, err = devin_export(shlex.split(ENGINES["devin"]["cmd"])[:1], engine_cmd("devin", model)[1:] + [prompt], export, cwd, on_line, tag)
+            used = read_export(export)[1]
+        else:
+            code, out, err = stream(engine_cmd(engine, model) + [prompt], cwd, on_line, tag)
     if code != 0 and not out.strip():
         raise RuntimeError((err or f"exit code {code}").strip()[-800:])
-    return ANSI.sub("", out).strip(), None, ""
+    return ANSI.sub("", out).strip(), None, used
 
 
 class Handler(BaseHTTPRequestHandler):

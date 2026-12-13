@@ -266,12 +266,21 @@ async function runClaude(exe, model, prompt, session, env, tag, label) { // sess
 const devinRoot = () => path.join(app.getPath('userData'), 'ai-workspace', 'devin');
 const devinMapFile = () => path.join(devinRoot(), 'sessions.json'); // session ID → folder name
 function devinMap() { try { return JSON.parse(fs.readFileSync(devinMapFile(), 'utf8')); } catch { return {}; } }
-function exportedSession(file) { // session_id from a `devin --export` file; removed, it holds the conversation
+function readExport(file) { // { sessionId, model } from a `devin --export` file (ATIF); removed, it holds the conversation
   try {
-    const id = String(JSON.parse(fs.readFileSync(file, 'utf8')).session_id || '');
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
     fs.rmSync(file, { force: true });
-    return SESSION_OK.test(id) ? id : null;
-  } catch { return null; }
+    const id = String(data.session_id || '');
+    // the newest agent step says what answered; agent.model_name is the session's model
+    const steps = (data.steps || []).filter((x) => x.source === 'agent' && x.model_name);
+    const model = String(steps.length ? steps[steps.length - 1].model_name : (data.agent && data.agent.model_name) || '');
+    return { sessionId: SESSION_OK.test(id) ? id : null, model };
+  } catch { return { sessionId: null, model: '' }; }
+}
+// devin with --export; again without it on a Devin version that doesn't have the flag
+async function devinExport(exe, args, file, opts, onLine, tag, label) {
+  const r = await stream(exe, ['--export', file, ...args], opts, onLine, tag, label);
+  return r.code !== 0 && !r.out.trim() && r.err.includes('export') ? stream(exe, args, opts, onLine, tag, label) : r;
 }
 async function devinSession(exe, cwd, env, tag, label) {
   try {
@@ -291,22 +300,23 @@ async function runDevin(exe, model, prompt, resume, resumePrompt, env, tag, labe
   const known = resume && devinMap()[resume];
   if (known && fs.existsSync(path.join(devinRoot(), path.basename(known)))) {
     aiNote(`${tag} resuming Devin session ${resume}`);
-    const r = await stream(exe, ['-r', resume, ...extra, '-p', '--', resumePrompt], { cwd: path.join(devinRoot(), path.basename(known)), env }, onLine, tag, label);
-    if (r.code === 0 && r.out.trim()) return { out: r.out.replace(ANSI, '').trim(), sessionId: resume };
+    const cwd = path.join(devinRoot(), path.basename(known)), file = path.join(cwd, 'export.json');
+    const r = await devinExport(exe, ['-r', resume, ...extra, '-p', '--', resumePrompt], file, { cwd, env }, onLine, tag, label);
+    if (r.code === 0 && r.out.trim()) return { out: r.out.replace(ANSI, '').trim(), sessionId: resume, model: readExport(file).model };
     aiNote(`${tag} could not resume (${(r.err || r.out).trim().slice(-300) || r.code}); starting a new session with the whole conversation`);
   }
   const name = crypto.randomUUID(), cwd = path.join(devinRoot(), name);
   fs.mkdirSync(cwd, { recursive: true });
   const file = path.join(cwd, 'export.json'); // print mode shows no session ID; the exported transcript has it
-  let r = await stream(exe, ['--export', file, ...ENGINES.devin.args, ...extra, prompt], { cwd, env }, onLine, tag, label);
-  if (r.code !== 0 && !r.out.trim() && r.err.includes('export')) r = await stream(exe, [...ENGINES.devin.args, ...extra, prompt], { cwd, env }, onLine, tag, label); // no --export
+  const r = await devinExport(exe, [...ENGINES.devin.args, ...extra, prompt], file, { cwd, env }, onLine, tag, label);
   if (r.code !== 0 && !r.out.trim()) throw new Error((r.err || `exit code ${r.code}`).trim().slice(-800));
-  const sessionId = exportedSession(file) || await devinSession(exe, cwd, env, tag, label);
+  const exported = readExport(file);
+  const sessionId = exported.sessionId || await devinSession(exe, cwd, env, tag, label);
   if (sessionId) {
     aiNote(`${tag} Devin session ${sessionId}`);
     fs.writeFileSync(devinMapFile(), JSON.stringify({ ...devinMap(), [sessionId]: name }));
   }
-  return { out: r.out.replace(ANSI, '').trim(), sessionId };
+  return { out: r.out.replace(ANSI, '').trim(), sessionId, model: exported.model };
 }
 async function runAi(req) {
   const { engine, model, label } = engineFor(req);
@@ -336,10 +346,12 @@ async function runAi(req) {
         ({ out, sessionId, model: used } = await runClaude(exe, model, prompt, ['--session-id', sid], env, tag, label));
       }
     } else if (req.chat) {
-      ({ out, sessionId } = await runDevin(exe, model, prompt, resume, newest(), env, tag, label));
+      ({ out, sessionId, model: used } = await runDevin(exe, model, prompt, resume, newest(), env, tag, label));
     } else {
       tmp = fs.mkdtempSync(path.join(app.getPath('temp'), 'pllay-ai-')); // keep the CLI away from real files
-      const r = await stream(exe, [...e.args, ...(model ? ['--model', model] : []), prompt], { cwd: tmp, env }, (l) => aiNote(`${tag} ${l.replace(ANSI, '')}`), tag, label);
+      const file = path.join(tmp, 'export.json'); // only to learn which model answered
+      const r = await devinExport(exe, [...e.args, ...(model ? ['--model', model] : []), prompt], file, { cwd: tmp, env }, (l) => aiNote(`${tag} ${l.replace(ANSI, '')}`), tag, label);
+      used = readExport(file).model;
       if (r.code !== 0 && !r.out.trim()) throw new Error((r.err || `exit code ${r.code}`).trim().slice(-800));
       out = r.out.replace(ANSI, '').trim();
     }
