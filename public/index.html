@@ -626,7 +626,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.11.1', VERSION_DATE = '2026/12/13';
+const VERSION = 'v1.11.2', VERSION_DATE = '2026/12/13';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -1082,14 +1082,14 @@ function renderListItem(id) {
 function showBlank() {
   S.noteId = null; S.note = null;
   $('#paper').classList.add('hidden'); $('#blank').classList.remove('hidden');
-  $('#saveState').textContent = ''; renderCoach();
+  $('#saveState').textContent = ''; renderCoach(); renderAi();
   renderList();
 }
 async function openNote(id, { keepScroll = false, navigate = true } = {}) {
   if (id !== S.noteId) { await flushSave(); coach.open = false; }
   const meta = S.notes.find((n) => n.id === id); if (!meta) return showBlank();
   S.noteId = id; LS.set('noteId', id);
-  renderList();
+  renderList(); renderAi();
   if (navigate) showNoteScreen();
   $('#blank').classList.add('hidden'); $('#paper').classList.remove('hidden');
   let body = S.bodies[id];
@@ -1130,6 +1130,7 @@ async function deleteNote() {
   clearTimeout(S.saveTimer); S.dirty = false; LS.del('pending:' + n.id);
   const i = notesInList().findIndex((x) => x.id === n.id);
   S.notes = S.notes.filter((x) => x.id !== n.id); delete S.bodies[n.id]; delete S.chats[n.id];
+  dropCards(n.id);
   S.noteId = null; S.note = null;
   api('/api/notes/' + n.id, { method: 'DELETE' }).catch((e) => toast('Delete failed: ' + e.message));
   const rest = notesInList(); const next = rest[Math.min(i, rest.length - 1)];
@@ -1351,6 +1352,7 @@ function parseJson(text) {
 
 // ---------- sentence suggestions (Cmd+Enter) ----------
 const AI = { cards: LS.get('aiCards', []), open: false };
+const cardsHere = () => AI.cards.filter((c) => c.noteId === S.noteId); // the panel lists only the open note's suggestions
 const SUG = { type: 'OBJECT', properties: { text: { type: 'STRING' }, note: { type: 'STRING', description: 'short' } }, required: ['text', 'note'] };
 const SUGGEST_SCHEMA = {
   type: 'OBJECT',
@@ -1390,8 +1392,8 @@ async function requestSuggestion() {
   if (sel.text.length > 2000) return toast('Selection is too long (max 2000 characters)');
   $('#pop').classList.add('hidden');
   const card = { id: uid(), noteId: S.note.id, from: sel.from, to: sel.to, original: sel.text, status: 'loading', ts: Date.now() };
-  AI.cards.forEach((c) => { c.min = true; }); // the newest suggestion stays open
-  AI.cards.unshift(card); AI.cards = AI.cards.slice(0, 30);
+  cardsHere().forEach((c) => { c.min = true; }); // the newest suggestion stays open
+  AI.cards.unshift(card);
   setPanelTab('sug'); openAi(); renderAi();
   if (isPhone()) editor.commands.blur();
   const prompt = `Diary title: ${$('#title').value.trim() || '(none)'}\n\nContext paragraph (do not rewrite):\n"""${sel.context.slice(0, 3000)}"""\n\nSELECTED passage:\n"""${sel.text}"""`;
@@ -1416,16 +1418,21 @@ function closeAi() {
   else if (history.state && history.state.v === 'ai') history.back();
   setTimeout(updatePop, 0);
 }
-function saveCards() { LS.set('aiCards', AI.cards.filter((c) => c.status === 'done').slice(0, 20)); }
+function saveCards() { // newest 20 per note, so writing in one note doesn't push out another's
+  const count = {};
+  LS.set('aiCards', AI.cards.filter((c) => c.status === 'done' && (count[c.noteId] = (count[c.noteId] || 0) + 1) <= 20).slice(0, 500));
+}
+function dropCards(noteId) { AI.cards = AI.cards.filter((c) => c.noteId !== noteId); saveCards(); renderAi(); }
 const LABELS = { natural: 'Natural', awkward: 'Awkward', incorrect: 'Incorrect', korean: 'Korean → English' };
 function renderAi() {
   const body = $('#aiBody');
-  if (!AI.cards.length) {
+  const cards = cardsHere();
+  if (!cards.length) {
     body.innerHTML = `<div class="aihint">${isPhone() ? 'Long-press to select a sentence in the editor, then tap <b>✨ Suggest</b>.' : `Select a sentence in the editor and press <kbd>${IS_MAC ? '⌘' : 'Ctrl'}</kbd> + <kbd>Enter</kbd>, or click ✨ Suggest.`}<br><br>
       You'll see whether it sounds natural, plus <b>Neutral · Casual · Formal</b> rewrites.<br>Select Korean text to get English versions.</div>`;
     return;
   }
-  body.innerHTML = AI.cards.map((c) => {
+  body.innerHTML = cards.map((c) => {
     let inner = '';
     if (c.status === 'loading') inner = `<div class="loading"><span class="spin"></span>Thinking via ${engineNow() === 'local' ? localLabel() : 'Gemini'}…</div>`;
     else if (c.status === 'error') inner = `<div class="errbox">${esc(c.error)}</div><div style="margin-top:8px"><button class="btn sm" data-retry="${c.id}">Retry</button> <button class="btn sm" data-settings>Settings</button></div>`;
@@ -1706,12 +1713,12 @@ function expMenu(anchor) {
   ]);
 }
 function sugMenu(anchor) {
-  const n = AI.cards.length;
+  const n = cardsHere().length;
   menu(anchor, [
-    { text: 'Collapse all', icon: MI.fold, disabled: !n, run: () => { AI.cards.forEach((c) => { c.min = true; }); saveCards(); renderAi(); } },
-    { text: 'Expand all', icon: MI.unfold, disabled: !n, run: () => { AI.cards.forEach((c) => { c.min = false; }); saveCards(); renderAi(); } },
+    { text: 'Collapse all', icon: MI.fold, disabled: !n, run: () => { cardsHere().forEach((c) => { c.min = true; }); saveCards(); renderAi(); } },
+    { text: 'Expand all', icon: MI.unfold, disabled: !n, run: () => { cardsHere().forEach((c) => { c.min = false; }); saveCards(); renderAi(); } },
     { sep: true },
-    { text: 'Trash all suggestions', icon: MI.trash, danger: true, disabled: !n, run: () => { AI.cards = []; saveCards(); renderAi(); toast('Suggestions cleared'); } },
+    { text: 'Trash this note\'s suggestions', icon: MI.trash, danger: true, disabled: !n, run: () => { dropCards(S.noteId); toast('Suggestions cleared'); } },
   ]);
 }
 
