@@ -702,7 +702,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.17.1', VERSION_DATE = '2026/12/13';
+const VERSION = 'v1.17.2', VERSION_DATE = '2026/12/13';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -1354,7 +1354,17 @@ function engineNow() {
   if (s.useLocal !== false && ENG.local) return 'local';
   return s.geminiKey ? 'gemini' : 'none';
 }
-function localLabel() { // what the local server will run for this app's choice
+// an alias like 'haiku' doesn't say which version ran; remember the model Claude reports for each choice
+const SEEN_KEY = 'md:seenModel';
+const seenModels = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch { return {}; } };
+function usedLabel(asked, model) {
+  if (!model) return asked;
+  const label = 'Claude · ' + String(model).replace(/^claude-/, '').replace(/-\d{8}$/, '');
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify({ ...seenModels(), [asked]: label })); } catch {}
+  return label;
+}
+const localLabel = () => { const asked = askedLabel(); return seenModels()[asked] || asked; };
+function askedLabel() { // what the local server will run for this app's choice
   const s = S.settings, h = ENG.health || {}, d = h.default || {};
   const eng = (h.locked || !s.localEngine || s.localEngine === 'auto') ? d.engine : s.localEngine;
   const model = (h.locked || !s.localEngine || s.localEngine === 'auto') ? d.model : (s.localModel || (eng === d.engine ? d.model : ''));
@@ -1430,16 +1440,16 @@ async function aiGenerate(body, { chat = false, resume = '', resumeKind = '' } =
     let localErr = '';
     if (engineNow() === 'local') {
       try {
-        const id = resume && resumeKind === localEngineName() ? resume : '';
+        const id = resume && resumeKind === localEngineName() ? resume : '', asked = askedLabel();
         if (MACAI) {
           const r = await DESKTOP.ai({ body, engine: s.localEngine || 'auto', model: s.localModel || '', chat, resume: id });
           ENG.lastError = ''; ENG.lastUsed = 'local';
-          return { data: { candidates: [{ content: { role: 'model', parts: [{ text: r.text }] } }] }, engine: 'Mac · ' + r.label, sid: r.sessionId || '', sidKind: r.sessionEngine || '' };
+          return { data: { candidates: [{ content: { role: 'model', parts: [{ text: r.text }] } }] }, engine: 'Mac · ' + usedLabel(asked, r.resolvedModel), sid: r.sessionId || '', sidKind: r.sessionEngine || '' };
         }
         const session = (id || chat) && ENG.health && ENG.health.sessions ? { 'x-memo-session': id || 'new' } : {}; // older server.py rejects unknown headers
         const data = await postGemini(s.localUrl.replace(/\/+$/, ''), model, body, '', 400000, { ...localHeaders(), ...session });
         ENG.lastError = ''; ENG.lastUsed = 'local';
-        return { data, engine: 'Local · ' + localLabel(), sid: data.sessionId || '', sidKind: data.sessionEngine || '' };
+        return { data, engine: 'Local · ' + usedLabel(asked, data.resolvedModel), sid: data.sessionId || '', sidKind: data.sessionEngine || '' };
       } catch (e) { localErr = String(e.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); ENG.local = false; }
     }
     if (!s.geminiKey) {

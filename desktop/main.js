@@ -235,11 +235,11 @@ function stream(exe, args, opts, onLine, tag, label) {
 // `--output-format stream-json` events → readable log lines, keeping the result
 function claudeEvents(tag) {
   let buf = '';
-  const state = { result: null };
+  const state = { result: null, model: '' };
   state.flush = () => { if (buf.trim()) aiNote(`${tag}   ${buf.trim()}`); buf = ''; };
   state.line = (line) => {
     let ev; try { ev = JSON.parse(line); } catch { return aiNote(`${tag} ${line}`); }
-    if (ev.type === 'system' && ev.subtype === 'init') aiNote(`${tag} started · model ${ev.model} · session ${ev.session_id}`);
+    if (ev.type === 'system' && ev.subtype === 'init') state.model = String(ev.model || ''), aiNote(`${tag} started · model ${ev.model} · session ${ev.session_id}`);
     else if (ev.type === 'system' && ev.subtype === 'api_retry') aiNote(`${tag} API retry ${ev.attempt}/${ev.max_retries} (${ev.error})`);
     else if (ev.type === 'stream_event') {
       const e = ev.event || {};
@@ -260,7 +260,7 @@ async function runClaude(exe, model, prompt, session, env, tag, label) { // sess
   events.flush();
   const r = events.result;
   if (!r || r.is_error) throw new Error(String((r && (r.result || (r.errors || []).join('; '))) || err || out || `exit code ${code}`).trim().slice(-800));
-  return { out: String(r.result || '').trim(), sessionId: r.session_id || session[1] };
+  return { out: String(r.result || '').trim(), sessionId: r.session_id || session[1], model: events.model };
 }
 // Devin: a conversation gets its own folder, so its session can be found (`devin ls` lists per folder) and resumed.
 const devinRoot = () => path.join(app.getPath('userData'), 'ai-workspace', 'devin');
@@ -321,19 +321,19 @@ async function runAi(req) {
   aiLog(`${tag} → ${label}  ${prompt.length} chars`);
   let tmp = null;
   try {
-    let out = null, sessionId = null;
+    let out = null, sessionId = null, used = '';
     const newest = () => flattenPrompt({ ...body, contents: (body.contents || []).slice(-1) }); // a resumed session already holds the rest
     if (engine === 'claude') {
       if (UUID_OK.test(resume)) {
         aiNote(`${tag} resuming session ${resume}`);
         try { // a resumed session already holds the conversation, so it only needs the newest message
-          ({ out, sessionId } = await runClaude(exe, model, newest(), ['--resume', resume], env, tag, label));
+          ({ out, sessionId, model: used } = await runClaude(exe, model, newest(), ['--resume', resume], env, tag, label));
         } catch (err) { if (err.timeout) throw err; aiNote(`${tag} could not resume (${err.message}); starting a new session with the whole conversation`); }
       }
       if (out === null) {
         const sid = crypto.randomUUID();
         aiNote(`${tag} new session ${sid}`);
-        ({ out, sessionId } = await runClaude(exe, model, prompt, ['--session-id', sid], env, tag, label));
+        ({ out, sessionId, model: used } = await runClaude(exe, model, prompt, ['--session-id', sid], env, tag, label));
       }
     } else if (req.chat) {
       ({ out, sessionId } = await runDevin(exe, model, prompt, resume, newest(), env, tag, label));
@@ -346,7 +346,8 @@ async function runAi(req) {
     const gc = body.generationConfig || {};
     const text = gc.responseMimeType === 'application/json' || gc.responseSchema ? extractJson(out) : out;
     aiLog(`${tag} ← ${text.length} chars in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
-    return { text, label, sessionId, sessionEngine: sessionId ? engine : '' };
+    if (used) aiLast = `${ENGINES[engine].label} · ${used}`; // the real model, not the alias that was asked for
+    return { text, label, resolvedModel: used, sessionId, sessionEngine: sessionId ? engine : '' };
   } catch (err) { aiLog(`${tag} ✗ ${err.message}`); throw err; }
   finally { aiBusy--; buildMenu(); if (tmp) fs.rm(tmp, { recursive: true, force: true }, () => {}); }
 }

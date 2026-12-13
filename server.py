@@ -223,7 +223,7 @@ class ClaudeEvents:
     """Turns `--output-format stream-json` events into readable log lines and keeps the result."""
 
     def __init__(self, tag: str):
-        self.tag, self.buf, self.result = tag, "", None
+        self.tag, self.buf, self.result, self.model = tag, "", None, ""
 
     def flush(self):
         if self.buf.strip():
@@ -237,6 +237,7 @@ class ClaudeEvents:
         except (ValueError, AttributeError):
             return note(self.tag, line)
         if kind == "system" and ev.get("subtype") == "init":
+            self.model = str(ev.get("model") or "")
             note(self.tag, f"started · model {ev.get('model')} · session {ev.get('session_id')}")
         elif kind == "system" and ev.get("subtype") == "api_retry":
             note(self.tag, f"API retry {ev.get('attempt')}/{ev.get('max_retries')} ({ev.get('error')})")
@@ -267,7 +268,7 @@ def run_claude(prompt: str, model: str, session: list, tag: str):
     if not r or r.get("is_error"):
         msg = (r or {}).get("result") or "; ".join(map(str, (r or {}).get("errors") or [])) or err or out or f"exit code {code}"
         raise RuntimeError(str(msg).strip()[-800:])
-    return str(r.get("result") or "").strip(), r.get("session_id") or session[1]
+    return str(r.get("result") or "").strip(), r.get("session_id") or session[1], events.model
 
 
 def devin_map() -> dict:
@@ -317,7 +318,7 @@ def run_devin(prompt: str, model: str, resume: str, resume_prompt: str, tag: str
         note(tag, "resuming Devin session", resume)
         code, out, err = stream(base + ["-r", resume] + extra + ["-p", "--", resume_prompt], cwd, on_line, tag)
         if code == 0 and out.strip():
-            return ANSI.sub("", out).strip(), resume
+            return ANSI.sub("", out).strip(), resume, ""
         note(tag, f"could not resume ({(err or out).strip()[-300:] or code}); starting a new session with the whole conversation")
     name = uuid.uuid4().hex
     cwd = os.path.join(WORKDIR, "devin", name)
@@ -336,11 +337,11 @@ def run_devin(prompt: str, model: str, resume: str, resume_prompt: str, tag: str
             data[sid] = name
             with open(DEVIN_MAP, "w", encoding="utf-8") as f:
                 json.dump(data, f)
-    return ANSI.sub("", out).strip(), sid
+    return ANSI.sub("", out).strip(), sid, ""
 
 
 def run_cli(prompt: str, engine: str, model: str, chat: bool, resume: str, resume_prompt: str, tag: str):
-    """Returns (text, session ID or None). Custom commands have no sessions."""
+    """Returns (text, session ID or None, model the CLI says it used or ""). Custom commands have no sessions."""
     custom = ARGS.cmd or ARGS.engine_cmd.get(engine)
     if engine == "devin" and chat and not custom:
         return run_devin(prompt, model, resume, resume_prompt, tag)
@@ -358,7 +359,7 @@ def run_cli(prompt: str, engine: str, model: str, chat: bool, resume: str, resum
         code, out, err = stream(engine_cmd(engine, model) + [prompt], cwd, lambda line: note(tag, ANSI.sub("", line)), tag)
     if code != 0 and not out.strip():
         raise RuntimeError((err or f"exit code {code}").strip()[-800:])
-    return ANSI.sub("", out).strip(), None
+    return ANSI.sub("", out).strip(), None, ""
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -469,7 +470,7 @@ class Handler(BaseHTTPRequestHandler):
         tag = next_tag()
         log(f"{tag} → {name}  {len(resume_prompt or prompt)} chars")
         try:
-            text, session_id = run_cli(prompt, engine, model, chat, resume, resume_prompt, tag)
+            text, session_id, used = run_cli(prompt, engine, model, chat, resume, resume_prompt, tag)
         except subprocess.TimeoutExpired:
             log(f"{tag} ✗ timed out after {ARGS.timeout}s")
             return self.error(504, f"{name} took longer than {ARGS.timeout}s", origin)
@@ -484,6 +485,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(200, {
             "candidates": [{"content": {"role": "model", "parts": [{"text": text}]}, "finishReason": "STOP", "index": 0}],
             "modelVersion": "local:" + name,
+            **({"resolvedModel": used} if used else {}),
             **({"sessionId": session_id, "sessionEngine": engine} if session_id else {}),
         }, origin)
 
