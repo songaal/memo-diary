@@ -5,11 +5,11 @@ The Mac app opens the same web app (https://memo.kappy.app), so notes, settings 
 What the app adds:
 - A real Mac window and menu bar: ⌘N new note, ⌘, Settings, the Edit menu (copy/paste), zoom, full screen. Window size and position are remembered.
 - **Google sign-in through your browser.** Google blocks its sign-in popup inside apps, so *Sign in with Google in your browser* opens your default browser. After you sign in there, click **Open Pllay app** and the app signs in with a one-time code (`pllay://auth`, valid once for 2 minutes). Authy sign-in also works directly in the app.
-- **Terminal AI without server.py.** The app runs `claude -p` / `devin -p` itself: no python, no port, no `--allow-origin`. It reads your login shell's PATH, so the same `claude` / `devin` as in Terminal are found.
+- **Terminal AI.** The app runs `claude -p` / `devin -p` itself. It reads your login shell's PATH, so the same `claude` / `devin` as in Terminal are found.
   - Settings → AI → Terminal AI: **App default** / Devin / Claude, plus a model. With an empty model, Claude uses **haiku**.
   - Menu bar **Terminal AI**: what *App default* means (Claude Code · haiku or Devin), what ran last, and **Show AI Log**.
   - Each run goes in an empty temp folder, with no shell in between; only `devin` and `claude` can be run.
-  - The browser and the iPhone still need `server.py` (a web page can't run commands); the app doesn't.
+  - The browser and the iPhone use Gemini instead (a web page can't run commands).
 - **Apple Translation** for the Translate tab and the selection menu (on the device, macOS 26+). Download English and Korean once in System Settings → General → Language & Region → Translation Languages. If it can't run, the app says why and uses Gemini.
 - It opens `memo.kappy.app` only. Brief network errors are retried; if the Mac's DNS can't find the address it retries through secure DNS (DNS-over-HTTPS). If it still can't load, an offline screen shows the reason (error code + address) and a *Try again* button.
 

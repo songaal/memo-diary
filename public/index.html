@@ -471,10 +471,6 @@ body.resizing iframe{pointer-events:none}
 .pills{display:flex;background:var(--side);border:1px solid var(--line);border-radius:0.75rem;padding:3px;gap:2px}
 .pills button{flex:1;height:2rem;border-radius:0.5625rem;font-size:0.8125rem;font-weight:600;color:var(--fg2);transition:background .15s,color .15s}
 .pills button.on{background:var(--bg);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.cmd{display:flex;align-items:center;gap:0.25rem;background:#16161a;color:#e7e7ea;border-radius:0.625rem;padding:0.25rem 0.25rem 0.25rem 0.75rem}
-.cmd code{flex:1;min-width:0;font-family:var(--mono);font-size:0.8125rem;white-space:nowrap;overflow-x:auto}
-.cmd code::before{content:"$ ";color:#7c7c86}
-.cmd .ib{color:#b9b9c2;width:1.875rem;height:1.875rem} .cmd .ib:hover{background:#2a2a30;color:#fff}
 .ib.cp.ok{color:var(--ok)!important}
 .sw{position:relative;flex:none;width:2.75rem;height:1.625rem;cursor:pointer}
 .sw input{position:absolute;opacity:0;width:0;height:0}
@@ -706,15 +702,14 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.19.2', VERSION_DATE = '2026/12/14';
+const VERSION = 'v1.20.0', VERSION_DATE = '2026/12/14';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
-const DEFAULT_LOCAL = 'http://127.0.0.1:8765';
-const SETTINGS0 = { geminiKey: '', model: DEFAULT_MODEL, localUrl: DEFAULT_LOCAL, useLocal: true, localEngine: 'auto', localModel: '', explainLang: 'English' };
+const SETTINGS0 = { geminiKey: '', model: DEFAULT_MODEL, useLocal: true, localEngine: 'auto', localModel: '', explainLang: 'English' };
 // Terminal AI differs from computer to computer, so these stay on this device (localStorage md:term), never on the server.
-const TERM_KEYS = ['useLocal', 'localUrl', 'localEngine', 'localModel'];
-const LOCAL_ENGINES = { auto: 'Server default', devin: 'Devin', claude: 'Claude' };
+const TERM_KEYS = ['useLocal', 'localEngine', 'localModel'];
+const LOCAL_ENGINES = { auto: 'App default', devin: 'Devin', claude: 'Claude' };
 const LOCAL_MODELS = { claude: ['sonnet', 'opus', 'haiku'], devin: [] };
 // Fonts (per device). `g` = Google Fonts family spec, `href` = stylesheet URL.
 const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',Roboto,Helvetica,Arial,sans-serif";
@@ -1376,31 +1371,22 @@ function setColor(c) {
   (c ? ch.setColor(c) : ch.unsetColor()).run();
 }
 
-// ---------- AI engines: local server (server.py → Devin or Claude) first, then Gemini ----------
-const ENG = { local: null, busy: 0, lastError: '', lastUsed: '', health: null };
-let localState = { ok: null, at: 0 }; // kept for the settings test button
-const MACAI = !!(DESKTOP && DESKTOP.ai); // Mac app: runs devin / claude itself, no server.py
+// ---------- AI engines: in the Mac app its terminal AI (devin / claude) first, else Gemini ----------
+const ENG = { local: null, busy: 0, lastError: '', lastUsed: '', health: null }; // 'local' = the terminal AI
+const MACAI = !!(DESKTOP && DESKTOP.ai); // only the Mac app can run a CLI
 async function checkLocal() {
-  const s = S.settings;
-  if (MACAI) {
-    if (s.useLocal === false) ENG.local = false;
-    else try {
-      const info = await DESKTOP.aiInfo(); ENG.health = { ...info, desktop: true };
-      const want = s.localEngine && s.localEngine !== 'auto' ? s.localEngine : info.default.engine;
-      ENG.local = !!(info.installed && info.installed[want]);
-    } catch { ENG.local = false; }
-    renderStatus(); return ENG.local;
-  }
-  if (s.useLocal === false || !s.localUrl) { ENG.local = false; renderStatus(); return false; }
-  try { const r = await fetchT(s.localUrl.replace(/\/+$/, '') + '/health', {}, 1500); ENG.local = r.ok; ENG.health = r.ok ? await r.json().catch(() => null) : null; }
-  catch { ENG.local = false; }
-  if (ENG.local && ENG.lastError && ENG.lastUsed !== 'local') ENG.lastError = ''; // switched engines: clear the stale warning
+  if (!MACAI || S.settings.useLocal === false) ENG.local = false;
+  else try {
+    const info = await DESKTOP.aiInfo(); ENG.health = info;
+    const s = S.settings, want = s.localEngine && s.localEngine !== 'auto' ? s.localEngine : info.default.engine;
+    ENG.local = !!(info.installed && info.installed[want]);
+  } catch { ENG.local = false; }
   renderStatus(); return ENG.local;
 }
 let engineTimer = null;
-function startEngineWatch() { // look for the local server every 30 s; switch automatically when it appears
+function startEngineWatch() { // the Mac app looks for the CLIs every 30 s (one may just have been installed)
   clearInterval(engineTimer); checkLocal();
-  engineTimer = setInterval(() => { if (!document.hidden) checkLocal(); }, 30000);
+  if (MACAI) engineTimer = setInterval(() => { if (!document.hidden) checkLocal(); }, 30000);
 }
 function engineNow() {
   const s = S.settings;
@@ -1426,30 +1412,23 @@ async function modelFromLog(sid) {
   } catch { return ''; }
 }
 const localLabel = () => { const asked = askedLabel(); return seenModels()[asked] || asked; };
-function askedLabel() { // what the local server will run for this app's choice
-  const s = S.settings, h = ENG.health || {}, d = h.default || {};
-  const eng = (h.locked || !s.localEngine || s.localEngine === 'auto') ? d.engine : s.localEngine;
-  const model = (h.locked || !s.localEngine || s.localEngine === 'auto') ? d.model : (s.localModel || (eng === d.engine ? d.model : ''));
-  if (h.locked && h.engine) return h.engine;
-  if (h.desktop) { const m = (eng === s.localEngine && s.localModel) || (eng === 'claude' ? 'haiku' : ''); return (eng === 'claude' ? 'Claude' : 'Devin') + (m ? ' · ' + m : ''); }
-  return eng ? (eng === 'claude' ? 'Claude' : eng === 'devin' ? 'Devin' : eng) + (model ? ' · ' + model : '') : 'Local server';
-}
-function localHeaders() {
-  const s = S.settings, e = s.localEngine && s.localEngine !== 'auto' ? s.localEngine : '';
-  return e ? { 'x-memo-engine': e, ...(s.localModel ? { 'x-memo-model': s.localModel } : {}) } : {};
+function askedLabel() { // what the Mac app will run for this choice, as it was asked for
+  const s = S.settings, d = (ENG.health || {}).default || {};
+  const auto = !s.localEngine || s.localEngine === 'auto', eng = auto ? d.engine : s.localEngine;
+  const m = (!auto && s.localModel) || (eng === 'claude' ? 'haiku' : '');
+  return (eng === 'devin' ? 'Devin' : 'Claude') + (m ? ' · ' + m : '');
 }
 function renderStatus() {
-  const s = S.settings, e = engineNow();
+  const s = S.settings, e = engineNow(), wanted = MACAI && s.useLocal !== false;
   let text, cls = e, tip;
-  if (e === 'local' && MACAI) { text = 'Mac · ' + localLabel(); tip = `Running ${localLabel()} directly in the Mac app. Gemini is the fallback.`; }
-  else if (e === 'local') { text = 'Local · ' + localLabel(); tip = `Using the local server (${s.localUrl}) → ${localLabel()}. Gemini is the fallback.`; }
-  else if (e === 'gemini') { text = 'Gemini · ' + (s.model || DEFAULT_MODEL); tip = s.useLocal !== false ? 'Local server not running — checking every 30 s and switching automatically when it starts.' : 'Using the Gemini API.'; }
-  else { text = 'AI off — add a Gemini key'; tip = 'Local server not running and no Gemini API key. Open Settings.'; }
-  if (s.useLocal !== false && e === 'gemini') text += ' · local off';
+  if (e === 'local') { text = 'Mac · ' + localLabel(); tip = `Running ${localLabel()} directly in the Mac app. Gemini is the fallback.`; }
+  else if (e === 'gemini') { text = 'Gemini · ' + (s.model || DEFAULT_MODEL); tip = wanted ? 'Terminal AI not available — using the Gemini API.' : 'Using the Gemini API.'; }
+  else { text = 'AI off — add a Gemini key'; tip = (wanted ? 'Terminal AI not available and no' : 'No') + ' Gemini API key. Open Settings.'; }
+  if (wanted && e === 'gemini') text += ' · terminal off';
   if (ENG.lastError) { cls += ' err'; text = '⚠ ' + text; tip = 'Last request failed: ' + ENG.lastError + '\n' + tip; }
   if (ENG.busy) cls += ' busy';
   document.querySelectorAll('.aistatus').forEach((el) => { el.className = 'aistatus ' + cls; el.innerHTML = `<i></i><span>${esc(text)}</span>`; el.title = tip; });
-  $('#viewLog').classList.toggle('hidden', s.useLocal === false || !(e === 'local' || ENG.lastError)); // terminal AI only
+  $('#viewLog').classList.toggle('hidden', !wanted || !(e === 'local' || ENG.lastError)); // terminal AI only
 }
 async function fetchT(url, opts, ms) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
@@ -1457,17 +1436,17 @@ async function fetchT(url, opts, ms) {
   catch (e) { if (e.name === 'AbortError') throw new Error(`timed out after ${Math.round(ms / 1000)}s`); throw e; }
   finally { clearTimeout(t); }
 }
-async function postGemini(base, model, body, key, ms, extra) {
-  const r = await fetchT(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-    method: 'POST', headers: { 'content-type': 'application/json', ...(key ? { 'x-goog-api-key': key } : {}), ...(extra || {}) }, body: JSON.stringify(body),
+async function postGemini(model, body, key, ms) {
+  const r = await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body),
   }, ms);
   let d = {}; try { d = await r.json(); } catch {}
   if (!r.ok) throw new Error(d.error?.message || 'HTTP ' + r.status);
   return d;
 }
 function localEngineName() { // 'claude' | 'devin': what the terminal AI will run now
-  const s = S.settings, h = ENG.health || {}, d = h.default || {};
-  return h.locked || !s.localEngine || s.localEngine === 'auto' ? d.engine : s.localEngine;
+  const s = S.settings;
+  return !s.localEngine || s.localEngine === 'auto' ? ((ENG.health || {}).default || {}).engine : s.localEngine;
 }
 // Gemini Interactions API: Google keeps the history, so a follow-up sends only the new message + previous_interaction_id
 const jsonSchema = (x) => Array.isArray(x) ? x.map(jsonSchema) : x && typeof x === 'object'
@@ -1503,19 +1482,13 @@ async function aiGenerate(body, { chat = false, resume = '', resumeKind = '' } =
     if (engineNow() === 'local') {
       try {
         const id = resume && resumeKind === localEngineName() ? resume : '', asked = askedLabel();
-        if (MACAI) {
-          const r = await DESKTOP.ai({ body, engine: s.localEngine || 'auto', model: s.localModel || '', chat, resume: id });
-          ENG.lastError = ''; ENG.lastUsed = 'local';
-          return { data: { candidates: [{ content: { role: 'model', parts: [{ text: r.text }] } }] }, engine: 'Mac · ' + usedLabel(asked, r.resolvedModel || await modelFromLog(r.sessionId)), sid: r.sessionId || '', sidKind: r.sessionEngine || '' };
-        }
-        const session = (id || chat) && ENG.health && ENG.health.sessions ? { 'x-memo-session': id || 'new' } : {}; // older server.py rejects unknown headers
-        const data = await postGemini(s.localUrl.replace(/\/+$/, ''), model, body, '', 400000, { ...localHeaders(), ...session });
+        const r = await DESKTOP.ai({ body, engine: s.localEngine || 'auto', model: s.localModel || '', chat, resume: id });
         ENG.lastError = ''; ENG.lastUsed = 'local';
-        return { data, engine: 'Local · ' + usedLabel(asked, data.resolvedModel), sid: data.sessionId || '', sidKind: data.sessionEngine || '' };
+        return { data: { candidates: [{ content: { role: 'model', parts: [{ text: r.text }] } }] }, engine: 'Mac · ' + usedLabel(asked, r.resolvedModel || await modelFromLog(r.sessionId)), sid: r.sessionId || '', sidKind: r.sessionEngine || '' };
       } catch (e) { localErr = String(e.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); ENG.local = false; }
     }
     if (!s.geminiKey) {
-      const msg = localErr ? (MACAI ? 'Terminal AI failed: ' : 'Local server failed: ') + localErr : (s.useLocal !== false ? 'No AI available: the local server is not running and there is no Gemini API key (Settings).' : 'No Gemini API key — add one in Settings.');
+      const msg = localErr ? 'Terminal AI failed: ' + localErr : (MACAI && s.useLocal !== false ? 'No AI available: the terminal AI was not found and there is no Gemini API key (Settings).' : 'No Gemini API key — add one in Settings.');
       ENG.lastError = msg; throw new Error(msg);
     }
     try {
@@ -1524,12 +1497,12 @@ async function aiGenerate(body, { chat = false, resume = '', resumeKind = '' } =
         ENG.lastError = ''; ENG.lastUsed = 'gemini';
         return { ...r, engine: 'Gemini · ' + model, sidKind: 'gemini' };
       } catch (e) { console.warn('Gemini Interactions API failed, using generateContent:', e.message); }
-      const data = await postGemini('https://generativelanguage.googleapis.com', model, body, s.geminiKey, 60000);
+      const data = await postGemini(model, body, s.geminiKey, 60000);
       ENG.lastError = ''; ENG.lastUsed = 'gemini';
       return { data, engine: 'Gemini · ' + model };
     } catch (e) {
       ENG.lastError = 'Gemini: ' + e.message;
-      throw new Error('Gemini error: ' + e.message + (localErr ? '\n(Local server also failed: ' + localErr + ')' : ''));
+      throw new Error('Gemini error: ' + e.message + (localErr ? '\n(Terminal AI also failed: ' + localErr + ')' : ''));
     }
   } finally { ENG.busy--; renderStatus(); }
 }
@@ -1555,15 +1528,8 @@ async function pollLog() {
   const box = $('#logText'); let state = 'live';
   try {
     let r;
-    if (MACAI) {
-      if (!DESKTOP.aiLog) throw new Error('Rebuild the Mac app (./build_mac.sh) to see the log here.');
-      r = await DESKTOP.aiLog(LOGV.next);
-    } else {
-      const res = await fetchT(S.settings.localUrl.replace(/\/+$/, '') + '/log?since=' + LOGV.next, {}, 3000);
-      if (res.status === 404) throw new Error('This server.py is old: update it (git pull) and restart it to see the log.');
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      r = await res.json();
-    }
+    if (!DESKTOP.aiLog) throw new Error('Rebuild the Mac app (./build_mac.sh) to see the log here.');
+    r = await DESKTOP.aiLog(LOGV.next);
     if (!LOGV.open) return;
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
     if (r.lines.length) box.textContent = (box.textContent + r.lines.join('\n') + '\n').slice(-200000);
@@ -1605,7 +1571,7 @@ async function aiTranslation(text, source) {
   };
   const s = S.settings, model = s.model || DEFAULT_MODEL;
   const { data, engine } = s.geminiKey
-    ? { data: await postGemini('https://generativelanguage.googleapis.com', model, body, s.geminiKey, 60000), engine: 'Gemini · ' + model }
+    ? { data: await postGemini(model, body, s.geminiKey, 60000), engine: 'Gemini · ' + model }
     : await aiGenerate(body); // no Gemini key: the terminal AI
   const out = String(parseJson((data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('')).translation || '').trim();
   if (!out) throw new Error('empty response');
@@ -2537,15 +2503,13 @@ function openSettings() {
     </section>
 
     <section class="stpane" data-p="ai">
-      <div class="stcard">${head(IC.term, 'c3', 'Terminal AI', MACAI ? 'Runs <code>claude</code> / <code>devin</code> directly in the Mac app · used first · saved on this device only' : 'Local <code>server.py</code> · used first when running · saved on this device only', `<label class="sw" title="Use the terminal AI first"><input type="checkbox" id="stUseLocal" ${s.useLocal !== false ? 'checked' : ''}><i></i></label>`)}
+      ${MACAI ? `<div class="stcard">${head(IC.term, 'c3', 'Terminal AI', 'Runs <code>claude</code> / <code>devin</code> directly in the Mac app · used first · saved on this device only', `<label class="sw" title="Use the terminal AI first"><input type="checkbox" id="stUseLocal" ${s.useLocal !== false ? 'checked' : ''}><i></i></label>`)}
         <div id="stLocalBody" class="${s.useLocal !== false ? '' : 'dim'}">
-        <div class="strow col"><label>Engine</label><div class="pills" id="stEngine">${Object.entries(LOCAL_ENGINES).map(([k, l]) => `<button data-e="${k}" class="${k === eng0 ? 'on' : ''}">${k === 'auto' && MACAI ? 'App default' : l}</button>`).join('')}</div></div>
+        <div class="strow col"><label>Engine</label><div class="pills" id="stEngine">${Object.entries(LOCAL_ENGINES).map(([k, l]) => `<button data-e="${k}" class="${k === eng0 ? 'on' : ''}">${l}</button>`).join('')}</div></div>
         <div class="strow col"><label>Model</label><input type="text" id="stLocalModel" list="localModelList" value="${esc(s.localModel || '')}" autocomplete="off"><datalist id="localModelList"></datalist><div class="sthelp" id="stModelHelp"></div></div>
-        ${MACAI ? '<div class="strow col"><div class="inrow"><span class="sthelp" id="stLocalMsg" style="flex:1"></span><button class="btn sm" id="stTestLocal">Check</button></div></div>' : ''}
-        <div class="strow col ${MACAI ? 'hidden' : ''}"><label>Server URL</label><div class="inrow"><input type="url" id="stLocal" value="${esc(s.localUrl)}">${MACAI ? '' : '<button class="btn sm" id="stTestLocal">Test</button>'}</div>${MACAI ? '' : '<div class="sthelp" id="stLocalMsg"></div>'}</div>
-        <div class="strow col ${MACAI ? 'hidden' : ''}"><label>Start the server on this computer</label><div class="cmd"><code id="stCmd"></code><button class="ib cp" id="stCmdCopy" title="Copy command">${IC.copy}</button></div></div>
-        </div></div>
-      <div class="stcard">${head(IC.cloud, 'c4', 'Gemini API', 'Fallback when the terminal AI is off')}
+        <div class="strow col"><div class="inrow"><span class="sthelp" id="stLocalMsg" style="flex:1"></span><button class="btn sm" id="stTestLocal">Check</button></div></div>
+        </div></div>` : ''}
+      <div class="stcard">${head(IC.cloud, 'c4', 'Gemini API', MACAI ? 'Fallback when the terminal AI is off' : 'Used for all AI features')}
         <div class="strow col"><label>API key</label><div class="inrow"><input type="password" id="stKey" value="${esc(s.geminiKey)}" placeholder="AIza…" autocomplete="off"><button class="btn sm" id="stKeyShow">Show</button><button class="btn sm" id="stTestGemini">Test</button></div>
           <div class="sthelp" id="stGemMsg">From Google AI Studio. Saved to your account, so it works on all your devices.</div></div>
         <div class="strow col"><label>Model</label><input type="text" id="stModel" list="modelList" value="${esc(s.model)}"><datalist id="modelList">${MODELS.map((m) => `<option value="${m}">`).join('')}</datalist></div></div>
@@ -2572,51 +2536,38 @@ function openSettings() {
     q('#lkReset').onclick = () => { const l = LOOK0(); q('#lkEdFont').value = l.edFont; q('#lkEdSize').value = l.edSize; q('#lkUiFont').value = l.uiFont; q('#lkUiSize').value = l.uiSize; q('#lkEdCustom').value = ''; q('#lkUiCustom').value = ''; preview(); };
     // AI
     let engine = eng0;
-    const read = () => ({ geminiKey: q('#stKey').value.trim(), model: q('#stModel').value.trim() || DEFAULT_MODEL,
-      localUrl: q('#stLocal').value.trim() || DEFAULT_LOCAL, useLocal: q('#stUseLocal').checked, localEngine: engine,
-      localModel: engine === 'auto' ? '' : q('#stLocalModel').value.trim(), explainLang: q('#stLang').value });
+    const read = () => ({ geminiKey: q('#stKey').value.trim(), model: q('#stModel').value.trim() || DEFAULT_MODEL, explainLang: q('#stLang').value,
+      ...(MACAI ? { useLocal: q('#stUseLocal').checked, localEngine: engine, localModel: engine === 'auto' ? '' : q('#stLocalModel').value.trim() } : {}) });
     const syncEngine = () => {
       const mi = q('#stLocalModel'), auto = engine === 'auto', h = ENG.health || {};
       mi.disabled = auto; if (auto) mi.value = '';
-      mi.placeholder = auto ? (MACAI ? (h.engine || 'App default') : h.default && h.default.model ? `server.py --model ${h.default.model}` : 'Set by server.py') : 'CLI default';
+      mi.placeholder = auto ? (h.engine || 'App default') : 'CLI default';
       q('#localModelList').innerHTML = (LOCAL_MODELS[engine] || []).map((m) => `<option value="${m}">`).join('');
-      q('#stModelHelp').innerHTML = auto ? (MACAI ? 'Uses the app default — pick it in the menu bar: <b>Terminal AI</b>.' : 'Uses the <code>--engine</code> / <code>--model</code> that <code>server.py</code> was started with.')
-        : engine === 'claude' ? `Claude Code model alias or full name — <b>sonnet</b>, <b>opus</b>, <b>haiku</b>. Empty = ${MACAI ? '<b>haiku</b>' : 'Claude Code default'}.`
+      q('#stModelHelp').innerHTML = auto ? 'Uses the app default — pick it in the menu bar: <b>Terminal AI</b>.'
+        : engine === 'claude' ? 'Claude Code model alias or full name — <b>sonnet</b>, <b>opus</b>, <b>haiku</b>. Empty = <b>haiku</b>.'
         : 'Passed to Devin as <code>--model</code>. Empty = Devin default.';
-      const m = read().localModel || (engine === 'claude' ? 'haiku' : '');
-      q('#stCmd').textContent = 'python3 server.py' + (auto ? '' : ' --engine ' + engine + (m ? ' --model ' + m : '')) + ' --allow-origin "*"';
-      if (h.installed && !auto && h.installed[engine] === false) { const lm = q('#stLocalMsg'); lm.textContent = `⚠ ${LOCAL_ENGINES[engine]} is not installed on ${MACAI ? 'this Mac' : "the server's computer"}.`; lm.style.color = 'var(--warn)'; }
+      if (h.installed && !auto && h.installed[engine] === false) { const lm = q('#stLocalMsg'); lm.textContent = `⚠ ${LOCAL_ENGINES[engine]} is not installed on this Mac.`; lm.style.color = 'var(--warn)'; }
     };
-    q('#stEngine').onclick = (e) => { const b = e.target.closest('button[data-e]'); if (!b) return; engine = b.dataset.e; d.querySelectorAll('#stEngine button').forEach((x) => x.classList.toggle('on', x === b)); syncEngine(); change({ type: 'change' }); };
-    q('#stCmdCopy').onclick = (e) => copyText(q('#stCmd').textContent, e.currentTarget);
     q('#stKeyShow').onclick = (e) => { const i = q('#stKey'); i.type = i.type === 'password' ? 'text' : 'password'; e.target.textContent = i.type === 'password' ? 'Show' : 'Hide'; };
-    const testLocal = async (quiet) => {
-      const m = q('#stLocalMsg'); if (!quiet) { m.textContent = 'Checking…'; m.style.color = ''; }
-      if (MACAI) {
-        try {
-          const j = await DESKTOP.aiInfo(); ENG.health = { ...j, desktop: true };
-          const inst = Object.entries(j.installed || {}).filter(([, v]) => v).map(([k]) => LOCAL_ENGINES[k] || k).join(', ') || 'none';
-          m.innerHTML = `<span style="color:${inst === 'none' ? 'var(--warn)' : 'var(--ok)'}">●</span> Found on this Mac: ${esc(inst)} · app default ${esc(j.engine || '')}`; m.style.color = '';
-          syncEngine();
-        } catch (e) { m.textContent = '✗ ' + e.message; m.style.color = 'var(--bad)'; }
-        return;
-      }
+    const testLocal = async () => {
+      const m = q('#stLocalMsg');
       try {
-        const r = await fetchT(read().localUrl.replace(/\/+$/, '') + '/health', {}, 2500); const j = await r.json();
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        ENG.health = j;
-        const inst = j.installed ? Object.entries(j.installed).filter(([, v]) => v).map(([k]) => LOCAL_ENGINES[k] || k).join(', ') || 'none' : '';
-        m.innerHTML = `<span style="color:var(--ok)">● Connected</span> · default ${esc(j.engine || '')}${inst ? ` · installed: ${esc(inst)}` : ''}${j.locked ? ' · <b>locked</b> (app choice ignored)' : ''}`; m.style.color = '';
+        const j = await DESKTOP.aiInfo(); ENG.health = j;
+        const inst = Object.entries(j.installed || {}).filter(([, v]) => v).map(([k]) => LOCAL_ENGINES[k] || k).join(', ') || 'none';
+        m.innerHTML = `<span style="color:${inst === 'none' ? 'var(--warn)' : 'var(--ok)'}">●</span> Found on this Mac: ${esc(inst)} · app default ${esc(j.engine || '')}`; m.style.color = '';
         syncEngine();
-      } catch (e) { if (!quiet) { m.textContent = '✗ Not reachable — is server.py running?'; m.style.color = 'var(--bad)'; } else m.textContent = ''; }
+      } catch (e) { m.textContent = '✗ ' + e.message; m.style.color = 'var(--bad)'; }
     };
-    q('#stTestLocal').onclick = () => testLocal(false);
+    if (MACAI) {
+      q('#stEngine').onclick = (e) => { const b = e.target.closest('button[data-e]'); if (!b) return; engine = b.dataset.e; d.querySelectorAll('#stEngine button').forEach((x) => x.classList.toggle('on', x === b)); syncEngine(); change({ type: 'change' }); };
+      q('#stTestLocal').onclick = testLocal;
+      syncEngine(); if (s.useLocal !== false) testLocal();
+    }
     q('#stTestGemini').onclick = async () => {
       const m = q('#stGemMsg'); const v = read(); m.textContent = 'Checking…'; m.style.color = '';
-      try { await postGemini('https://generativelanguage.googleapis.com', v.model, { contents: [{ parts: [{ text: 'Reply with OK.' }] }] }, v.geminiKey, 20000); m.textContent = '✓ Key works'; m.style.color = 'var(--ok)'; }
+      try { await postGemini(v.model, { contents: [{ parts: [{ text: 'Reply with OK.' }] }] }, v.geminiKey, 20000); m.textContent = '✓ Key works'; m.style.color = 'var(--ok)'; }
       catch (e) { m.textContent = '✗ ' + e.message; m.style.color = 'var(--bad)'; }
     };
-    syncEngine(); if (s.useLocal !== false) testLocal(true);
     renderTotpState(q('#totpState'));
     q('#stExport').onclick = exportAll;
     q('#stLogout').onclick = () => { close(null); signOut(); };
@@ -2632,12 +2583,12 @@ function openSettings() {
       const prev = S.settings;
       S.settings = { ...S.settings, ...read() }; ENG.lastError = '';
       LS.set('term', pickTerm(S.settings));
-      q('#stLocalBody').classList.toggle('dim', !S.settings.useLocal);
-      if (prev.useLocal !== S.settings.useLocal || prev.localUrl !== S.settings.localUrl) pendingCheck = true;
+      if (MACAI) q('#stLocalBody').classList.toggle('dim', !S.settings.useLocal);
+      if (prev.useLocal !== S.settings.useLocal) pendingCheck = true;
       if (e && e.target && e.target.id === 'stLocalModel') syncEngine();
       renderStatus(); clearTimeout(t); t = setTimeout(push, e && e.type === 'change' ? 0 : 700);
     };
-    ['#stKey', '#stModel', '#stLang', '#stUseLocal', '#stLocal', '#stLocalModel'].forEach((id) => { q(id).addEventListener('input', change); q(id).addEventListener('change', change); });
+    ['#stKey', '#stModel', '#stLang', ...(MACAI ? ['#stUseLocal', '#stLocalModel'] : [])].forEach((id) => { q(id).addEventListener('input', change); q(id).addEventListener('change', change); });
     flush = () => { if (t) { clearTimeout(t); push(); } };
     q('[data-a=no]').onclick = () => close(null);
   }).then(() => flush());

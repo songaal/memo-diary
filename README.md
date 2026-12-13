@@ -14,25 +14,12 @@ English memo & journal web app (formerly Memo Diary) — live in **memo.kappy.ap
 - Sign in with Google, or with email + a 6-digit code from Authy / any authenticator app (turn it on in Settings → Sign-in).
 - Left list (`⌘\`) and right panel (`⌘/`) toggle; drag their edges to resize (double-click resets). On phones: list screen ↔ note screen, AI panel as a bottom sheet.
 
-## AI: local server first, Gemini as fallback
+## AI
 
-```bash
-python3 server.py                                  # http://127.0.0.1:8765 → Devin (`devin -p "<prompt>"`)
-python3 server.py --engine claude                  # Claude Code (`claude -p "<prompt>"`)
-python3 server.py --engine claude --model sonnet   # pick a model (sonnet / opus / haiku …)
-python3 server.py --engine devin --model <name>
-python3 server.py --lock                           # ignore the engine/model chosen in the app
-python3 server.py --port 8765 --timeout 180
-```
+- **Mac app:** runs Claude Code (`claude -p`) or Devin (`devin -p`) on your Mac first, and calls Gemini if neither is available. Settings → AI → Terminal AI picks the engine and model; **View Log** in the status bar shows what the CLI is doing.
+- **Browser and phone:** Gemini, with the API key from **Settings**.
 
-One engine runs per request. Settings → AI → Terminal AI picks **Server default** (the `--engine`/`--model` above), **Devin** or **Claude**, plus a model; `/health` reports which CLIs are installed.
-
-Follow-up questions on a card, and the journal coach, continue the same conversation (Claude `--resume`, Devin `-r`, Gemini `previous_interaction_id`); the ID is shown on the card. With Gemini, Google stores those conversations (55 days on paid tiers, 1 day on the free tier). **View Log** in the status bar shows what the CLI is doing right now.
-
-`server.py` speaks the Gemini API format (`POST /v1beta/models/{model}:generateContent`, `GET /health`), so the app sends the same request to either.
-If the server is off or fails, the app calls Gemini directly with the key in **Settings**. Standard library only, Python 3.8+.
-By default it only accepts requests from memo.kappy.app, memo-diary.songaal.workers.dev and localhost (`--allow-origin` to add more).
-Chrome may ask once to allow the site to access devices on your local network — allow it.
+Follow-up questions on a card, and the journal coach, continue the same conversation (Claude `--resume`, Devin `-r`, Gemini `previous_interaction_id`); the ID is shown on the card. With Gemini, Google stores those conversations (55 days on paid tiers, 1 day on the free tier).
 
 ## Setup (once)
 
@@ -55,4 +42,4 @@ node dev/server.mjs          # http://localhost:8787, SQLite stand-in for D1, "�
 
 ## Mac app
 
-`desktop/` wraps the web app in an Electron Mac app: same account and data, Google sign-in through the browser, and it runs `claude -p` / `devin -p` itself, so the app needs no `server.py`. Build the .dmg from GitHub Actions (*Desktop (macOS)* → Run workflow), or on a Mac with `cd desktop && npm install && npm run dist`. See [desktop/README.md](desktop/README.md).
+`desktop/` wraps the web app in an Electron Mac app: same account and data, Google sign-in through the browser, and it runs `claude -p` / `devin -p` itself. Build the .dmg from GitHub Actions (*Desktop (macOS)* → Run workflow), or on a Mac with `cd desktop && npm install && npm run dist`. See [desktop/README.md](desktop/README.md).

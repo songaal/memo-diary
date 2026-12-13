@@ -1,6 +1,6 @@
 // Pllay for Mac — Electron shell around the web app (https://memo.kappy.app).
 // Same account and data as the web; adds a Mac window/menu, Google sign-in through the browser (pllay:// handoff),
-// and runs the terminal AI (devin -p / claude -p) directly — the browser needs server.py for that, the app does not.
+// and runs the terminal AI (devin -p / claude -p) directly; a browser can't, so the web version uses Gemini.
 const { app, BrowserWindow, Menu, shell, ipcMain, nativeTheme, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -131,9 +131,9 @@ function createWindow() {
   if (queuedUrl) { const u = queuedUrl; queuedUrl = null; win.webContents.once('did-finish-load', () => handleUrl(u)); }
 }
 
-// ---------- terminal AI: run devin / claude directly (no server.py in the app) ----------
+// ---------- terminal AI: run devin / claude directly ----------
 // The web app calls window.pllayDesktop.ai({ body, engine, model }) with a Gemini-style request body;
-// we flatten it into one prompt, run `devin -p` or `claude -p` and hand back the text (same as server.py does).
+// we flatten it into one prompt, run `devin -p` or `claude -p` and hand back the text.
 const ENGINES = {
   devin: { label: 'Devin', exe: 'devin', args: ['-p'] },
   claude: { label: 'Claude', exe: 'claude', args: ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages'] },
@@ -176,7 +176,7 @@ async function installed() {
 }
 
 const ANSI = /\x1b\[[0-9;?]*[ -/]*[@-~]/g;
-function flattenPrompt(req) { // Gemini generateContent body → one plain-text prompt (port of server.py)
+function flattenPrompt(req) { // Gemini generateContent body → one plain-text prompt
   const out = [], text = (parts) => (parts || []).map((p) => (p && p.text) || '').join('\n').trim();
   const si = req.systemInstruction || req.system_instruction;
   if (si && text(si.parts)) out.push('[Instructions]\n' + text(si.parts));
@@ -414,7 +414,7 @@ function buildMenu() {
       { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' },
     ] },
     { label: 'Terminal AI', submenu: [
-      { label: aiBusy ? `Running ${aiLast}…` : aiLast ? `Last used: ${aiLast}` : 'Runs devin / claude directly — no server.py', enabled: false },
+      { label: aiBusy ? `Running ${aiLast}…` : aiLast ? `Last used: ${aiLast}` : 'Runs devin / claude directly', enabled: false },
       { type: 'separator' },
       { label: 'App default engine', enabled: false },
       { label: '   Claude Code · haiku', type: 'radio', checked: config.ai.engine === 'claude', click: () => setDefaultEngine('claude') },
