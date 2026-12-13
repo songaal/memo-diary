@@ -234,7 +234,7 @@ body.resizing iframe{pointer-events:none}
 .askrow textarea:focus,.followrow input:focus{border-color:var(--accent)}
 .followrow{display:flex;gap:0.375rem;margin-top:0.625rem}
 .followrow input{height:2rem;border-radius:1rem;padding:0 0.75rem}
-.card .meta button{display:block;font:inherit;color:inherit;text-align:left;word-break:break-all;-webkit-user-select:text;user-select:text}
+.card .meta button{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;color:inherit;text-align:left;-webkit-user-select:text;user-select:text}
 .card .meta button:hover{color:var(--accent)}
 .follow{margin-top:0.75rem}
 .follow .turn{border-top:1px dashed var(--line);padding-top:0.75rem}
@@ -667,7 +667,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.14.0', VERSION_DATE = '2026/12/13';
+const VERSION = 'v1.15.0', VERSION_DATE = '2026/12/13';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -1354,7 +1354,36 @@ async function postGemini(base, model, body, key, ms, extra) {
   if (!r.ok) throw new Error(d.error?.message || 'HTTP ' + r.status);
   return d;
 }
-async function aiGenerate(body, { resume = '' } = {}) { // resume: terminal AI session ID of this conversation
+function localEngineName() { // 'claude' | 'devin': what the terminal AI will run now
+  const s = S.settings, h = ENG.health || {}, d = h.default || {};
+  return h.locked || !s.localEngine || s.localEngine === 'auto' ? d.engine : s.localEngine;
+}
+// Gemini Interactions API: Google keeps the history, so a follow-up sends only the new message + previous_interaction_id
+const jsonSchema = (x) => Array.isArray(x) ? x.map(jsonSchema) : x && typeof x === 'object'
+  ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'type' && typeof v === 'string' ? v.toLowerCase() : jsonSchema(v)])) : x;
+async function geminiInteraction(model, body, key, previous) {
+  const textOf = (c) => (c.parts || []).map((p) => p.text || '').join('');
+  const all = body.contents || [], last = textOf(all[all.length - 1] || {});
+  const send = async (input, prev) => {
+    const gc = body.generationConfig || {};
+    const r = await fetchT('https://generativelanguage.googleapis.com/v1beta/interactions', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ model, input, system_instruction: textOf(body.systemInstruction || {}), generation_config: { temperature: gc.temperature },
+        response_format: { type: 'text', mime_type: 'application/json', schema: jsonSchema(gc.responseSchema) }, ...(prev ? { previous_interaction_id: prev } : {}) }),
+    }, 60000);
+    let d = {}; try { d = await r.json(); } catch {}
+    if (!r.ok) throw new Error(d.error?.message || 'HTTP ' + r.status);
+    const text = (d.steps || []).filter((x) => x.type === 'model_output').flatMap((x) => x.content || []).map((c) => c.text || '').join('');
+    if (!text || !d.id) throw new Error('empty response');
+    return { data: { candidates: [{ content: { role: 'model', parts: [{ text }] } }] }, sid: d.id };
+  };
+  if (previous) try { return await send(last, previous); } catch (e) { console.warn('Gemini: could not continue the interaction:', e.message); } // e.g. expired
+  // a new chain: earlier turns (if any) go along once, as a transcript
+  const earlier = all.slice(0, -1).map((c) => `${c.role === 'model' ? 'Assistant' : 'User'}: ${textOf(c)}`).join('\n\n');
+  return send(earlier ? `Conversation so far:\n${earlier}\n\nUser: ${last}` : last, '');
+}
+// chat: a conversation that may get follow-ups; resume / resumeKind: its session ID and who made it (claude | devin | gemini)
+async function aiGenerate(body, { chat = false, resume = '', resumeKind = '' } = {}) {
   const s = S.settings, model = s.model || DEFAULT_MODEL;
   if (ENG.local === null) await checkLocal();
   ENG.busy++; renderStatus();
@@ -1362,15 +1391,16 @@ async function aiGenerate(body, { resume = '' } = {}) { // resume: terminal AI s
     let localErr = '';
     if (engineNow() === 'local') {
       try {
+        const id = resume && resumeKind === localEngineName() ? resume : '';
         if (MACAI) {
-          const r = await DESKTOP.ai({ body, engine: s.localEngine || 'auto', model: s.localModel || '', resume });
+          const r = await DESKTOP.ai({ body, engine: s.localEngine || 'auto', model: s.localModel || '', chat, resume: id });
           ENG.lastError = ''; ENG.lastUsed = 'local';
-          return { data: { candidates: [{ content: { role: 'model', parts: [{ text: r.text }] } }] }, engine: 'Mac · ' + r.label, sid: r.sessionId || '' };
+          return { data: { candidates: [{ content: { role: 'model', parts: [{ text: r.text }] } }] }, engine: 'Mac · ' + r.label, sid: r.sessionId || '', sidKind: r.sessionEngine || '' };
         }
-        const session = resume && ENG.health && ENG.health.sessions ? { 'x-memo-session': resume } : {}; // older server.py rejects unknown headers
+        const session = (id || chat) && ENG.health && ENG.health.sessions ? { 'x-memo-session': id || 'new' } : {}; // older server.py rejects unknown headers
         const data = await postGemini(s.localUrl.replace(/\/+$/, ''), model, body, '', 400000, { ...localHeaders(), ...session });
         ENG.lastError = ''; ENG.lastUsed = 'local';
-        return { data, engine: 'Local · ' + localLabel(), sid: data.sessionId || '' };
+        return { data, engine: 'Local · ' + localLabel(), sid: data.sessionId || '', sidKind: data.sessionEngine || '' };
       } catch (e) { localErr = String(e.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); ENG.local = false; }
     }
     if (!s.geminiKey) {
@@ -1378,6 +1408,11 @@ async function aiGenerate(body, { resume = '' } = {}) { // resume: terminal AI s
       ENG.lastError = msg; throw new Error(msg);
     }
     try {
+      if (chat) try {
+        const r = await geminiInteraction(model, body, s.geminiKey, resumeKind === 'gemini' ? resume : '');
+        ENG.lastError = ''; ENG.lastUsed = 'gemini';
+        return { ...r, engine: 'Gemini · ' + model, sidKind: 'gemini' };
+      } catch (e) { console.warn('Gemini Interactions API failed, using generateContent:', e.message); }
       const data = await postGemini('https://generativelanguage.googleapis.com', model, body, s.geminiKey, 60000);
       ENG.lastError = ''; ENG.lastUsed = 'gemini';
       return { data, engine: 'Gemini · ' + model };
@@ -1388,12 +1423,12 @@ async function aiGenerate(body, { resume = '' } = {}) { // resume: terminal AI s
   } finally { ENG.busy--; renderStatus(); }
 }
 async function aiJson(system, contents, schema, temperature, opts) {
-  const { data, engine, sid = '' } = await aiGenerate({
+  const { data, engine, sid = '', sidKind = '' } = await aiGenerate({
     systemInstruction: { parts: [{ text: system }] }, contents,
     generationConfig: { temperature, responseMimeType: 'application/json', responseSchema: schema },
   }, opts);
   const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
-  return { result: parseJson(text), engine, sid };
+  return { result: parseJson(text), engine, sid, sidKind };
 }
 function parseJson(text) {
   const t = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
@@ -1484,8 +1519,8 @@ async function requestSuggestion() {
   if (isPhone()) editor.commands.blur();
   const prompt = `Diary title: ${$('#title').value.trim() || '(none)'}\n\nContext paragraph (do not rewrite):\n"""${sel.context.slice(0, 3000)}"""\n\nSELECTED passage:\n"""${sel.text}"""`;
   try {
-    const { result, engine, sid } = await aiJson(SUGGEST_SYSTEM(), [{ role: 'user', parts: [{ text: prompt }] }], SUGGEST_SCHEMA, 0.5);
-    card.result = result; card.engine = engine; card.sid = sid; card.status = 'done';
+    const { result, engine, sid, sidKind } = await aiJson(SUGGEST_SYSTEM(), [{ role: 'user', parts: [{ text: prompt }] }], SUGGEST_SCHEMA, 0.5, { chat: true });
+    card.result = result; card.engine = engine; card.sid = sid; card.sidKind = sidKind; card.status = 'done';
   } catch (e) { card.status = 'error'; card.error = e.message; }
   card.ms = Date.now() - card.ts;
   if (!AI.cards.includes(card)) return; // cleared or note deleted while waiting
@@ -1641,12 +1676,12 @@ async function askTurn(card, question) { // one question (first or follow-up) on
   contents.push({ role: 'user', parts: [{ text: (contents.length ? '' : intro) + question }] });
   const started = Date.now();
   try {
-    const { result, engine, sid } = await aiJson(ASK_SYSTEM(), contents, ASK_SCHEMA, 0.5, { resume: card.sid });
+    const { result, engine, sid, sidKind } = await aiJson(ASK_SYSTEM(), contents, ASK_SCHEMA, 0.5, { chat: true, resume: card.sid, resumeKind: card.sidKind });
     const a = String(result.answer || '').trim().slice(0, 1500);
     if (!a) throw new Error('empty response');
     const examples = (result.examples || []).filter((x) => x && x.en).slice(0, 3).map((x) => ({ en: String(x.en).slice(0, 300), ko: String(x.ko || '').slice(0, 300) }));
     card.turns = [...(card.turns || []), { q: question, a, examples }];
-    Object.assign(card, { engine, sid, ms: Date.now() - started, status: 'done', pending: '' });
+    Object.assign(card, { engine, sid, sidKind, ms: Date.now() - started, status: 'done', pending: '' });
   } catch (e) {
     card.askError = e.message;
     if (card.status === 'loading') card.status = 'error', card.error = e.message;

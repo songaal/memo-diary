@@ -213,7 +213,8 @@ function engineFor(req) {
   if (model && !MODEL_OK.test(model)) throw new Error('Invalid model name');
   return { engine, model, label: ENGINES[engine].label + (model ? ' · ' + model : '') };
 }
-const SESSION_OK = /^[0-9a-fA-F-]{36}$/;
+const SESSION_OK = /^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$/; // must not look like a command-line flag
+const UUID_OK = /^[0-9a-fA-F-]{36}$/;
 // Run the CLI, handing each output line to onLine as it arrives.
 function stream(exe, args, opts, onLine, tag, label) {
   return new Promise((resolve, reject) => {
@@ -261,6 +262,43 @@ async function runClaude(exe, model, prompt, session, env, tag, label) { // sess
   if (!r || r.is_error) throw new Error(String((r && (r.result || (r.errors || []).join('; '))) || err || out || `exit code ${code}`).trim().slice(-800));
   return { out: String(r.result || '').trim(), sessionId: r.session_id || session[1] };
 }
+// Devin: a conversation gets its own folder, so its session can be found (`devin ls` lists per folder) and resumed.
+const devinRoot = () => path.join(app.getPath('userData'), 'ai-workspace', 'devin');
+const devinMapFile = () => path.join(devinRoot(), 'sessions.json'); // session ID → folder name
+function devinMap() { try { return JSON.parse(fs.readFileSync(devinMapFile(), 'utf8')); } catch { return {}; } }
+async function devinSession(exe, cwd, env, tag, label) {
+  try {
+    const r = await stream(exe, ['ls', '--format', 'json'], { cwd, env }, () => {}, tag, label);
+    const data = JSON.parse(r.out.replace(ANSI, ''));
+    const rows = (Array.isArray(data) ? data : data.sessions || []).filter((x) => x.id)
+      .sort((a, b) => String(a.last_activity_at || '').localeCompare(String(b.last_activity_at || '')));
+    const id = rows.length ? String(rows[rows.length - 1].id) : '';
+    if (SESSION_OK.test(id)) return id;
+    aiNote(`${tag} devin ls listed no usable session (exit ${r.code}): ${r.out.trim().slice(0, 300)}`);
+  } catch (err) { aiNote(`${tag} could not read the Devin session ID: ${err.message.slice(0, 300)}`); }
+  return null;
+}
+async function runDevin(exe, model, prompt, resume, resumePrompt, env, tag, label) {
+  const onLine = (l) => aiNote(`${tag} ${l.replace(ANSI, '')}`);
+  const extra = model ? ['--model', model] : [];
+  const known = resume && devinMap()[resume];
+  if (known && fs.existsSync(path.join(devinRoot(), path.basename(known)))) {
+    aiNote(`${tag} resuming Devin session ${resume}`);
+    const r = await stream(exe, ['-r', resume, ...extra, '-p', '--', resumePrompt], { cwd: path.join(devinRoot(), path.basename(known)), env }, onLine, tag, label);
+    if (r.code === 0 && r.out.trim()) return { out: r.out.replace(ANSI, '').trim(), sessionId: resume };
+    aiNote(`${tag} could not resume (${(r.err || r.out).trim().slice(-300) || r.code}); starting a new session with the whole conversation`);
+  }
+  const name = crypto.randomUUID(), cwd = path.join(devinRoot(), name);
+  fs.mkdirSync(cwd, { recursive: true });
+  const r = await stream(exe, [...ENGINES.devin.args, ...extra, prompt], { cwd, env }, onLine, tag, label);
+  if (r.code !== 0 && !r.out.trim()) throw new Error((r.err || `exit code ${r.code}`).trim().slice(-800));
+  const sessionId = await devinSession(exe, cwd, env, tag, label);
+  if (sessionId) {
+    aiNote(`${tag} Devin session ${sessionId}`);
+    fs.writeFileSync(devinMapFile(), JSON.stringify({ ...devinMap(), [sessionId]: name }));
+  }
+  return { out: r.out.replace(ANSI, '').trim(), sessionId };
+}
 async function runAi(req) {
   const { engine, model, label } = engineFor(req);
   const body = req.body || {};
@@ -275,11 +313,12 @@ async function runAi(req) {
   let tmp = null;
   try {
     let out = null, sessionId = null;
+    const newest = () => flattenPrompt({ ...body, contents: (body.contents || []).slice(-1) }); // a resumed session already holds the rest
     if (engine === 'claude') {
-      if (resume) {
+      if (UUID_OK.test(resume)) {
         aiNote(`${tag} resuming session ${resume}`);
         try { // a resumed session already holds the conversation, so it only needs the newest message
-          ({ out, sessionId } = await runClaude(exe, model, flattenPrompt({ ...body, contents: (body.contents || []).slice(-1) }), ['--resume', resume], env, tag, label));
+          ({ out, sessionId } = await runClaude(exe, model, newest(), ['--resume', resume], env, tag, label));
         } catch (err) { if (err.timeout) throw err; aiNote(`${tag} could not resume (${err.message}); starting a new session with the whole conversation`); }
       }
       if (out === null) {
@@ -287,6 +326,8 @@ async function runAi(req) {
         aiNote(`${tag} new session ${sid}`);
         ({ out, sessionId } = await runClaude(exe, model, prompt, ['--session-id', sid], env, tag, label));
       }
+    } else if (req.chat) {
+      ({ out, sessionId } = await runDevin(exe, model, prompt, resume, newest(), env, tag, label));
     } else {
       tmp = fs.mkdtempSync(path.join(app.getPath('temp'), 'pllay-ai-')); // keep the CLI away from real files
       const r = await stream(exe, [...e.args, ...(model ? ['--model', model] : []), prompt], { cwd: tmp, env }, (l) => aiNote(`${tag} ${l.replace(ANSI, '')}`), tag, label);
@@ -296,7 +337,7 @@ async function runAi(req) {
     const gc = body.generationConfig || {};
     const text = gc.responseMimeType === 'application/json' || gc.responseSchema ? extractJson(out) : out;
     aiLog(`${tag} ← ${text.length} chars in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
-    return { text, label, sessionId };
+    return { text, label, sessionId, sessionEngine: sessionId ? engine : '' };
   } catch (err) { aiLog(`${tag} ✗ ${err.message}`); throw err; }
   finally { aiBusy--; buildMenu(); if (tmp) fs.rm(tmp, { recursive: true, force: true }, () => {}); }
 }

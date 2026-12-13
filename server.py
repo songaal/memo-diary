@@ -47,7 +47,10 @@ ENGINES = {
 }
 # Claude runs in one fixed, otherwise empty folder: sessions can only be resumed from the folder that made them.
 WORKDIR = os.path.join(os.path.expanduser("~"), ".pllay", "ai-workspace")
-SESSION_OK = re.compile(r"^[0-9a-fA-F-]{36}$")
+SESSION_OK = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$")  # must not look like a command-line flag
+UUID_OK = re.compile(r"^[0-9a-fA-F-]{36}$")
+DEVIN_MAP = os.path.join(WORKDIR, "devin-sessions.json")  # Devin session ID -> the folder it was started in
+DEVIN_LOCK = threading.Lock()
 MODEL_OK = re.compile(r"^[\w.:/@\[\]-]{1,80}$")
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 
@@ -267,10 +270,68 @@ def run_claude(prompt: str, model: str, session: list, tag: str):
     return str(r.get("result") or "").strip(), r.get("session_id") or session[1]
 
 
-def run_cli(prompt: str, engine: str, model: str, resume: str, resume_prompt: str, tag: str):
-    """Returns (text, session ID or None). Only the built-in Claude command has sessions."""
-    if engine == "claude" and not ARGS.cmd and not ARGS.engine_cmd.get("claude"):
-        if resume:
+def devin_map() -> dict:
+    try:
+        with open(DEVIN_MAP, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def devin_session(cwd: str, tag: str):
+    """ID of the newest Devin session started in this folder (`devin ls` lists per folder), or None."""
+    cmd = shlex.split(ENGINES["devin"]["cmd"])[:1] + ["ls", "--format", "json"]
+    try:
+        code, out, _ = stream(cmd, cwd, lambda line: None, tag)
+        data = json.loads(ANSI.sub("", out))
+        rows = data.get("sessions", []) if isinstance(data, dict) else data
+        rows = sorted((r for r in rows if r.get("id")), key=lambda r: str(r.get("last_activity_at", "")))
+        sid = str(rows[-1]["id"]) if rows else ""
+        if SESSION_OK.match(sid):
+            return sid
+        note(tag, f"devin ls listed no usable session (exit {code}): {out.strip()[:300]}")
+    except (OSError, ValueError, AttributeError, TypeError, subprocess.TimeoutExpired) as e:
+        note(tag, "could not read the Devin session ID:", str(e)[:300])
+    return None
+
+
+def run_devin(prompt: str, model: str, resume: str, resume_prompt: str, tag: str):
+    """A conversation gets its own folder, so its session can be found and resumed later."""
+    on_line = lambda line: note(tag, ANSI.sub("", line))
+    base = shlex.split(ENGINES["devin"]["cmd"])[:1]
+    extra = [ENGINES["devin"]["model_flag"], model] if model else []
+    name = devin_map().get(resume) if resume else None
+    cwd = os.path.join(WORKDIR, "devin", os.path.basename(name)) if name else ""
+    if cwd and os.path.isdir(cwd):
+        note(tag, "resuming Devin session", resume)
+        code, out, err = stream(base + ["-r", resume] + extra + ["-p", "--", resume_prompt], cwd, on_line, tag)
+        if code == 0 and out.strip():
+            return ANSI.sub("", out).strip(), resume
+        note(tag, f"could not resume ({(err or out).strip()[-300:] or code}); starting a new session with the whole conversation")
+    name = uuid.uuid4().hex
+    cwd = os.path.join(WORKDIR, "devin", name)
+    os.makedirs(cwd)
+    code, out, err = stream(engine_cmd("devin", model) + [prompt], cwd, on_line, tag)
+    if code != 0 and not out.strip():
+        raise RuntimeError((err or f"exit code {code}").strip()[-800:])
+    sid = devin_session(cwd, tag)
+    if sid:
+        note(tag, "Devin session", sid)
+        with DEVIN_LOCK:
+            data = devin_map()
+            data[sid] = name
+            with open(DEVIN_MAP, "w", encoding="utf-8") as f:
+                json.dump(data, f)
+    return ANSI.sub("", out).strip(), sid
+
+
+def run_cli(prompt: str, engine: str, model: str, chat: bool, resume: str, resume_prompt: str, tag: str):
+    """Returns (text, session ID or None). Custom commands have no sessions."""
+    custom = ARGS.cmd or ARGS.engine_cmd.get(engine)
+    if engine == "devin" and chat and not custom:
+        return run_devin(prompt, model, resume, resume_prompt, tag)
+    if engine == "claude" and not custom:
+        if resume and UUID_OK.match(resume):
             note(tag, "resuming session", resume)
             try:
                 return run_claude(resume_prompt, model, ["--resume", resume], tag)
@@ -386,14 +447,15 @@ class Handler(BaseHTTPRequestHandler):
         want_json = gc.get("responseMimeType") == "application/json" or bool(gc.get("responseSchema"))
         t0 = time.time()
         resume = (self.headers.get("X-Memo-Session") or "").strip()
-        if not SESSION_OK.match(resume):
+        chat = bool(resume)  # "new" or a session ID: a conversation that may get follow-ups
+        if resume == "new" or not SESSION_OK.match(resume):
             resume = ""
         # a resumed session already holds the conversation, so it only needs the newest message
         resume_prompt = flatten_prompt({**req, "contents": (req.get("contents") or [])[-1:]}) if resume else ""
         tag = next_tag()
         log(f"{tag} → {name}  {len(resume_prompt or prompt)} chars")
         try:
-            text, session_id = run_cli(prompt, engine, model, resume, resume_prompt, tag)
+            text, session_id = run_cli(prompt, engine, model, chat, resume, resume_prompt, tag)
         except subprocess.TimeoutExpired:
             log(f"{tag} ✗ timed out after {ARGS.timeout}s")
             return self.error(504, f"{name} took longer than {ARGS.timeout}s", origin)
@@ -408,7 +470,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(200, {
             "candidates": [{"content": {"role": "model", "parts": [{"text": text}]}, "finishReason": "STOP", "index": 0}],
             "modelVersion": "local:" + name,
-            **({"sessionId": session_id} if session_id else {}),
+            **({"sessionId": session_id, "sessionEngine": engine} if session_id else {}),
         }, origin)
 
 
