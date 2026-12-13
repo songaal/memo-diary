@@ -116,6 +116,13 @@ body.resizing iframe{pointer-events:none}
 .aistatus.none i,.aistatus.err i{background:var(--bad)}
 .aistatus.busy i{animation:bl 1s infinite}
 .sidefoot .aistatus{display:none}
+.viewlog{font-size:0.75rem;color:var(--accent);text-decoration:underline;white-space:nowrap}
+#logView{position:fixed;left:0;right:0;bottom:0;height:70dvh;z-index:60;display:flex;flex-direction:column;background:#000;color:#d8d8d8;border-radius:0.875rem 0.875rem 0 0;box-shadow:0 -8px 2rem rgba(0,0,0,.35)}
+#logView.hidden{display:none}
+.loghead{display:flex;align-items:center;gap:0.625rem;padding:0.625rem 0.875rem;border-bottom:1px solid #2a2a2a;font-size:0.8125rem}
+.loghead span{flex:1;color:#888;font-size:0.75rem}
+.loghead button{color:#d8d8d8;padding:0 0.25rem;font-size:0.9375rem}
+#logText{flex:1;overflow:auto;margin:0;padding:0.625rem 0.875rem calc(0.875rem + var(--sab));font:0.75rem/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text}
 #saveState{font-size:0.75rem;color:var(--fg3);margin-right:0.375rem;white-space:nowrap}
 #saveState.err{color:var(--bad)}
 #scroll{flex:1;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
@@ -227,6 +234,10 @@ body.resizing iframe{pointer-events:none}
 .askrow textarea:focus,.followrow input:focus{border-color:var(--accent)}
 .followrow{display:flex;gap:0.375rem;margin-top:0.625rem}
 .followrow input{height:2rem;border-radius:1rem;padding:0 0.75rem}
+.card .meta button{display:block;font:inherit;color:inherit;text-align:left;word-break:break-all;-webkit-user-select:text;user-select:text}
+.card .meta button:hover{color:var(--accent)}
+.follow{margin-top:0.75rem}
+.follow .turn{border-top:1px dashed var(--line);padding-top:0.75rem}
 .turn+.turn{margin-top:0.75rem;border-top:1px dashed var(--line);padding-top:0.75rem}
 .turn .q{font-size:0.8125rem;font-weight:650;margin-bottom:0.25rem;white-space:pre-wrap;word-wrap:break-word}
 .turn .a{font-size:0.9062rem;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
@@ -595,7 +606,7 @@ body.resizing iframe{pointer-events:none}
         <button class="send" id="coachSend" title="Send (Enter)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </div>
     </section>
-    <div class="statusbar"><button class="aistatus" title="AI engine"></button><span class="grow"></span><span id="wordCount"></span><span id="saveState"></span></div>
+    <div class="statusbar"><button class="aistatus" title="AI engine"></button><button class="viewlog hidden" id="viewLog">View Log</button><span class="grow"></span><span id="wordCount"></span><span id="saveState"></span></div>
   </main>
 
   <div id="aiScrim"></div>
@@ -647,12 +658,16 @@ body.resizing iframe{pointer-events:none}
   <button class="ask" id="popQuestion" title="Ask AI about the selection">💬 Ask</button>
 </div>
 <div id="toast" class="hidden"></div>
+<div id="logView" class="hidden">
+  <div class="loghead"><b>Terminal AI log</b><span id="logState"></span><button id="logClose" title="Close (Esc)">✕</button></div>
+  <pre id="logText"></pre>
+</div>
 
 <script src="/vendor/editor.js"></script>
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.13.1', VERSION_DATE = '2026/12/13';
+const VERSION = 'v1.14.0', VERSION_DATE = '2026/12/13';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -1323,6 +1338,7 @@ function renderStatus() {
   if (ENG.lastError) { cls += ' err'; text = '⚠ ' + text; tip = 'Last request failed: ' + ENG.lastError + '\n' + tip; }
   if (ENG.busy) cls += ' busy';
   document.querySelectorAll('.aistatus').forEach((el) => { el.className = 'aistatus ' + cls; el.innerHTML = `<i></i><span>${esc(text)}</span>`; el.title = tip; });
+  $('#viewLog').classList.toggle('hidden', s.useLocal === false || !(e === 'local' || ENG.lastError)); // terminal AI only
 }
 async function fetchT(url, opts, ms) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
@@ -1338,7 +1354,7 @@ async function postGemini(base, model, body, key, ms, extra) {
   if (!r.ok) throw new Error(d.error?.message || 'HTTP ' + r.status);
   return d;
 }
-async function aiGenerate(body) {
+async function aiGenerate(body, { resume = '' } = {}) { // resume: terminal AI session ID of this conversation
   const s = S.settings, model = s.model || DEFAULT_MODEL;
   if (ENG.local === null) await checkLocal();
   ENG.busy++; renderStatus();
@@ -1347,13 +1363,14 @@ async function aiGenerate(body) {
     if (engineNow() === 'local') {
       try {
         if (MACAI) {
-          const r = await DESKTOP.ai({ body, engine: s.localEngine || 'auto', model: s.localModel || '' });
+          const r = await DESKTOP.ai({ body, engine: s.localEngine || 'auto', model: s.localModel || '', resume });
           ENG.lastError = ''; ENG.lastUsed = 'local';
-          return { data: { candidates: [{ content: { role: 'model', parts: [{ text: r.text }] } }] }, engine: 'Mac · ' + r.label };
+          return { data: { candidates: [{ content: { role: 'model', parts: [{ text: r.text }] } }] }, engine: 'Mac · ' + r.label, sid: r.sessionId || '' };
         }
-        const data = await postGemini(s.localUrl.replace(/\/+$/, ''), model, body, '', 200000, localHeaders());
+        const session = resume && ENG.health && ENG.health.sessions ? { 'x-memo-session': resume } : {}; // older server.py rejects unknown headers
+        const data = await postGemini(s.localUrl.replace(/\/+$/, ''), model, body, '', 400000, { ...localHeaders(), ...session });
         ENG.lastError = ''; ENG.lastUsed = 'local';
-        return { data, engine: 'Local · ' + localLabel() };
+        return { data, engine: 'Local · ' + localLabel(), sid: data.sessionId || '' };
       } catch (e) { localErr = String(e.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); ENG.local = false; }
     }
     if (!s.geminiKey) {
@@ -1370,13 +1387,13 @@ async function aiGenerate(body) {
     }
   } finally { ENG.busy--; renderStatus(); }
 }
-async function aiJson(system, contents, schema, temperature) {
-  const { data, engine } = await aiGenerate({
+async function aiJson(system, contents, schema, temperature, opts) {
+  const { data, engine, sid = '' } = await aiGenerate({
     systemInstruction: { parts: [{ text: system }] }, contents,
     generationConfig: { temperature, responseMimeType: 'application/json', responseSchema: schema },
-  });
+  }, opts);
   const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
-  return { result: parseJson(text), engine };
+  return { result: parseJson(text), engine, sid };
 }
 function parseJson(text) {
   const t = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
@@ -1385,6 +1402,39 @@ function parseJson(text) {
   if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
   throw new Error('Could not read the AI response: ' + t.slice(0, 200));
 }
+
+// ---------- terminal AI log (View Log in the status bar) ----------
+const LOGV = { open: false, next: 0, timer: null };
+async function pollLog() {
+  const box = $('#logText'); let state = 'live';
+  try {
+    let r;
+    if (MACAI) {
+      if (!DESKTOP.aiLog) throw new Error('Rebuild the Mac app (./build_mac.sh) to see the log here.');
+      r = await DESKTOP.aiLog(LOGV.next);
+    } else {
+      const res = await fetchT(S.settings.localUrl.replace(/\/+$/, '') + '/log?since=' + LOGV.next, {}, 3000);
+      if (res.status === 404) throw new Error('This server.py is old: update it (git pull) and restart it to see the log.');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      r = await res.json();
+    }
+    if (!LOGV.open) return;
+    const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    if (r.lines.length) box.textContent = (box.textContent + r.lines.join('\n') + '\n').slice(-200000);
+    LOGV.next = r.next;
+    if (atEnd) box.scrollTop = box.scrollHeight;
+    if (!box.textContent) state = 'live · nothing yet — ask the AI something';
+  } catch (e) { state = e.message; }
+  if (!LOGV.open) return;
+  $('#logState').textContent = state;
+  clearTimeout(LOGV.timer); LOGV.timer = setTimeout(pollLog, 600);
+}
+function openLog() {
+  if (LOGV.open) return;
+  Object.assign(LOGV, { open: true, next: 0 }); $('#logText').textContent = ''; $('#logState').textContent = 'Connecting…';
+  $('#logView').classList.remove('hidden'); pollLog();
+}
+function closeLog() { LOGV.open = false; clearTimeout(LOGV.timer); $('#logView').classList.add('hidden'); }
 
 // ---------- sentence suggestions (Cmd+Enter) ----------
 const AI = { cards: LS.get('aiCards', []), open: false };
@@ -1427,15 +1477,15 @@ async function requestSuggestion() {
   if (!sel) return toast('Select a sentence first');
   if (sel.text.length > 2000) return toast('Selection is too long (max 2000 characters)');
   $('#pop').classList.add('hidden');
-  const card = { id: uid(), noteId: S.note.id, from: sel.from, to: sel.to, original: sel.text, status: 'loading', ts: Date.now() };
+  const card = { id: uid(), noteId: S.note.id, from: sel.from, to: sel.to, original: sel.text, source: sel.text, context: sel.context.slice(0, 1500), turns: [], status: 'loading', ts: Date.now() };
   cardsHere().forEach((c) => { c.min = true; }); // the newest suggestion stays open
   AI.cards.unshift(card);
   setPanelTab('sug'); openAi(); renderAi();
   if (isPhone()) editor.commands.blur();
   const prompt = `Diary title: ${$('#title').value.trim() || '(none)'}\n\nContext paragraph (do not rewrite):\n"""${sel.context.slice(0, 3000)}"""\n\nSELECTED passage:\n"""${sel.text}"""`;
   try {
-    const { result, engine } = await aiJson(SUGGEST_SYSTEM(), [{ role: 'user', parts: [{ text: prompt }] }], SUGGEST_SCHEMA, 0.5);
-    card.result = result; card.engine = engine; card.status = 'done';
+    const { result, engine, sid } = await aiJson(SUGGEST_SYSTEM(), [{ role: 'user', parts: [{ text: prompt }] }], SUGGEST_SCHEMA, 0.5);
+    card.result = result; card.engine = engine; card.sid = sid; card.status = 'done';
   } catch (e) { card.status = 'error'; card.error = e.message; }
   card.ms = Date.now() - card.ts;
   if (!AI.cards.includes(card)) return; // cleared or note deleted while waiting
@@ -1538,9 +1588,10 @@ function renderAi() {
         + (issues.length ? `<ul class="issues">${issues.map((i) => `<li><s>${esc(i.original)}</s> → <span class="fx">${esc(i.fix)}</span><span class="why">${esc(i.reason || '')}</span></li>`).join('')}</ul>` : '')
         + ['neutral', 'casual', 'formal'].filter((k) => sg[k] && sg[k].text).map((k) => `<div class="sug"><div class="lab">${k}<span class="sp"></span>
             <button data-use="${c.id}" data-k="${k}">Replace</button><button data-copy="${c.id}" data-k="${k}">Copy</button></div>
-            <div class="tx">${esc(sg[k].text)}</div>${sg[k].note ? `<div class="nt">${esc(sg[k].note)}</div>` : ''}</div>`).join('');
+            <div class="tx">${esc(sg[k].text)}</div>${sg[k].note ? `<div class="nt">${esc(sg[k].note)}</div>` : ''}</div>`).join('')
+        + `<div class="follow">${turnsHtml(c, true)}</div>`;
     }
-    const meta = c.status === 'done' ? `<div class="meta">${esc(c.engine || '')} · ${((c.ms || 0) / 1000).toFixed(1)}s</div>` : '';
+    const meta = c.status === 'done' ? `<div class="meta">${esc(c.engine || '')} · ${((c.ms || 0) / 1000).toFixed(1)}s${c.sid ? `<button data-sid="${esc(c.sid)}" title="Copy session ID">session ${esc(c.sid)}</button>` : ''}</div>` : '';
     const v = c.result && LABELS[c.result.verdict] ? c.result.verdict : '';
     return `<div class="card ${c.min ? 'min' : ''}"><button class="chead" data-toggle="${c.id}"><span class="orig">${esc(c.original)}</span>${c.min && v ? `<span class="badge mini ${v}">${LABELS[v]}</span>` : ''}<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><div class="cbody">${meta}${inner}</div></div>`;
   }).join('');
@@ -1580,18 +1631,22 @@ async function askTurn(card, question) { // one question (first or follow-up) on
   card.pending = question; card.askError = ''; card.draft = ''; renderAi();
   const intro = card.quote ? `Passage from my entry: """${card.quote}"""${card.context && card.context !== card.quote ? `\nParagraph around it: """${card.context}"""` : ''}\n\n` : '';
   const contents = [];
+  const checked = card.type !== 'ask'; // a suggestion card: the conversation starts with its review
+  if (checked) contents.push(
+    { role: 'user', parts: [{ text: `Check this passage from my entry: \"\"\"${card.source || card.original}\"\"\"${card.context ? `\nParagraph around it: \"\"\"${card.context}\"\"\"` : ''}` }] },
+    { role: 'model', parts: [{ text: JSON.stringify(card.result || {}) }] });
   (card.turns || []).forEach((t, i) => contents.push(
-    { role: 'user', parts: [{ text: (i ? '' : intro) + t.q }] },
+    { role: 'user', parts: [{ text: (i || checked ? '' : intro) + t.q }] },
     { role: 'model', parts: [{ text: JSON.stringify({ answer: t.a, examples: t.examples }) }] }));
   contents.push({ role: 'user', parts: [{ text: (contents.length ? '' : intro) + question }] });
   const started = Date.now();
   try {
-    const { result, engine } = await aiJson(ASK_SYSTEM(), contents, ASK_SCHEMA, 0.5);
+    const { result, engine, sid } = await aiJson(ASK_SYSTEM(), contents, ASK_SCHEMA, 0.5, { resume: card.sid });
     const a = String(result.answer || '').trim().slice(0, 1500);
     if (!a) throw new Error('empty response');
     const examples = (result.examples || []).filter((x) => x && x.en).slice(0, 3).map((x) => ({ en: String(x.en).slice(0, 300), ko: String(x.ko || '').slice(0, 300) }));
     card.turns = [...(card.turns || []), { q: question, a, examples }];
-    Object.assign(card, { engine, ms: Date.now() - started, status: 'done', pending: '' });
+    Object.assign(card, { engine, sid, ms: Date.now() - started, status: 'done', pending: '' });
   } catch (e) {
     card.askError = e.message;
     if (card.status === 'loading') card.status = 'error', card.error = e.message;
@@ -1610,16 +1665,18 @@ function askNew(question) {
   askTurn(card, q);
   $('#aiBody').scrollTop = 0;
 }
-function askHtml(c) {
-  const turns = (c.turns || []).map((t, i) => `<div class="turn">${i ? `<div class="q">${esc(t.q)}</div>` : ''}<div class="a">${esc(t.a)}</div>${(t.examples || []).map((x, j) =>
+function turnsHtml(c, allQuestions) { // earlier follow-ups, the one in flight, and the input for the next
+  const turns = (c.turns || []).map((t, i) => `<div class="turn">${i || allQuestions ? `<div class="q">${esc(t.q)}</div>` : ''}<div class="a">${esc(t.a)}</div>${(t.examples || []).map((x, j) =>
     `<div class="ex"><button data-excopy="${c.id}" data-t="${i}" data-e="${j}">Copy</button>${esc(x.en)}<small>${esc(x.ko)}</small></div>`).join('')}</div>`).join('');
-  const quote = c.quote ? `<div class="askquote"><span>${esc(c.quote)}</span></div>` : '';
-  const wait = c.pending ? `<div class="turn">${c.turns.length ? `<div class="q">${esc(c.pending)}</div>` : ''}${c.askError
+  const wait = c.pending ? `<div class="turn">${allQuestions || (c.turns || []).length ? `<div class="q">${esc(c.pending)}</div>` : ''}${c.askError
     ? `<div class="errbox">${esc(c.askError)}</div><button class="btn sm" data-askretry="${c.id}" style="margin-top:8px">Retry</button>`
     : '<div class="loading"><span class="spin"></span>Thinking…</div>'}</div>` : '';
-  const follow = (!c.pending || c.askError) && c.turns.length < ASK_MAX_TURNS
+  const follow = (!c.pending || c.askError) && (c.turns || []).length < ASK_MAX_TURNS
     ? `<div class="followrow"><input data-follow="${c.id}" maxlength="1000" placeholder="Ask a follow-up…" enterkeyhint="send" value="${esc(c.draft || '')}"></div>` : '';
-  return quote + turns + wait + follow;
+  return turns + wait + follow;
+}
+function askHtml(c) {
+  return (c.quote ? `<div class="askquote"><span>${esc(c.quote)}</span></div>` : '') + turnsHtml(c, false);
 }
 // phone: the keyboard covers the bottom of the sheet, so lift the sheet above it while typing a question
 function liftSheet() {
@@ -2462,6 +2519,7 @@ function bindUi() {
   $('#writeBtn').onclick = () => newNote(); $('#blankNew').onclick = () => newNote(); $('#fab').onclick = () => newNote();
   $('#settingsBtn').onclick = openSettings;
   document.querySelectorAll('.aistatus').forEach((el) => { el.onclick = openSettings; });
+  $('#viewLog').onclick = openLog; $('#logClose').onclick = closeLog;
   $('#sideOpen').onclick = () => toggleSide();
   $('#backBtn').onclick = showListScreen;
   $('#noteMenuBtn').onclick = (e) => noteMenu(e.currentTarget);
@@ -2499,6 +2557,7 @@ function bindUi() {
   $('#aiBody').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.settings !== undefined) return openSettings();
+    if (b.dataset.sid) { navigator.clipboard.writeText(b.dataset.sid).then(() => toast('Session ID copied')); return; }
     if (b.dataset.excopy) { const x = AI.cards.find((c) => c.id === b.dataset.excopy)?.turns[+b.dataset.t]?.examples[+b.dataset.e]; if (x) navigator.clipboard.writeText(x.en).then(() => toast('Copied')); return; }
     if (b.dataset.askretry) { const c = AI.cards.find((x) => x.id === b.dataset.askretry); if (c) askTurn(c, c.pending); return; }
     if (b.dataset.toggle) { const c = AI.cards.find((x) => x.id === b.dataset.toggle); if (c) { c.min = !c.min; saveCards(); renderAi(); } return; }
@@ -2579,6 +2638,7 @@ function bindUi() {
 
   document.addEventListener('keydown', (e) => {
     const mod = e.metaKey || e.ctrlKey;
+    if (e.key === 'Escape' && LOGV.open) return closeLog();
     if (e.key === 'Escape') { if (!$('#pop').classList.contains('hidden')) $('#pop').classList.add('hidden'); else if (AI.open && isPhone()) closeAi(); }
     if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveNow(); }
     if (mod && e.key === '\\') { e.preventDefault(); toggleSide(); }

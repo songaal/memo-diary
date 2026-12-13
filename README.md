@@ -26,6 +26,8 @@ python3 server.py --port 8765 --timeout 180
 
 One engine runs per request. Settings → AI → Terminal AI picks **Server default** (the `--engine`/`--model` above), **Devin** or **Claude**, plus a model; `/health` reports which CLIs are installed.
 
+Claude requests are sessions: follow-up questions resume the same session ID (shown on each card). **View Log** in the status bar shows what the CLI is doing right now.
+
 `server.py` speaks the Gemini API format (`POST /v1beta/models/{model}:generateContent`, `GET /health`), so the app sends the same request to either.
 If the server is off or fails, the app calls Gemini directly with the key in **Settings**. Standard library only, Python 3.8+.
 By default it only accepts requests from memo.kappy.app, memo-diary.songaal.workers.dev and localhost (`--allow-origin` to add more).

@@ -5,7 +5,7 @@ const { app, BrowserWindow, Menu, shell, ipcMain, nativeTheme, dialog } = requir
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 
 // The web app — only memo.kappy.app (PLLAY_URL overrides it for development).
 const APP_URL = (process.env.PLLAY_URL || 'https://memo.kappy.app').replace(/\/+$/, '');
@@ -136,7 +136,7 @@ function createWindow() {
 // we flatten it into one prompt, run `devin -p` or `claude -p` and hand back the text (same as server.py does).
 const ENGINES = {
   devin: { label: 'Devin', exe: 'devin', args: ['-p'] },
-  claude: { label: 'Claude', exe: 'claude', args: ['-p', '--output-format', 'text'] },
+  claude: { label: 'Claude', exe: 'claude', args: ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages'] },
 };
 const DEFAULT_MODEL = { claude: 'haiku', devin: '' }; // when no model is set in Settings → AI
 const MODEL_OK = /^[\w.:/@[\]-]{1,80}$/;
@@ -144,7 +144,10 @@ const AI_TIMEOUT = 180000;
 const logFile = () => path.join(app.getPath('userData'), 'ai.log');
 let shellEnv = null, aiBusy = 0, aiLast = '';
 
-function aiLog(line) { try { fs.appendFileSync(logFile(), `${new Date().toISOString().slice(11, 19)} ${line}\n`); } catch {} }
+// "View Log" in the app: the last lines, in memory. ai.log on disk keeps only the summaries (no diary text).
+const liveLog = []; let logCount = 0, requestCount = 0;
+function aiNote(line) { liveLog.push({ n: ++logCount, text: `${new Date().toTimeString().slice(0, 8)} ${line}` }); if (liveLog.length > 1000) liveLog.shift(); }
+function aiLog(line) { aiNote(line); try { fs.appendFileSync(logFile(), `${new Date().toISOString().slice(11, 19)} ${line}\n`); } catch {} }
 // Apps opened from Finder get a bare PATH, so read the login shell's environment once (finds devin / claude).
 function loginEnv() {
   if (shellEnv || process.platform === 'win32') return Promise.resolve(shellEnv || process.env);
@@ -210,33 +213,100 @@ function engineFor(req) {
   if (model && !MODEL_OK.test(model)) throw new Error('Invalid model name');
   return { engine, model, label: ENGINES[engine].label + (model ? ' · ' + model : '') };
 }
+const SESSION_OK = /^[0-9a-fA-F-]{36}$/;
+// Run the CLI, handing each output line to onLine as it arrives.
+function stream(exe, args, opts, onLine, tag, label) {
+  return new Promise((resolve, reject) => {
+    const p = spawn(exe, args, { ...opts, stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '', err = '', rest = '', late = false;
+    const timer = setTimeout(() => { late = true; p.kill('SIGKILL'); }, AI_TIMEOUT);
+    p.stdout.setEncoding('utf8'); p.stderr.setEncoding('utf8');
+    p.stdout.on('data', (d) => { out += d; rest += d; const lines = rest.split('\n'); rest = lines.pop(); lines.forEach(onLine); });
+    p.stderr.on('data', (d) => { err += d; aiNote(`${tag} stderr: ${d.replace(ANSI, '').trim()}`); });
+    p.on('error', (e) => { clearTimeout(timer); reject(e); });
+    p.on('close', (code) => {
+      clearTimeout(timer); if (rest) onLine(rest);
+      if (late) return reject(Object.assign(new Error(`${label} took longer than ${AI_TIMEOUT / 1000}s`), { timeout: true }));
+      resolve({ code, out, err });
+    });
+  });
+}
+// `--output-format stream-json` events → readable log lines, keeping the result
+function claudeEvents(tag) {
+  let buf = '';
+  const state = { result: null };
+  state.flush = () => { if (buf.trim()) aiNote(`${tag}   ${buf.trim()}`); buf = ''; };
+  state.line = (line) => {
+    let ev; try { ev = JSON.parse(line); } catch { return aiNote(`${tag} ${line}`); }
+    if (ev.type === 'system' && ev.subtype === 'init') aiNote(`${tag} started · model ${ev.model} · session ${ev.session_id}`);
+    else if (ev.type === 'system' && ev.subtype === 'api_retry') aiNote(`${tag} API retry ${ev.attempt}/${ev.max_retries} (${ev.error})`);
+    else if (ev.type === 'stream_event') {
+      const e = ev.event || {};
+      if (e.type === 'content_block_start') { const b = e.content_block || {}; aiNote(`${tag} ${b.type === 'thinking' ? 'thinking…' : b.type === 'text' ? 'writing…' : `${b.type} ${b.name || ''}`}`); }
+      else if (e.type === 'content_block_delta') { const d = e.delta || {}; buf += d.text || d.thinking || ''; if (buf.includes('\n') || buf.length >= 90) state.flush(); }
+      else if (e.type === 'content_block_stop') state.flush();
+    } else if (ev.type === 'result') state.result = ev;
+  };
+  return state;
+}
+async function runClaude(exe, model, prompt, session, env, tag, label) { // session: ['--session-id', new] or ['--resume', old]
+  // one fixed, otherwise empty folder: sessions can only be resumed from the folder that made them
+  const cwd = path.join(app.getPath('userData'), 'ai-workspace');
+  fs.mkdirSync(cwd, { recursive: true });
+  const events = claudeEvents(tag);
+  const args = [...ENGINES.claude.args, ...(model ? ['--model', model] : []), ...session, prompt];
+  const { code, out, err } = await stream(exe, args, { cwd, env }, events.line, tag, label);
+  events.flush();
+  const r = events.result;
+  if (!r || r.is_error) throw new Error(String((r && (r.result || (r.errors || []).join('; '))) || err || out || `exit code ${code}`).trim().slice(-800));
+  return { out: String(r.result || '').trim(), sessionId: r.session_id || session[1] };
+}
 async function runAi(req) {
   const { engine, model, label } = engineFor(req);
-  const prompt = flattenPrompt(req.body || {});
+  const body = req.body || {};
+  const prompt = flattenPrompt(body);
   if (!prompt) throw new Error('Empty prompt');
   const env = await loginEnv(), e = ENGINES[engine], exe = findExe(e.exe, env);
   if (!exe) throw new Error(`${e.label} is not installed on this Mac ('${e.exe}' not found in your shell PATH)`);
-  const args = [...e.args, ...(model ? ['--model', model] : []), prompt];
-  const cwd = fs.mkdtempSync(path.join(app.getPath('temp'), 'pllay-ai-')); // keep the CLI away from real files
+  const resume = SESSION_OK.test(req.resume || '') ? req.resume : '';
+  const tag = `#${++requestCount}`;
   const t0 = Date.now(); aiBusy++; aiLast = label; buildMenu();
-  aiLog(`→ ${label}  ${prompt.length} chars`);
+  aiLog(`${tag} → ${label}  ${prompt.length} chars`);
+  let tmp = null;
   try {
-    const out = await new Promise((resolve, reject) => {
-      execFile(exe, args, { cwd, env, timeout: AI_TIMEOUT, maxBuffer: 20 * 1024 * 1024, encoding: 'utf8' }, (err, stdout, stderr) => {
-        if (err && err.killed) return reject(new Error(`${label} took longer than ${AI_TIMEOUT / 1000}s`));
-        if (err && !String(stdout).trim()) return reject(new Error(String(stderr || err.message).trim().slice(-800)));
-        resolve(String(stdout).replace(ANSI, '').trim());
-      });
-    });
-    const gc = (req.body && req.body.generationConfig) || {};
+    let out = null, sessionId = null;
+    if (engine === 'claude') {
+      if (resume) {
+        aiNote(`${tag} resuming session ${resume}`);
+        try { // a resumed session already holds the conversation, so it only needs the newest message
+          ({ out, sessionId } = await runClaude(exe, model, flattenPrompt({ ...body, contents: (body.contents || []).slice(-1) }), ['--resume', resume], env, tag, label));
+        } catch (err) { if (err.timeout) throw err; aiNote(`${tag} could not resume (${err.message}); starting a new session with the whole conversation`); }
+      }
+      if (out === null) {
+        const sid = crypto.randomUUID();
+        aiNote(`${tag} new session ${sid}`);
+        ({ out, sessionId } = await runClaude(exe, model, prompt, ['--session-id', sid], env, tag, label));
+      }
+    } else {
+      tmp = fs.mkdtempSync(path.join(app.getPath('temp'), 'pllay-ai-')); // keep the CLI away from real files
+      const r = await stream(exe, [...e.args, ...(model ? ['--model', model] : []), prompt], { cwd: tmp, env }, (l) => aiNote(`${tag} ${l.replace(ANSI, '')}`), tag, label);
+      if (r.code !== 0 && !r.out.trim()) throw new Error((r.err || `exit code ${r.code}`).trim().slice(-800));
+      out = r.out.replace(ANSI, '').trim();
+    }
+    const gc = body.generationConfig || {};
     const text = gc.responseMimeType === 'application/json' || gc.responseSchema ? extractJson(out) : out;
-    aiLog(`← ${text.length} chars in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
-    return { text, label };
-  } catch (err) { aiLog('✗ ' + err.message); throw err; }
-  finally { aiBusy--; buildMenu(); fs.rm(cwd, { recursive: true, force: true }, () => {}); }
+    aiLog(`${tag} ← ${text.length} chars in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+    return { text, label, sessionId };
+  } catch (err) { aiLog(`${tag} ✗ ${err.message}`); throw err; }
+  finally { aiBusy--; buildMenu(); if (tmp) fs.rm(tmp, { recursive: true, force: true }, () => {}); }
 }
 const fromApp = (e) => { try { return new URL(e.senderFrame.url).origin === ORIGIN; } catch { return false; } };
 ipcMain.handle('pllay:ai', (e, req) => { if (!fromApp(e)) throw new Error('Not allowed'); return runAi(req || {}); });
+ipcMain.handle('pllay:ai-log', (e, since) => {
+  if (!fromApp(e)) throw new Error('Not allowed');
+  const from = since > logCount ? 0 : Number(since) || 0;
+  return { lines: liveLog.filter((l) => l.n > from).map((l) => l.text), next: logCount };
+});
 ipcMain.handle('pllay:ai-info', async (e) => {
   if (!fromApp(e)) throw new Error('Not allowed');
   const d = config.ai.engine;

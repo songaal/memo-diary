@@ -16,12 +16,16 @@ first and falls back to the Gemini API when it is not running.
     python3 server.py --cmd "my-ai --print"        # any other CLI; the prompt is appended as the last argument
     python3 server.py --allow-origin "*"           # allow any web page (default: kappy.app + localhost)
 
+Claude requests run as sessions, so a follow-up question resumes the same session ID.
+GET /log?since=N returns what the CLI is doing right now (the app's "View Log").
+
 Only one engine runs per request. The app's Settings can pick Devin or Claude
 (and a model) per request; "Server default" uses the --engine/--model given here.
 
 Only the Python standard library is used.
 """
 import argparse
+import collections
 import json
 import os
 import re
@@ -30,23 +34,50 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DEFAULT_ORIGINS = ["https://memo.kappy.app", "https://memo-diary.songaal.workers.dev"]
 # terminal AI engines: base command (prompt appended last) and the flag that picks a model
 ENGINES = {
     "devin": {"label": "Devin", "cmd": "devin -p", "model_flag": "--model"},
-    "claude": {"label": "Claude Code", "cmd": "claude -p --output-format text", "model_flag": "--model"},
+    "claude": {"label": "Claude Code", "cmd": "claude -p", "model_flag": "--model"},
 }
+# Claude runs in one fixed, otherwise empty folder: sessions can only be resumed from the folder that made them.
+WORKDIR = os.path.join(os.path.expanduser("~"), ".pllay", "ai-workspace")
+SESSION_OK = re.compile(r"^[0-9a-fA-F-]{36}$")
 MODEL_OK = re.compile(r"^[\w.:/@\[\]-]{1,80}$")
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 
 ARGS = None
 
 
+LOG = collections.deque(maxlen=1000)  # (number, line) kept in memory for GET /log
+LOG_LOCK = threading.Lock()
+log_count = 0
+request_count = 0
+
+
+def note(*a):
+    """A line for the app's "View Log" only (CLI output can hold diary text, so it is not printed)."""
+    global log_count
+    with LOG_LOCK:
+        log_count += 1
+        LOG.append((log_count, time.strftime("%H:%M:%S") + " " + " ".join(str(x) for x in a)))
+
+
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
+    note(*a)
+
+
+def next_tag() -> str:
+    global request_count
+    with LOG_LOCK:
+        request_count += 1
+        return f"#{request_count}"
 
 
 def flatten_prompt(req: dict) -> str:
@@ -153,14 +184,106 @@ def pick(headers) -> tuple:
     return engine, model
 
 
-def run_cli(prompt: str, engine: str, model: str) -> str:
-    cmd = engine_cmd(engine, model) + [prompt]
+def stream(cmd: list, cwd: str, on_line, tag: str):
+    """Run the CLI, handing each output line to on_line as it arrives."""
+    p = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         text=True, encoding="utf-8", errors="replace")
+    out, err, late = [], [], threading.Event()
+
+    def read_err():
+        for line in p.stderr:
+            err.append(line)
+            note(tag, "stderr:", ANSI.sub("", line).rstrip())
+
+    def kill():
+        late.set()
+        p.kill()
+
+    t = threading.Thread(target=read_err, daemon=True)
+    t.start()
+    timer = threading.Timer(ARGS.timeout, kill)
+    timer.start()
+    try:
+        for line in p.stdout:
+            out.append(line)
+            on_line(line.rstrip("\n"))
+        p.wait()
+        t.join(5)
+    finally:
+        timer.cancel()
+    if late.is_set():
+        raise subprocess.TimeoutExpired(cmd, ARGS.timeout)
+    return p.returncode, "".join(out), "".join(err)
+
+
+class ClaudeEvents:
+    """Turns `--output-format stream-json` events into readable log lines and keeps the result."""
+
+    def __init__(self, tag: str):
+        self.tag, self.buf, self.result = tag, "", None
+
+    def flush(self):
+        if self.buf.strip():
+            note(self.tag, " ", self.buf.strip())
+        self.buf = ""
+
+    def __call__(self, line: str):
+        try:
+            ev = json.loads(line)
+            kind = ev.get("type")
+        except (ValueError, AttributeError):
+            return note(self.tag, line)
+        if kind == "system" and ev.get("subtype") == "init":
+            note(self.tag, f"started · model {ev.get('model')} · session {ev.get('session_id')}")
+        elif kind == "system" and ev.get("subtype") == "api_retry":
+            note(self.tag, f"API retry {ev.get('attempt')}/{ev.get('max_retries')} ({ev.get('error')})")
+        elif kind == "stream_event":
+            e = ev.get("event") or {}
+            if e.get("type") == "content_block_start":
+                block = e.get("content_block") or {}
+                note(self.tag, {"thinking": "thinking…", "text": "writing…"}.get(block.get("type"), f"{block.get('type')} {block.get('name', '')}"))
+            elif e.get("type") == "content_block_delta":
+                d = e.get("delta") or {}
+                self.buf += d.get("text") or d.get("thinking") or ""
+                if "\n" in self.buf or len(self.buf) >= 90:
+                    self.flush()
+            elif e.get("type") == "content_block_stop":
+                self.flush()
+        elif kind == "result":
+            self.result = ev
+
+
+def run_claude(prompt: str, model: str, session: list, tag: str):
+    """One `claude -p` run; session is ["--session-id", new] or ["--resume", old]. Returns (text, session ID)."""
+    cmd = engine_cmd("claude", model) + ["--output-format", "stream-json", "--verbose", "--include-partial-messages"] + session + [prompt]
+    os.makedirs(WORKDIR, exist_ok=True)
+    events = ClaudeEvents(tag)
+    code, out, err = stream(cmd, WORKDIR, events, tag)
+    events.flush()
+    r = events.result
+    if not r or r.get("is_error"):
+        msg = (r or {}).get("result") or "; ".join(map(str, (r or {}).get("errors") or [])) or err or out or f"exit code {code}"
+        raise RuntimeError(str(msg).strip()[-800:])
+    return str(r.get("result") or "").strip(), r.get("session_id") or session[1]
+
+
+def run_cli(prompt: str, engine: str, model: str, resume: str, resume_prompt: str, tag: str):
+    """Returns (text, session ID or None). Only the built-in Claude command has sessions."""
+    if engine == "claude" and not ARGS.cmd and not ARGS.engine_cmd.get("claude"):
+        if resume:
+            note(tag, "resuming session", resume)
+            try:
+                return run_claude(resume_prompt, model, ["--resume", resume], tag)
+            except RuntimeError as e:  # e.g. the session was made on another computer
+                note(tag, f"could not resume ({e}); starting a new session with the whole conversation")
+        sid = str(uuid.uuid4())
+        note(tag, "new session", sid, "in", WORKDIR)
+        return run_claude(prompt, model, ["--session-id", sid], tag)
     with tempfile.TemporaryDirectory(prefix="memo-ai-") as cwd:  # keep the CLI away from real files
-        p = subprocess.run(cmd, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True,
-                           text=True, encoding="utf-8", errors="replace", timeout=ARGS.timeout)
-    if p.returncode != 0 and not p.stdout.strip():
-        raise RuntimeError((p.stderr or f"exit code {p.returncode}").strip()[-800:])
-    return ANSI.sub("", p.stdout).strip()
+        code, out, err = stream(engine_cmd(engine, model) + [prompt], cwd, lambda line: note(tag, ANSI.sub("", line)), tag)
+    if code != 0 and not out.strip():
+        raise RuntimeError((err or f"exit code {code}").strip()[-800:])
+    return ANSI.sub("", out).strip(), None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -185,7 +308,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "content-type, x-goog-api-key, authorization, x-memo-engine, x-memo-model")
+        self.send_header("Access-Control-Allow-Headers", "content-type, x-goog-api-key, authorization, x-memo-engine, x-memo-model, x-memo-session")
         self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Access-Control-Max-Age", "600")
 
@@ -216,10 +339,22 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path in ("/", "/health"):
             return self.send_json(200, {
-                "ok": True, "engine": describe(ARGS.engine, ARGS.model),
+                "ok": True, "engine": describe(ARGS.engine, ARGS.model), "sessions": True,
                 "default": {"engine": ARGS.engine, "model": ARGS.model}, "locked": bool(ARGS.lock or ARGS.cmd),
                 "installed": {k: installed(shlex.split(ARGS.engine_cmd.get(k) or v["cmd"])[0]) for k, v in ENGINES.items()},
             }, origin)
+        if path == "/log":
+            # a page that points its own domain at 127.0.0.1 sends that domain as Host: don't show it the log
+            host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
+            if ARGS.host == "127.0.0.1" and host not in ("127.0.0.1", "localhost"):
+                return self.error(403, "Host not allowed", origin)
+            m = re.search(r"[?&]since=(\d+)", self.path)
+            since = int(m.group(1)) if m else 0
+            with LOG_LOCK:
+                if since > log_count:  # the server was restarted
+                    since = 0
+                lines = [text for n, text in LOG if n > since]
+                return self.send_json(200, {"lines": lines, "next": log_count}, origin)
         if path == "/v1beta/models":
             return self.send_json(200, {"models": [{"name": "models/local-cli", "displayName": describe(ARGS.engine, ARGS.model),
                                                     "supportedGenerationMethods": ["generateContent"]}]}, origin)
@@ -250,22 +385,30 @@ class Handler(BaseHTTPRequestHandler):
         gc = req.get("generationConfig") or {}
         want_json = gc.get("responseMimeType") == "application/json" or bool(gc.get("responseSchema"))
         t0 = time.time()
-        log(f"→ {name}  {len(prompt)} chars")
+        resume = (self.headers.get("X-Memo-Session") or "").strip()
+        if not SESSION_OK.match(resume):
+            resume = ""
+        # a resumed session already holds the conversation, so it only needs the newest message
+        resume_prompt = flatten_prompt({**req, "contents": (req.get("contents") or [])[-1:]}) if resume else ""
+        tag = next_tag()
+        log(f"{tag} → {name}  {len(resume_prompt or prompt)} chars")
         try:
-            text = run_cli(prompt, engine, model)
+            text, session_id = run_cli(prompt, engine, model, resume, resume_prompt, tag)
         except subprocess.TimeoutExpired:
+            log(f"{tag} ✗ timed out after {ARGS.timeout}s")
             return self.error(504, f"{name} took longer than {ARGS.timeout}s", origin)
         except FileNotFoundError:
             return self.error(500, f"Command not found: {exe}", origin)
         except Exception as e:  # noqa: BLE001
-            log("✗", e)
+            log(tag, "✗", e)
             return self.error(500, str(e), origin)
         if want_json:
             text = extract_json(text)
-        log(f"← {len(text)} chars in {time.time() - t0:.1f}s")
+        log(f"{tag} ← {len(text)} chars in {time.time() - t0:.1f}s")
         self.send_json(200, {
             "candidates": [{"content": {"role": "model", "parts": [{"text": text}]}, "finishReason": "STOP", "index": 0}],
             "modelVersion": "local:" + name,
+            **({"sessionId": session_id} if session_id else {}),
         }, origin)
 
 
