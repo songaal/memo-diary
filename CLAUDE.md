@@ -8,7 +8,7 @@ After finishing and checking a change, commit and push `main` without asking (th
 Version is `VERSION` / `VERSION_DATE` at the top of the script in `public/index.html` (shown in Settings and the sidebar footer).
 Patch = fix/tweak, minor = new feature. Update the date (YYYY/MM/DD) each time.
 
-**Current: v1.17.0 — 2026/12/13**
+**Current: v1.17.1 — 2026/12/13**
 
 ## Code map
 ```
