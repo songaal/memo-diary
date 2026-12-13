@@ -18,7 +18,7 @@
 // DELETE /api/notes/:id
 // GET    /api/notes/:id/suggestions  → { suggestions }  (sentence-suggestion cards of that note, newest first)
 // PUT    /api/suggestions { upsert: [card], remove: [id] } → { skipped: [id] }  (skipped = note not saved yet; 20 kept per note)
-// PUT    /api/lists/:id  { name, mode: 'memo'|'journal', sort } → upsert
+// PUT    /api/lists/:id  { name, mode: 'memo'|'journal', sort, englishOnly? } → upsert
 // DELETE /api/lists/:id              → deletes the list and its notes
 // PUT    /api/settings   { settings } → stores the settings object
 // GET    /api/expressions        → { items, updated }  (the user's imported idioms; built-ins are /expressions.json)
@@ -31,7 +31,7 @@ const SESSION_TTL = 60 * 24 * 3600 * 1000; // 60 days
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, sub TEXT NOT NULL, email TEXT, name TEXT, picture TEXT, expires INTEGER NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS lists (id TEXT PRIMARY KEY, user TEXT NOT NULL, name TEXT NOT NULL, mode TEXT NOT NULL DEFAULT 'memo', sort INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS lists (id TEXT PRIMARY KEY, user TEXT NOT NULL, name TEXT NOT NULL, mode TEXT NOT NULL DEFAULT 'memo', sort INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, english_only INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS notes (id TEXT PRIMARY KEY, user TEXT NOT NULL, list_id TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', chat TEXT, created INTEGER NOT NULL, updated INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS notes_user ON notes (user, list_id, created)`,
   `CREATE INDEX IF NOT EXISTS lists_user ON lists (user, sort)`,
@@ -42,9 +42,14 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS suggestions (id TEXT PRIMARY KEY, user TEXT NOT NULL, note_id TEXT NOT NULL, json TEXT NOT NULL, ts INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS suggestions_note ON suggestions (user, note_id, ts)`,
 ];
+// columns added after a table already existed; "duplicate column" means it is there
+const COLUMNS = ['ALTER TABLE lists ADD COLUMN english_only INTEGER NOT NULL DEFAULT 0'];
 let schemaReady = null;
 function ensureSchema(env) {
-  if (!schemaReady) schemaReady = env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s))).catch((e) => { schemaReady = null; throw e; });
+  if (!schemaReady) schemaReady = (async () => {
+    await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+    for (const sql of COLUMNS) await env.DB.prepare(sql).run().catch((e) => { if (!/duplicate column/i.test(String(e.message))) throw e; });
+  })().catch((e) => { schemaReady = null; throw e; });
   return schemaReady;
 }
 
@@ -190,10 +195,11 @@ export default {
           const b = await request.json();
           const own = await env.DB.prepare('SELECT user FROM lists WHERE id = ?').bind(id).first();
           if (own && own.user !== user) return json({ error: 'Forbidden' }, 403);
+          const en = b.englishOnly === undefined ? null : b.englishOnly ? 1 : 0; // older clients don't send it: keep
           await env.DB.prepare(
-            `INSERT INTO lists (id, user, name, mode, sort, created) VALUES (?, ?, ?, ?, ?, ?)
-             ON CONFLICT(id) DO UPDATE SET name = excluded.name, mode = excluded.mode, sort = excluded.sort`
-          ).bind(id, user, String(b.name || 'List').slice(0, 60), b.mode === 'journal' ? 'journal' : 'memo', Number(b.sort) || 0, Date.now()).run();
+            `INSERT INTO lists (id, user, name, mode, sort, created, english_only) VALUES (?, ?, ?, ?, ?, ?, COALESCE(?, 0))
+             ON CONFLICT(id) DO UPDATE SET name = excluded.name, mode = excluded.mode, sort = excluded.sort, english_only = COALESCE(?, english_only)`
+          ).bind(id, user, String(b.name || 'List').slice(0, 60), b.mode === 'journal' ? 'journal' : 'memo', Number(b.sort) || 0, Date.now(), en, en).run();
           return json({ ok: true });
         }
         if (method === 'DELETE') {
@@ -333,7 +339,7 @@ function cleanExpressions(items) {
 
 async function getData(env, user) {
   const [lists, notes, settings] = await env.DB.batch([
-    env.DB.prepare('SELECT id, name, mode, sort FROM lists WHERE user = ? ORDER BY sort, created').bind(user),
+    env.DB.prepare('SELECT id, name, mode, sort, english_only AS englishOnly FROM lists WHERE user = ? ORDER BY sort, created').bind(user),
     env.DB.prepare('SELECT id, list_id AS listId, title, substr(body, 1, 400) AS preview, created, updated FROM notes WHERE user = ? ORDER BY created DESC').bind(user),
     env.DB.prepare('SELECT json FROM settings WHERE user = ?').bind(user),
   ]);

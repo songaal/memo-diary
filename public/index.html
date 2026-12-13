@@ -83,6 +83,7 @@ body.resizing iframe{pointer-events:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;height:1.875rem;padding:0 0.75rem;border-radius:0.9375rem;font-size:0.8125rem;color:var(--fg2);border:1px solid var(--line);white-space:nowrap;display:inline-flex;align-items:center;gap:0.3125rem;background:var(--bg)}
 .tab:hover{background:var(--hover)}
+.tab .enonly{margin-left:0.3125rem;font-size:0.5625rem;font-weight:700;letter-spacing:0.03em;border:1px solid currentColor;border-radius:0.25rem;padding:0 0.1875rem;opacity:0.65;vertical-align:middle}
 .tab.on{background:var(--tabon);color:var(--fg);border-color:var(--tabon);font-weight:600}
 .tab .more{opacity:.7;font-size:0.6875rem}
 .tab.add{width:1.875rem;padding:0;justify-content:center;font-size:1.0625rem;border-style:dashed;background:transparent}
@@ -705,7 +706,7 @@ body.resizing iframe{pointer-events:none}
 <script src="/vendor/qrcode.js"></script>
 <script>
 'use strict';
-const VERSION = 'v1.18.0', VERSION_DATE = '2026/12/13';
+const VERSION = 'v1.19.0', VERSION_DATE = '2026/12/13';
 // ---------- constants ----------
 const DEFAULT_MODEL = 'gemini-3.5-flash';
 const MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
@@ -1016,6 +1017,50 @@ async function refreshData() {
 const listOf = (id) => S.lists.find((l) => l.id === id);
 const isJournalList = (id) => (listOf(id) || {}).mode === 'journal';
 
+// ---------- english only (per tab): no Hangul can be typed or pasted into the note body ----------
+const HANGUL = /[\u1100-\u11ff\u3130-\u318f\ua960-\ua97f\uac00-\ud7ff]/;
+const HANGUL_ALL = new RegExp(HANGUL.source, 'g');
+const englishOnly = () => !!(S.note && (listOf(S.note.listId) || {}).englishOnly);
+let hangulWarned = 0;
+function warnHangul() { if (Date.now() - hangulWarned > 3000) { hangulWarned = Date.now(); toast('English only in this tab — switch your keyboard to English'); } }
+function blockHangul() {
+  const box = $('#editor'), strip = (t) => {
+    if (!englishOnly() || !HANGUL.test(t)) return t;
+    warnHangul(); return t.replace(HANGUL_ALL, '');
+  };
+  editor.setOptions({ editorProps: { transformPastedText: strip, transformPastedHTML: strip } }); // paste and drop
+  // typing without composition (iOS Korean keyboard, emoji picker, dictation)
+  box.addEventListener('beforeinput', (e) => {
+    if (!englishOnly() || !e.inputType.startsWith('insert') || e.inputType === 'insertCompositionText' || e.isComposing) return;
+    if (HANGUL.test(e.data || '')) { e.preventDefault(); e.stopPropagation(); warnHangul(); }
+  }, true);
+  // IME composition can't be cancelled: end it at the first jamo and put the text back as it was
+  let before = null;
+  box.addEventListener('compositionstart', () => { before = { doc: editor.state.doc, selection: editor.state.selection, id: S.noteId }; }, true);
+  const abort = (e) => {
+    if (!before || !englishOnly() || !HANGUL.test(e.data || '')) return;
+    const snap = before; before = null;
+    editor.view.dom.blur(); // commits and ends the composition
+    setTimeout(() => {
+      if (S.noteId !== snap.id) return;
+      editor.view.domObserver.flush();
+      const { state, view } = editor, cur = state.doc;
+      const from = snap.doc.content.findDiffStart(cur.content);
+      if (from != null) {
+        let { a, b } = snap.doc.content.findDiffEnd(cur.content);
+        const overlap = from - Math.min(a, b);
+        if (overlap > 0) { a += overlap; b += overlap; }
+        const tr = state.tr.replace(from, b, snap.doc.slice(from, a));
+        tr.setSelection(snap.selection.getBookmark().resolve(tr.doc)).setMeta('addToHistory', false);
+        view.dispatch(tr);
+      }
+      view.focus(); warnHangul();
+    }, 60);
+  };
+  box.addEventListener('compositionupdate', abort, true);
+  box.addEventListener('compositionend', abort, true);
+}
+
 // ---------- app ----------
 function startApp() {
   $('#gate').classList.add('hidden'); $('#app').classList.remove('hidden');
@@ -1028,6 +1073,7 @@ function startApp() {
     onSelection: () => updatePop(),
     onModEnter: () => requestSuggestion(),
   });
+  blockHangul();
   if (LS.get('sideHidden')) $('#app').classList.add('side-hidden');
   setPanelTab(LS.get('panelTab', 'sug'));
   if (!DESKTOP) setTimeout(desktopHandoff, 300);
@@ -1076,7 +1122,7 @@ addEventListener('popstate', (e) => {
 // ---------- tabs (lists) ----------
 function renderTabs() {
   $('#tabs').innerHTML = S.lists.map((l) =>
-    `<button class="tab ${l.id === S.listId ? 'on' : ''}" data-id="${l.id}">${esc(l.name)}${l.id === S.listId ? '<span class="more">▾</span>' : ''}</button>`
+    `<button class="tab ${l.id === S.listId ? 'on' : ''}" data-id="${l.id}">${esc(l.name)}${l.englishOnly ? '<span class="enonly" title="English only">EN</span>' : ''}${l.id === S.listId ? '<span class="more">▾</span>' : ''}</button>`
   ).join('') + `<button class="tab add" id="addTab" title="New tab">+</button>`;
   const on = $('#tabs .tab.on'); on && on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   renderGroupName();
@@ -1124,6 +1170,10 @@ function listMenu(anchor) {
       api('/api/lists/' + l.id, { method: 'PUT', body: l }).catch((e) => toast(e.message));
     } },
   ];
+  items.push({ text: (l.englishOnly ? '✓ ' : '') + 'English only', run: () => {
+    l.englishOnly = l.englishOnly ? 0 : 1; renderTabs();
+    api('/api/lists/' + l.id, { method: 'PUT', body: l }).catch((e) => toast('Save failed: ' + e.message));
+  } });
   if (idx > 0) items.push({ text: '← Move left', run: () => moveList(idx, -1) });
   if (idx < S.lists.length - 1) items.push({ text: 'Move right →', run: () => moveList(idx, 1) });
   if (S.lists.length > 1) items.push({ text: 'Delete tab', danger: true, run: async () => {
@@ -2703,6 +2753,12 @@ function bindUi() {
     const t = e.target.closest('.tab'); if (!t) return;
     if (t.dataset.id === S.listId) return listMenu(t);
     selectList(t.dataset.id);
+  });
+  $('#tabs').addEventListener('contextmenu', (e) => {
+    const t = e.target.closest('.tab'); if (!t) return;
+    e.preventDefault();
+    if (t.dataset.id !== S.listId) selectList(t.dataset.id);
+    listMenu($('#tabs .tab.on'));
   });
   $('#list').addEventListener('click', (e) => { const it = e.target.closest('.item'); if (it) openNote(it.dataset.id); });
   $('#search').addEventListener('input', (e) => { S.search = e.target.value; renderList(); });
