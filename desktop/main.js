@@ -139,6 +139,8 @@ const ENGINES = {
   claude: { label: 'Claude', exe: 'claude', args: ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages'] },
 };
 const DEFAULT_MODEL = { claude: 'haiku', devin: '' }; // when no model is set in Settings → AI
+// The prompt must follow `--`: after `-p --model X`, Devin reads a bare argument as [PATH] and refuses it with --print.
+const devinArgs = (model, prompt) => [...(model ? ['--model', model] : []), ...ENGINES.devin.args, '--', prompt];
 const MODEL_OK = /^[\w.:/@[\]-]{1,80}$/;
 const AI_TIMEOUT = 180000;
 const logFile = () => path.join(app.getPath('userData'), 'ai.log');
@@ -296,19 +298,18 @@ async function devinSession(exe, cwd, env, tag, label) {
 }
 async function runDevin(exe, model, prompt, resume, resumePrompt, env, tag, label) {
   const onLine = (l) => aiNote(`${tag} ${l.replace(ANSI, '')}`);
-  const extra = model ? ['--model', model] : [];
   const known = resume && devinMap()[resume];
   if (known && fs.existsSync(path.join(devinRoot(), path.basename(known)))) {
     aiNote(`${tag} resuming Devin session ${resume}`);
     const cwd = path.join(devinRoot(), path.basename(known)), file = path.join(cwd, 'export.json');
-    const r = await devinExport(exe, ['-r', resume, ...extra, '-p', '--', resumePrompt], file, { cwd, env }, onLine, tag, label);
+    const r = await devinExport(exe, ['-r', resume, ...devinArgs(model, resumePrompt)], file, { cwd, env }, onLine, tag, label);
     if (r.code === 0 && r.out.trim()) return { out: r.out.replace(ANSI, '').trim(), sessionId: resume, model: readExport(file).model };
     aiNote(`${tag} could not resume (${(r.err || r.out).trim().slice(-300) || r.code}); starting a new session with the whole conversation`);
   }
   const name = crypto.randomUUID(), cwd = path.join(devinRoot(), name);
   fs.mkdirSync(cwd, { recursive: true });
   const file = path.join(cwd, 'export.json'); // print mode shows no session ID; the exported transcript has it
-  const r = await devinExport(exe, [...ENGINES.devin.args, ...extra, prompt], file, { cwd, env }, onLine, tag, label);
+  const r = await devinExport(exe, devinArgs(model, prompt), file, { cwd, env }, onLine, tag, label);
   if (r.code !== 0 && !r.out.trim()) throw new Error((r.err || `exit code ${r.code}`).trim().slice(-800));
   const exported = readExport(file);
   const sessionId = exported.sessionId || await devinSession(exe, cwd, env, tag, label);
@@ -350,7 +351,7 @@ async function runAi(req) {
     } else {
       tmp = fs.mkdtempSync(path.join(app.getPath('temp'), 'pllay-ai-')); // keep the CLI away from real files
       const file = path.join(tmp, 'export.json'); // only to learn which model answered
-      const r = await devinExport(exe, [...e.args, ...(model ? ['--model', model] : []), prompt], file, { cwd: tmp, env }, (l) => aiNote(`${tag} ${l.replace(ANSI, '')}`), tag, label);
+      const r = await devinExport(exe, devinArgs(model, prompt), file, { cwd: tmp, env }, (l) => aiNote(`${tag} ${l.replace(ANSI, '')}`), tag, label);
       used = readExport(file).model;
       if (r.code !== 0 && !r.out.trim()) throw new Error((r.err || `exit code ${r.code}`).trim().slice(-800));
       out = r.out.replace(ANSI, '').trim();
